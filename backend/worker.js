@@ -15,6 +15,9 @@
  *   MP_TESTE               -> (opcional) "1" durante os testes em sandbox: faz o
  *                             Pix ser aprovado automaticamente (pagador "APRO").
  *                             REMOVA (ou deixe diferente de "1") em produção.
+ *   EXIGIR_LOGIN           -> (opcional) "1" liga a exigência de login por código
+ *                             enviado ao e-mail (saldo, transcrever, apagar).
+ *                             Ligue só DEPOIS de publicar o site novo e ativar o Resend.
  *   ADMIN_TOKEN            -> (opcional) senha para o endpoint de simulação de
  *                             aprovação (/api/simular-pagamento), usado só em teste.
  *
@@ -108,7 +111,7 @@ async function ehAssociadoCNB(env, cns) {
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
 };
 
 const json = (obj, status = 200) =>
@@ -502,6 +505,62 @@ async function auphonicMelhorar(env, arquivoBlob, arquivoNome) {
   throw new Error("Auphonic: tempo esgotado no processamento.");
 }
 
+// ---------------------------------------------------------------- login por código no e-mail
+// Sem login, qualquer pessoa que digitasse o e-mail de outra gastaria o saldo dela.
+// Agora: a pessoa pede um código, recebe no e-mail, digita no site e ganha uma
+// "chave de sessão" (token) que o navegador guarda. Só quem tem a chave usa o saldo.
+const LOGIN_CODIGO_MIN = 10;     // código vale 10 minutos
+const LOGIN_TENTATIVAS = 5;      // tentativas erradas antes de exigir novo código
+const LOGIN_SESSAO_DIAS = 90;    // sessão vale 90 dias no mesmo navegador
+
+const normEmail = (e) => String(e || "").trim().toLowerCase();
+const exigeLogin = (env) => String(env.EXIGIR_LOGIN || "") === "1";
+
+async function sha256Hex(txt) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function codigoAleatorio() {
+  const n = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
+  return String(n).padStart(6, "0");
+}
+
+function tokenAleatorio() {
+  const b = crypto.getRandomValues(new Uint8Array(32));
+  return [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+// Devolve o e-mail dono da sessão (cabeçalho Authorization: Bearer <token>), ou null.
+async function emailDaSessao(request, env) {
+  const h = request.headers.get("authorization") || "";
+  const token = h.startsWith("Bearer ") ? h.slice(7).trim() : "";
+  if (!token) return null;
+  const row = await env.DB.prepare(
+    "SELECT email FROM sessoes WHERE token_hash = ? AND expira_em > datetime('now')"
+  ).bind(await sha256Hex(token)).first();
+  return row ? row.email : null;
+}
+
+// Decide qual e-mail usar numa rota protegida.
+// Com EXIGIR_LOGIN=1: só o e-mail da sessão vale (o e-mail digitado é ignorado).
+// Sem EXIGIR_LOGIN (transição): usa a sessão se houver; senão o e-mail informado.
+async function emailAutorizado(request, env, emailInformado) {
+  const daSessao = await emailDaSessao(request, env);
+  if (daSessao) return { email: daSessao };
+  if (exigeLogin(env)) return { erro: json({ error: "Entre com o código enviado ao seu e-mail.", login: true }, 401) };
+  return { email: emailInformado || null }; // transição: comportamento antigo
+}
+
+function emailCodigoHtml(codigo) {
+  return `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:24px">
+    <h2 style="color:${MARCA.cor};margin:0 0 12px">${MARCA.nome}</h2>
+    <p>Seu código de acesso é:</p>
+    <p style="font-size:32px;letter-spacing:8px;font-weight:bold;color:${MARCA.corEsc}">${codigo}</p>
+    <p style="color:#666;font-size:13px">Ele vale por ${LOGIN_CODIGO_MIN} minutos. Se não foi você que pediu, ignore este e-mail.</p>
+  </div>`;
+}
+
 // ---------------------------------------------------------------- roteador
 export default {
   async fetch(request, env) {
@@ -523,13 +582,72 @@ export default {
           modo_teste: String(env.MP_TESTE || "") === "1",
           simulacao_ativa: !!env.ADMIN_TOKEN,
           email_ativo: !!env.RESEND_API_KEY,
+          login_exigido: exigeLogin(env),
           pagamento_configurado: !!env.MP_ACCESS_TOKEN,
         });
       }
 
+      // Login 1/2: envia um código de 6 dígitos para o e-mail
+      if (rota === "/api/entrar" && request.method === "POST") {
+        const { email: bruto } = await request.json();
+        const email = normEmail(bruto);
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "e-mail inválido" }, 400);
+        if (!env.RESEND_API_KEY) return json({ error: "envio de e-mail não configurado" }, 503);
+        // Limite simples: um código novo por minuto por e-mail
+        const ant = await env.DB.prepare(
+          "SELECT 1 FROM codigos_login WHERE email = ? AND criado_em > datetime('now','-1 minute')"
+        ).bind(email).first();
+        if (ant) return json({ error: "Aguarde 1 minuto para pedir outro código." }, 429);
+        const codigo = codigoAleatorio();
+        await env.DB.prepare(
+          `INSERT INTO codigos_login (email, codigo_hash, tentativas, criado_em, expira_em)
+           VALUES (?, ?, 0, datetime('now'), datetime('now', ?))
+           ON CONFLICT(email) DO UPDATE SET codigo_hash = excluded.codigo_hash, tentativas = 0,
+             criado_em = excluded.criado_em, expira_em = excluded.expira_em`
+        ).bind(email, await sha256Hex(email + ":" + codigo), `+${LOGIN_CODIGO_MIN} minutes`).run();
+        const ok = await enviarEmail(env, { para: email, assunto: `Seu código de acesso: ${codigo}`, html: emailCodigoHtml(codigo) });
+        if (!ok) return json({ error: "Não consegui enviar o e-mail. Tente de novo." }, 502);
+        return json({ ok: true });
+      }
+
+      // Login 2/2: confere o código e devolve a chave de sessão (token)
+      if (rota === "/api/confirmar" && request.method === "POST") {
+        const { email: bruto, codigo } = await request.json();
+        const email = normEmail(bruto);
+        const row = await env.DB.prepare(
+          "SELECT codigo_hash, tentativas FROM codigos_login WHERE email = ? AND expira_em > datetime('now')"
+        ).bind(email).first();
+        if (!row || row.tentativas >= LOGIN_TENTATIVAS)
+          return json({ error: "Código vencido. Peça um novo." }, 401);
+        const confere = row.codigo_hash === await sha256Hex(email + ":" + String(codigo || "").trim());
+        if (!confere) {
+          await env.DB.prepare("UPDATE codigos_login SET tentativas = tentativas + 1 WHERE email = ?").bind(email).run();
+          return json({ error: "Código incorreto." }, 401);
+        }
+        await env.DB.prepare("DELETE FROM codigos_login WHERE email = ?").bind(email).run();
+        // Se o cadastro antigo tiver o e-mail com maiúsculas, a sessão usa a grafia gravada no saldo
+        const cad = await env.DB.prepare("SELECT email FROM usuarios WHERE LOWER(email) = ? LIMIT 1").bind(email).first();
+        const emailSessao = cad ? cad.email : email;
+        const token = tokenAleatorio();
+        await env.DB.prepare(
+          "INSERT INTO sessoes (token_hash, email, criado_em, expira_em) VALUES (?, ?, datetime('now'), datetime('now', ?))"
+        ).bind(await sha256Hex(token), emailSessao, `+${LOGIN_SESSAO_DIAS} days`).run();
+        return json({ ok: true, token, email: emailSessao });
+      }
+
+      // Sair: apaga a sessão deste navegador
+      if (rota === "/api/sair" && request.method === "POST") {
+        const h = request.headers.get("authorization") || "";
+        if (h.startsWith("Bearer "))
+          await env.DB.prepare("DELETE FROM sessoes WHERE token_hash = ?").bind(await sha256Hex(h.slice(7).trim())).run();
+        return json({ ok: true });
+      }
+
       // Saldo do usuário (com a validade dos créditos e o plano atual)
       if (rota === "/api/saldo" && request.method === "GET") {
-        const email = url.searchParams.get("email");
+        const aut = await emailAutorizado(request, env, url.searchParams.get("email"));
+        if (aut.erro) return aut.erro;
+        const email = aut.email;
         if (!email) return json({ error: "informe o email" }, 400);
         const info = await infoSaldo(env, email);
         return json({ email, minutos: info.minutos, expira_em: info.expira_em,
@@ -668,6 +786,9 @@ export default {
           servico = (b.servico === "Legenda") ? "Subtitle" : "Standard";
         }
 
+        const aut = await emailAutorizado(request, env, email);
+        if (aut.erro) return aut.erro;
+        email = aut.email;
         if (!email) return json({ error: "informe o email" }, 400);
         if (!arquivoBlob && !link) return json({ error: "envie um arquivo ou uma URL" }, 400);
         if ((await saldoDe(env, email)) <= 0)
@@ -743,6 +864,12 @@ export default {
       if (rota === "/api/apagar" && request.method === "POST") {
         const { order_id } = await request.json();
         if (!order_id) return json({ error: "informe o order_id" }, 400);
+        // Só o dono apaga (quando houver sessão ou o login for exigido)
+        const dono = await emailDaSessao(request, env);
+        if (dono || exigeLogin(env)) {
+          const reg = await env.DB.prepare("SELECT email FROM transcricoes WHERE order_id = ?").bind(String(order_id)).first();
+          if (!dono || (reg && normEmail(reg.email) !== normEmail(dono))) return json({ error: "não autorizado" }, 403);
+        }
         try { await tkDeletar(env, order_id); } catch (e) { /* segue mesmo se já sumiu */ }
         await env.DB.prepare("DELETE FROM transcricoes WHERE order_id = ?")
           .bind(String(order_id)).run();
@@ -765,6 +892,9 @@ export default {
       await env.DB.prepare("DELETE FROM transcricoes WHERE order_id = ?")
         .bind(row.order_id).run();
     }
+    // Limpa códigos e sessões vencidos
+    await env.DB.prepare("DELETE FROM codigos_login WHERE expira_em < datetime('now')").run();
+    await env.DB.prepare("DELETE FROM sessoes WHERE expira_em < datetime('now')").run();
     // Planos anuais: repõe a cota dos ciclos vencidos (sem acumular) e encerra os que já fecharam 12 meses
     await env.DB.prepare(
       `UPDATE usuarios SET minutos = plano_minutos, expira_em = datetime('now','+30 days')

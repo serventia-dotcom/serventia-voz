@@ -42,3 +42,19 @@ CREATE INDEX IF NOT EXISTS idx_transcricoes_criado ON transcricoes(criado_em);
 CREATE TABLE IF NOT EXISTS cnb_associados (
   cns TEXT PRIMARY KEY
 );
+CREATE TABLE IF NOT EXISTS codigos_login (
+  email       TEXT PRIMARY KEY,
+  codigo_hash TEXT NOT NULL,   -- só o resumo (hash) do código, nunca o código em si
+  tentativas  INTEGER NOT NULL DEFAULT 0,
+  criado_em   TEXT,
+  expira_em   TEXT
+);
+
+CREATE TABLE IF NOT EXISTS sessoes (
+  token_hash TEXT PRIMARY KEY,  -- só o resumo (hash) da chave de sessão
+  email      TEXT NOT NULL,
+  criado_em  TEXT,
+  expira_em  TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_sessoes_email ON sessoes(email);
