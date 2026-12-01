@@ -29,9 +29,9 @@
 // remetente PRECISA usar um domínio verificado no Resend (SPF/DKIM).
 const MARCA = {
   nome:      "Serventia.ai",
-  remetente: "Serventia.ai <contato@serventia.ai>",
-  site:      "https://serventia.ai",
-  logo:      "https://serventia.ai/icon-192.png", // troque se o logo ficar em outra URL
+  remetente: "Serventia.ai <contato@serventias.com.br>",
+  site:      "https://serventia-voz.pages.dev",
+  logo:      "https://serventia-voz.pages.dev/icon-192.png", // troque se o logo ficar em outra URL
   cor:       "#833178",
   corEsc:    "#5C2154",
   corViva:   "#A6459A",
