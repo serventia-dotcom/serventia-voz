@@ -1,0 +1,44 @@
+-- Banco de dados (Cloudflare D1) do Serventia Áudio e Vídeo
+-- Rode com: wrangler d1 execute serventia-voz-db --file=./schema.sql
+
+CREATE TABLE IF NOT EXISTS usuarios (
+  email         TEXT PRIMARY KEY,
+  minutos       INTEGER NOT NULL DEFAULT 0,
+  criado_em     TEXT,
+  expira_em     TEXT,     -- validade dos créditos: 30 dias a partir da última compra / ciclo
+  plano         TEXT,     -- pacote do plano ANUAL ativo (NULL = sem plano anual)
+  plano_minutos INTEGER,  -- cota mensal do plano anual (reposta a cada 30 dias)
+  plano_fim     TEXT      -- data de término do plano anual (12 meses)
+);
+
+CREATE TABLE IF NOT EXISTS compras (
+  payment_id TEXT PRIMARY KEY,
+  email      TEXT NOT NULL,
+  pacote     TEXT NOT NULL,
+  minutos    INTEGER NOT NULL,
+  valor      REAL NOT NULL,
+  status     TEXT NOT NULL DEFAULT 'pendente',
+  periodo    TEXT DEFAULT 'mensal',   -- 'mensal' ou 'anual'
+  cns        TEXT,                    -- CNS informado (identificação do cartório)
+  cupom      TEXT,                    -- código de desconto usado (ex.: CNBMINAS20)
+  associacao TEXT,                    -- associação que concedeu o desconto (relatório)
+  criado_em  TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_compras_email ON compras(email);
+
+-- Registro das transcrições para exclusão automática após 24 horas
+CREATE TABLE IF NOT EXISTS transcricoes (
+  order_id   TEXT PRIMARY KEY,
+  email      TEXT,
+  criado_em  TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_transcricoes_criado ON transcricoes(criado_em);
+
+-- Lista de CNS de cartórios associados ao CNB (para o desconto de 30%).
+-- Se ficar vazia, o desconto é concedido por autodeclaração (qualquer CNS válido).
+-- Para exigir a lista, cadastre os CNS: INSERT INTO cnb_associados (cns) VALUES ('123456');
+CREATE TABLE IF NOT EXISTS cnb_associados (
+  cns TEXT PRIMARY KEY
+);

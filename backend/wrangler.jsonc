@@ -1,0 +1,25 @@
+{
+  // Configuração do Cloudflare Worker do Serventia Áudio e Vídeo
+  "name": "serventia-voz-worker",
+  "main": "worker.js",
+  "compatibility_date": "2026-08-01",
+
+  // Banco de dados D1 (crie com: wrangler d1 create serventia-voz-db,
+  // depois cole aqui o database_id que o comando retornar)
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "serventia-voz-db",
+      "database_id": "c415257f-39de-495e-a529-59a486505c1f"
+    }
+  ],
+
+  // Tarefa agendada: roda de hora em hora para apagar arquivos com mais de 24h
+  "triggers": {
+    "crons": ["0 * * * *"]
+  }
+
+  // Os segredos NÃO ficam aqui. Configure com:
+  //   wrangler secret put MP_ACCESS_TOKEN
+  //   wrangler secret put TRANSKRIPTOR_API_KEY
+}

@@ -1,0 +1,9 @@
+# Segredos e caches locais — nunca vão para o GitHub
+.env
+.dev.vars
+.wrangler/
+node_modules/
+__pycache__/
+# Scripts com e-mails de clientes (dados pessoais / LGPD)
+backend/creditar-*.sql
+!backend/creditar-MODELO.sql

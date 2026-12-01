@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#833178">
+<title>Serventia — Ata de Imagem (mockup Fase 1)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --purple:#833178; --purple-600:#6f2966; --purple-800:#4a1a43; --purple-950:#17121c;
+    --lavender:#c79dbf; --lavender-soft:#e7d3e3;
+    --gray:#606062; --gray-2:#8a8a8d; --ink:#221c27;
+    --paper:#faf7f9; --paper-2:#f2ecf1; --card:#ffffff; --line:#ece3ea;
+    --green:#2f9e6f; --teal:#2b8fa6; --amber:#c98a2b; --danger:#b23b3b;
+    --r:18px; --shadow:0 8px 30px rgba(74,26,67,.06);
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:'Nunito',system-ui,-apple-system,sans-serif; line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{ max-width:860px; margin:0 auto; padding:20px 18px 60px; }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative; overflow:hidden; text-align:center;
+    padding:46px 26px 40px; border-radius:24px; margin:10px 0 22px;
+    color:#fff;
+    background:linear-gradient(180deg,#17121c 0%,#1d1622 60%,#231a29 100%);
+  }
+  .hero::before{
+    content:""; position:absolute; inset:0; opacity:.5;
+    background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+    background-size:34px 34px; mask-image:radial-gradient(ellipse at 50% 0%,#000,transparent 75%);
+  }
+  .hero>*{ position:relative; }
+  .selo{
+    display:inline-block; font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:600;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--lavender);
+    border:1px solid rgba(199,157,191,.34); padding:6px 12px; border-radius:999px; margin-bottom:16px;
+  }
+  .hero h1{ font-family:'Fraunces',serif; font-weight:600; letter-spacing:-.015em; margin:0 0 8px; font-size:clamp(28px,5vw,40px); }
+  .hero p{ font-size:clamp(15px,2vw,17px); color:#d9cdd6; font-weight:500; max-width:600px; margin:0 auto; }
+  .fase{ margin-top:16px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+  .chip{ font-size:12px; font-weight:700; padding:6px 13px; border-radius:999px;
+    background:rgba(199,157,191,.14); border:1px solid rgba(199,157,191,.3); color:#e7d3e3; }
+  .chip.on{ background:rgba(47,158,111,.16); border-color:rgba(47,158,111,.4); color:#8fe0bd; }
+
+  /* ---------- Cards ---------- */
+  .card{ background:var(--card); border:1.5px solid var(--line); border-radius:var(--r);
+    padding:22px 22px; margin:16px 0; box-shadow:var(--shadow); }
+  .card.hid{ display:none; }
+  .chead{ display:flex; align-items:center; gap:11px; margin:0 0 4px; }
+  .num{ background:linear-gradient(150deg,var(--purple),var(--purple-600)); color:#fff;
+    width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center;
+    justify-content:center; font-size:13px; font-weight:800; flex:0 0 24px; }
+  .chead h2{ font-family:'Fraunces',serif; font-weight:600; font-size:19px; margin:0; }
+  .csub{ color:var(--gray); font-size:13.5px; margin:2px 0 16px 35px; }
+  .pilar{ font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:600; letter-spacing:.05em;
+    color:var(--purple); background:var(--paper-2); border:1px solid var(--line); border-radius:6px;
+    padding:2px 7px; margin-left:auto; }
+
+  /* ---------- Drop ---------- */
+  .drop{ border:2px dashed #d9c2db; border-radius:16px; padding:34px 16px; text-align:center;
+    color:var(--gray); cursor:pointer; transition:.15s; background:#fdfbfd; }
+  .drop:hover, .drop.over{ border-color:var(--purple); background:#fbf4fa; color:var(--purple); }
+  .drop strong{ color:var(--ink); }
+  .drop .big{ font-size:30px; line-height:1; margin-bottom:8px; }
+  .formatos{ font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--gray-2); margin-top:9px; letter-spacing:.03em; }
+  .preview-wrap{ display:none; margin-top:14px; }
+  .preview-wrap.show{ display:block; }
+  .preview{ display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap; }
+  .preview img{ max-width:230px; max-height:180px; border-radius:12px; border:1.5px solid var(--line); }
+  .pv-meta{ font-size:13px; color:var(--gray); flex:1; min-width:180px; }
+  .pv-meta b{ color:var(--ink); }
+  .relink{ font-weight:700; color:var(--purple); background:none; border:0; cursor:pointer; font-family:inherit; font-size:13px; padding:0; margin-top:6px; }
+
+  /* ---------- Fields ---------- */
+  label.lbl{ display:block; font-weight:700; font-size:13.5px; margin:14px 0 6px; }
+  label.lbl span{ font-weight:600; color:var(--gray-2); }
+  textarea, input[type=text]{ font-family:inherit; font-size:14.5px; color:var(--ink); background:#fff;
+    border:1.5px solid var(--line); border-radius:12px; padding:12px 14px; width:100%; resize:vertical; }
+  textarea:focus, input[type=text]:focus{ outline:none; border-color:var(--purple); }
+  .mono-area{ font-family:'JetBrains Mono',monospace; font-size:12.5px; line-height:1.5; }
+  .hint{ font-size:12px; color:var(--gray-2); margin-top:6px; }
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media(max-width:560px){ .row2{ grid-template-columns:1fr; } }
+
+  /* ---------- Buttons ---------- */
+  .btn{ font-family:inherit; font-weight:800; cursor:pointer; border:0; border-radius:12px;
+    padding:12px 18px; color:#fff; font-size:14.5px; background:linear-gradient(135deg,var(--purple),var(--purple-600));
+    box-shadow:0 6px 16px rgba(131,49,120,.22); transition:.15s; }
+  .btn:hover{ transform:translateY(-1px); }
+  .btn:disabled{ opacity:.5; cursor:not-allowed; transform:none; }
+  .btn-sec{ background:#fff; color:var(--purple); border:1.5px solid var(--purple); box-shadow:none; font-size:13px; padding:9px 14px; }
+  .btn-ghost{ background:#fff; color:var(--gray); border:1.5px solid var(--line); box-shadow:none; font-size:13px; padding:9px 14px; }
+  .btnbar{ display:flex; gap:9px; flex-wrap:wrap; margin-top:14px; }
+
+  /* ---------- Integrity table ---------- */
+  .intg{ border:1.5px solid var(--line); border-radius:13px; overflow:hidden; }
+  .intg .r{ display:flex; gap:10px; padding:11px 14px; border-bottom:1px solid var(--line); font-size:13.5px; }
+  .intg .r:last-child{ border-bottom:0; }
+  .intg .r:nth-child(even){ background:#fcfafb; }
+  .intg .k{ flex:0 0 150px; color:var(--gray); font-weight:700; }
+  .intg .v{ flex:1; color:var(--ink); word-break:break-all; }
+  .intg .v.mono{ font-family:'JetBrains Mono',monospace; font-size:12px; }
+  .ok-pill{ display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:800;
+    color:#1e7a50; background:rgba(47,158,111,.10); border:1px solid rgba(47,158,111,.35);
+    border-radius:999px; padding:3px 10px; }
+  .dot{ width:7px; height:7px; border-radius:50%; background:var(--green); }
+
+  /* ---------- Ata preview ---------- */
+  .ata{ background:#fffdfd; border:1.5px solid var(--line); border-radius:13px; padding:22px 24px;
+    font-family:'Fraunces',serif; font-size:14.5px; line-height:1.7; color:#2a2230; white-space:pre-wrap; }
+  .ata .tt{ text-align:center; font-weight:600; letter-spacing:.06em; font-size:16px; margin-bottom:16px; }
+
+  /* ---------- Disclaimer ---------- */
+  .warn{ display:flex; gap:11px; background:rgba(201,138,43,.08); border:1px solid rgba(201,138,43,.3);
+    border-radius:13px; padding:14px 16px; font-size:13px; color:#7a5510; margin-top:8px; }
+  .warn b{ color:#5f4109; }
+  .foot{ text-align:center; color:var(--gray-2); font-size:12px; margin-top:26px; line-height:1.6; }
+  .foot .selo2{ font-family:'JetBrains Mono',monospace; letter-spacing:.05em; }
+  .spin{ width:15px; height:15px; border:2px solid rgba(131,49,120,.25); border-top-color:var(--purple);
+    border-radius:50%; display:inline-block; animation:sp .8s linear infinite; vertical-align:-2px; margin-right:6px; }
+  @keyframes sp{ to{ transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="selo">Serventia · Fase 1 — mockup</span>
+    <h1>Ata de Imagem</h1>
+    <p>Envie um print ou foto de rede social. O sistema extrai o texto, descreve o conteúdo, lacra a integridade e monta o rascunho da ata notarial.</p>
+    <div class="fase">
+      <span class="chip on">A · OCR + descrição</span>
+      <span class="chip on">C · Integridade</span>
+      <span class="chip on">D · Minuta</span>
+      <span class="chip">B · vídeo (fase 2)</span>
+    </div>
+  </div>
+
+  <!-- 1. Upload -->
+  <div class="card">
+    <div class="chead"><span class="num">1</span><h2>Enviar a imagem</h2></div>
+    <p class="csub">Uma imagem estática: print de post, story, comentário, foto, cartaz.</p>
+    <div class="drop" id="drop">
+      <div class="big">🖼️</div>
+      <div><strong>Arraste a imagem aqui</strong> ou clique para escolher</div>
+      <div class="formatos">PNG · JPG · WEBP · até ~15 MB</div>
+    </div>
+    <input type="file" id="file" accept="image/*" hidden>
+    <div class="preview-wrap" id="pvwrap">
+      <div class="preview">
+        <img id="pvimg" alt="prévia">
+        <div class="pv-meta" id="pvmeta"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- A. Conteúdo -->
+  <div class="card hid" id="cardA">
+    <div class="chead"><span class="num">2</span><h2>O que a imagem contém</h2><span class="pilar">PILAR A</span></div>
+    <p class="csub">Texto extraído automaticamente + descrição da cena. Você revisa e ajusta.</p>
+
+    <label class="lbl">Texto visível na imagem <span>· OCR</span></label>
+    <textarea id="ocr" class="mono-area" rows="5" placeholder="O texto reconhecido aparece aqui…"></textarea>
+    <div class="btnbar">
+      <button class="btn-sec btn" id="btnOcr">Rodar OCR real (Tesseract, no navegador)</button>
+      <button class="btn-ghost btn" id="btnEx">Usar texto de exemplo</button>
+    </div>
+    <div class="hint" id="ocrHint">Na versão final o OCR roda no seu serviço (Tesseract), sem sair da sua stack.</div>
+
+    <label class="lbl">Descrição do conteúdo <span>· IA de visão</span></label>
+    <textarea id="desc" rows="4" placeholder="Descrição da cena…"></textarea>
+    <div class="hint">Exemplo de demonstração. Na versão final vem da <b>IA de visão da Cloudflare Workers AI</b> — fica na sua stack, não vai para os EUA. Sempre editável pelo tabelião.</div>
+  </div>
+
+  <!-- C. Integridade -->
+  <div class="card hid" id="cardC">
+    <div class="chead"><span class="num">3</span><h2>Integridade e captura</h2><span class="pilar">PILAR C</span></div>
+    <p class="csub">Calculado automaticamente a partir do arquivo — isto é real neste mockup.</p>
+    <div class="intg" id="intg"></div>
+    <label class="lbl">Origem informada <span>· cole a URL de onde veio, se houver</span></label>
+    <input type="text" id="url" placeholder="https://instagram.com/p/…  (opcional para arquivo enviado)">
+  </div>
+
+  <!-- D. Minuta -->
+  <div class="card hid" id="cardD">
+    <div class="chead"><span class="num">4</span><h2>Minuta da ata (rascunho)</h2><span class="pilar">PILAR D</span></div>
+    <p class="csub">Montada ao vivo com os dados acima. Ajuste os campos e o texto se refaz.</p>
+    <div class="row2">
+      <div><label class="lbl">Serventia / Comarca</label><input type="text" id="fServ" value="Tabelionato de Notas — Comarca de ________"></div>
+      <div><label class="lbl">Tabelião(ã) / Substituto(a)</label><input type="text" id="fTab" value="________________________"></div>
+    </div>
+    <div class="row2">
+      <div><label class="lbl">Solicitante</label><input type="text" id="fSol" value="________________________"></div>
+      <div><label class="lbl">Protocolo</label><input type="text" id="fProt" value="AN-2026-____"></div>
+    </div>
+
+    <label class="lbl" style="margin-top:18px;">Prévia da ata</label>
+    <div class="ata" id="ata"></div>
+
+    <div class="btnbar">
+      <button class="btn" id="btnCopy">Copiar texto</button>
+      <button class="btn-sec btn" id="btnTxt">Baixar .txt</button>
+      <button class="btn-ghost btn" id="btnPrint">Imprimir / PDF</button>
+    </div>
+
+    <div class="warn" style="margin-top:16px;">
+      <span>⚖️</span>
+      <div><b>Rascunho de auxílio.</b> A IA agiliza a redação; quem verifica o conteúdo e <b>dá fé é o tabelião</b>. O sistema nunca lavra nem atesta sozinho.</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span class="selo2">MOCKUP · FASE 1 · v1.0</span><br>
+    Hash SHA-256 e data/hora do acesso são calculados de verdade no seu navegador.<br>
+    OCR, descrição e minuta ilustram o fluxo — a integração final entra no worker <b>serventia-voz</b>.
+  </div>
+
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let currentFile = null;
+
+const EXEMPLO_OCR =
+`Delegacia Interativa @seguranca.exemplo · 2 h
+"ATENÇÃO: golpe do falso boleto voltou a circular
+na cidade. NÃO pague cobranças recebidas por
+WhatsApp sem confirmar o código de barras.
+Denuncie pelo 190."
+1.284 curtidas   ·   96 comentários   ·   213 compartilhamentos`;
+
+const EXEMPLO_DESC =
+`Captura de tela de uma publicação de rede social. No topo, o nome de um perfil com selo de verificação e o tempo de publicação ("2 h"). Ao centro, um cartão de texto em fundo claro com um alerta sobre golpe financeiro. No rodapé, os contadores de curtidas, comentários e compartilhamentos.`;
+
+/* ---------- fuso America/Sao_Paulo ---------- */
+function agoraSaoPaulo(){
+  const d = new Date();
+  const data = new Intl.DateTimeFormat('pt-BR',{ timeZone:'America/Sao_Paulo',
+    day:'2-digit', month:'2-digit', year:'numeric' }).format(d);
+  const hora = new Intl.DateTimeFormat('pt-BR',{ timeZone:'America/Sao_Paulo',
+    hour:'2-digit', minute:'2-digit', second:'2-digit' }).format(d);
+  return { data, hora, iso:`${data} ${hora} (America/Sao_Paulo, UTC-3)` };
+}
+let acesso = agoraSaoPaulo();
+
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function dataExtenso(){
+  const d = new Date();
+  const p = new Intl.DateTimeFormat('pt-BR',{ timeZone:'America/Sao_Paulo', day:'numeric', month:'numeric', year:'numeric'}).formatToParts(d);
+  const dia = p.find(x=>x.type==='day').value;
+  const mes = MESES[Number(p.find(x=>x.type==='month').value)-1];
+  const ano = p.find(x=>x.type==='year').value;
+  return `aos ${dia} dias do mês de ${mes} do ano de ${ano}`;
+}
+
+/* ---------- estado ---------- */
+let meta = { nome:'', tamanho:'', tipo:'', dim:'', hash:'—' };
+
+function fmtBytes(b){
+  if(b<1024) return b+' B';
+  if(b<1048576) return (b/1024).toFixed(1)+' KB';
+  return (b/1048576).toFixed(2)+' MB';
+}
+
+async function sha256(file){
+  const buf = await file.arrayBuffer();
+  const h = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(h)).map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+
+/* ---------- carregar imagem ---------- */
+async function carregar(file){
+  if(!file || !file.type.startsWith('image/')) return;
+  currentFile = file;
+  acesso = agoraSaoPaulo();
+
+  const url = URL.createObjectURL(file);
+  $('pvimg').src = url;
+  $('pvwrap').classList.add('show');
+  $('drop').style.display = 'none';
+
+  meta.nome = file.name;
+  meta.tamanho = fmtBytes(file.size);
+  meta.tipo = file.type.replace('image/','').toUpperCase();
+
+  const img = new Image();
+  img.onload = ()=>{ meta.dim = img.naturalWidth+' × '+img.naturalHeight+' px'; render(); };
+  img.src = url;
+
+  $('pvmeta').innerHTML =
+    `<b>${file.name}</b><br>${meta.tamanho} · <span id="dimtxt">medindo…</span><br>`+
+    `<button class="relink" id="trocar">↺ trocar imagem</button>`;
+  $('trocar').onclick = ()=>{ $('drop').style.display='block'; $('pvwrap').classList.remove('show'); };
+
+  // revela as etapas
+  ['cardA','cardC','cardD'].forEach(id=>$(id).classList.remove('hid'));
+
+  // prefill exemplo (para o fluxo aparecer completo)
+  if(!$('ocr').value) $('ocr').value = EXEMPLO_OCR;
+  if(!$('desc').value) $('desc').value = EXEMPLO_DESC;
+
+  // hash real
+  $('intg').innerHTML = `<div class="r"><span class="k">Calculando…</span><span class="v"><span class="spin"></span>gerando SHA-256</span></div>`;
+  try{
+    meta.hash = await sha256(file);
+  }catch(e){ meta.hash = '(indisponível neste navegador)'; }
+  render();
+  $('cardA').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ---------- render integridade + ata ---------- */
+function render(){
+  const dimEl = $('dimtxt'); if(dimEl) dimEl.textContent = meta.dim || '—';
+  const url = $('url') ? $('url').value.trim() : '';
+  $('intg').innerHTML = `
+    <div class="r"><span class="k">Arquivo</span><span class="v">${meta.nome||'—'}</span></div>
+    <div class="r"><span class="k">Tipo · dimensões</span><span class="v">${meta.tipo||'—'} · ${meta.dim||'—'}</span></div>
+    <div class="r"><span class="k">Tamanho</span><span class="v">${meta.tamanho||'—'}</span></div>
+    <div class="r"><span class="k">SHA-256</span><span class="v mono">${meta.hash}</span></div>
+    <div class="r"><span class="k">Origem</span><span class="v">${url || '<i style="color:#8a8a8d">não informada</i>'}</span></div>
+    <div class="r"><span class="k">Acesso</span><span class="v">${acesso.iso}</span></div>
+    <div class="r"><span class="k">Verificação</span><span class="v"><span class="ok-pill"><span class="dot"></span>Impressão digital registrada</span></span></div>`;
+  montarAta();
+}
+
+function montarAta(){
+  const ocr = ($('ocr').value||'').trim();
+  const desc = ($('desc').value||'').trim();
+  const url = ($('url').value||'').trim();
+  const serv = $('fServ').value||'—';
+  const tab = $('fTab').value||'—';
+  const sol = $('fSol').value||'—';
+  const prot = $('fProt').value||'—';
+
+  const t =
+`ATA NOTARIAL
+Protocolo ${prot}
+
+Saibam quantos esta virem que, ${dataExtenso()}, nesta cidade, no ${serv}, perante mim, ${tab}, compareceu como solicitante ${sol}, a quem identifiquei e que me requereu a lavratura da presente ATA NOTARIAL, para fins de constatação e descrição do conteúdo digital adiante especificado.
+
+DA CONSTATAÇÃO E DA INTEGRIDADE
+Na data e hora acima, procedi à verificação do arquivo de imagem apresentado, apurando as seguintes características técnicas de integridade, tomadas no ato:
+  • Arquivo: ${meta.nome||'—'}
+  • Tipo e dimensões: ${meta.tipo||'—'} — ${meta.dim||'—'} (${meta.tamanho||'—'})
+  • Código de integridade (algoritmo SHA-256): ${meta.hash}
+  • Origem informada: ${url||'não informada pelo solicitante'}
+  • Data e hora do acesso: ${acesso.iso}
+Consigno que o código de integridade acima corresponde de forma unívoca ao arquivo examinado, de modo que qualquer alteração posterior importará em código diverso.
+
+DA DESCRIÇÃO DO CONTEÚDO
+${desc||'(descrição a preencher)'}
+
+DO TEXTO CONSTANTE DA IMAGEM
+Reproduziu-se fielmente o seguinte texto visível na imagem:
+«${ocr||'(sem texto reconhecido)'}»
+
+DO ENCERRAMENTO
+Nada mais havendo a constatar, dou por encerrada a presente ata, que, lida e achada conforme, vai por mim assinada. O arquivo examinado e seu código de integridade ficam arquivados nesta serventia sob o protocolo ${prot}.
+
+_______________________________________
+${tab}`;
+
+  $('ata').textContent = t;
+  return t;
+}
+
+/* ---------- OCR real (Tesseract, opcional) ---------- */
+let tessLoaded = false;
+function loadTess(){
+  return new Promise((res,rej)=>{
+    if(tessLoaded) return res();
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js';
+    s.onload = ()=>{ tessLoaded=true; res(); };
+    s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+$('btnOcr').addEventListener('click', async ()=>{
+  if(!currentFile){ alert('Envie uma imagem primeiro.'); return; }
+  const btn = $('btnOcr'); const hint = $('ocrHint');
+  btn.disabled = true; const old = btn.textContent;
+  btn.innerHTML = '<span class="spin"></span>reconhecendo…';
+  hint.textContent = 'Baixando o motor de OCR e processando no seu navegador… (pode levar alguns segundos)';
+  try{
+    await loadTess();
+    const { data } = await Tesseract.recognize(currentFile, 'por', {
+      logger: m => { if(m.status==='recognizing text') hint.textContent = 'Reconhecendo texto… '+Math.round(m.progress*100)+'%'; }
+    });
+    const txt = (data.text||'').trim();
+    $('ocr').value = txt || '(nenhum texto reconhecido nesta imagem)';
+    hint.innerHTML = '✅ OCR real concluído (Tesseract, em português). Revise e ajuste se necessário.';
+    montarAta();
+  }catch(e){
+    hint.innerHTML = '⚠️ Não foi possível rodar o OCR real agora (rede/CDN). Mantido o texto de exemplo — o fluxo continua igual.';
+    if(!$('ocr').value) $('ocr').value = EXEMPLO_OCR;
+    montarAta();
+  }finally{
+    btn.disabled = false; btn.textContent = old;
+  }
+});
+
+/* ---------- eventos ---------- */
+$('btnEx').onclick = ()=>{ $('ocr').value = EXEMPLO_OCR; $('desc').value = EXEMPLO_DESC; montarAta(); };
+['ocr','desc','fServ','fTab','fSol','fProt'].forEach(id=> $(id).addEventListener('input', montarAta));
+$('url').addEventListener('input', render);
+
+$('btnCopy').onclick = async ()=>{
+  try{ await navigator.clipboard.writeText(montarAta()); $('btnCopy').textContent='Copiado ✓';
+    setTimeout(()=>$('btnCopy').textContent='Copiar texto',1500);
+  }catch(e){ alert('Copie manualmente do quadro.'); }
+};
+$('btnTxt').onclick = ()=>{
+  const blob = new Blob([montarAta()], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'ata-'+($('fProt').value||'rascunho')+'.txt'; a.click();
+};
+$('btnPrint').onclick = ()=> window.print();
+
+/* drop zone */
+const drop = $('drop'), file = $('file');
+drop.onclick = ()=> file.click();
+file.onchange = e => carregar(e.target.files[0]);
+['dragenter','dragover'].forEach(ev=> drop.addEventListener(ev, e=>{ e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(ev=> drop.addEventListener(ev, e=>{ e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e=> carregar(e.dataTransfer.files[0]));
+</script>
+</body>
+</html>
