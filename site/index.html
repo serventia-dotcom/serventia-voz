@@ -58,7 +58,7 @@
   .nv:hover{ background:rgba(255,255,255,.06); color:#fff; }
   .nv.ativo{ background:#833178; color:#fff; }
   .novo{ font-size:10.5px; font-weight:800; background:#e7a6d9; color:#2b1029; border-radius:999px; padding:1px 7px; margin-left:auto; }
-  .conta{ margin-top:auto; background:rgba(255,255,255,.06); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:8px; }
+  .conta{ margin-top:auto; border-top:1px solid rgba(255,255,255,.1); padding:16px 4px 4px; display:flex; flex-direction:column; gap:8px; }
   .conta label{ font-size:12.5px; color:#cdb8c9; font-weight:600; }
   .conta input{ background:rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.14); color:#fff; }
   .conta input::placeholder{ color:#9d8a99; }
@@ -68,21 +68,21 @@
   .btn-planos{ font-weight:700; font-size:14px; cursor:pointer; color:#2b1029; background:#e7a6d9; border:0;
     border-radius:10px; padding:10px 12px; transition:.15s; }
   .btn-planos:hover{ filter:brightness(1.06); }
-  .tema{ margin-top:8px; font-size:13px; font-weight:600; color:#cdb8c9; background:transparent;
-    border:1px solid rgba(255,255,255,.14); border-radius:10px; padding:8px 10px; cursor:pointer; }
+  .tema{ margin-top:6px; font-size:13px; font-weight:500; color:#a8949f; background:transparent;
+    border:0; padding:6px 4px; cursor:pointer; text-align:left; }
   .tema:hover{ color:#fff; border-color:rgba(255,255,255,.3); }
 
   .main{ min-width:0; padding:28px clamp(16px,3vw,40px) 60px; }
   .view{ max-width:1180px; margin:0 auto; }
   .cab{ display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
-  .cab h1{ font-size:clamp(24px,3vw,32px); letter-spacing:-.02em; line-height:1.12; font-weight:800; }
+  .cab h1{ font-size:clamp(24px,3vw,30px); letter-spacing:-.02em; line-height:1.12; font-weight:700; }
   .cab p{ color:var(--mu); margin-top:4px; max-width:70ch; }
   .selos{ display:flex; gap:6px; flex-wrap:wrap; }
   .selo{ font-size:12px; font-weight:600; color:var(--mu); border:1px solid var(--ln); border-radius:999px; padding:4px 10px; white-space:nowrap; }
 
   /* ===================== CARTÕES E CAMPOS ===================== */
   .grid{ display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:18px; align-items:start; }
-  .card{ background:var(--s); border:1px solid var(--ln); border-radius:var(--r); padding:20px; box-shadow:var(--sombra); min-width:0; }
+  .card{ background:var(--s); border:1px solid var(--ln); border-radius:var(--r); padding:24px; min-width:0; }
   .titulo{ font-weight:700; color:var(--tx); font-size:15px; margin-bottom:12px; display:flex; align-items:center; gap:9px; }
   .num{ background:var(--ac); color:var(--acx); width:23px; height:23px; border-radius:50%; display:inline-flex;
     align-items:center; justify-content:center; font-size:12px; font-weight:800; flex-shrink:0; }
@@ -92,7 +92,7 @@
   input[type=email]:focus, input[type=text]:focus{ outline:0; border-color:var(--ac); box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent); }
 
   .drop{ border:2px dashed var(--ln); border-radius:14px; padding:26px 16px; text-align:center; color:var(--mu);
-    cursor:pointer; transition:.15s; background:var(--s2); }
+    cursor:pointer; transition:.15s; background:transparent; }
   .drop:hover, .drop.over{ border-color:var(--ac); color:var(--tx); }
   .drop .ico svg{ width:30px; height:30px; color:var(--ac); }
   .drop b{ color:var(--ac); }
@@ -113,11 +113,21 @@
   .fila-mini.fila-rem{ color:var(--erro); }
   .fila-dica{ display:none; font-size:12.5px; color:var(--mu); margin:8px 2px 0; }
 
+  .link-btn{ background:none; border:0; color:var(--ac); font-weight:600; font-size:14px; cursor:pointer; padding:0; }
+  .link-btn:hover{ text-decoration:underline; }
+  .links{ display:flex; gap:16px; flex-wrap:wrap; margin-top:12px; font-size:14px; }
+  .campo-link{ margin-top:14px; }
+  .passos-linha{ list-style:none; display:flex; flex-wrap:wrap; gap:6px 22px; margin-top:16px; color:var(--mu); font-size:13.5px; counter-reset:p; justify-content:center; }
+  .passos-linha li{ counter-increment:p; }
+  .passos-linha li::before{ content:counter(p) '. '; color:var(--ac); font-weight:700; }
+  .resumo-linha{ color:var(--mu); font-size:14px; margin-bottom:14px; }
+  .resumo-linha span{ color:var(--tx); font-weight:700; }
+  .nota{ color:var(--mu2); font-size:12.5px; margin-top:12px; }
   .ou{ text-align:center; color:var(--mu2); font-weight:700; font-size:12px; letter-spacing:.06em; margin:16px 0 8px; }
   .opcoes{ margin:14px 0 4px; display:flex; flex-direction:column; gap:10px; }
   .op{ display:flex; align-items:center; gap:9px; font-size:14px; color:var(--tx); cursor:pointer; flex-wrap:wrap; }
   .op input{ width:17px; height:17px; accent-color:var(--ac); flex-shrink:0; }
-  .op-dobro{ font-size:11.5px; font-weight:700; color:var(--ac); border:1px solid var(--ln); border-radius:999px; padding:1px 8px; }
+  .op-dobro{ font-size:13px; color:var(--mu2); }
 
   .btn{ width:100%; margin-top:16px; font-weight:800; font-size:16px; cursor:pointer; color:var(--acx); border:0;
     border-radius:12px; padding:14px 20px; background:var(--ac); transition:.15s; }
@@ -133,7 +143,7 @@
   .player{ display:flex; align-items:center; gap:10px; background:var(--sd); border-radius:12px; padding:8px 10px; margin-bottom:10px; }
   .player audio{ width:100%; height:36px; }
   .player span{ font-size:12px; color:#e7c9e0; white-space:nowrap; }
-  .saida{ background:var(--s2); border:1px solid var(--ln); border-radius:12px; padding:14px 16px;
+  .saida{ background:transparent; border:1px solid var(--ln); border-radius:12px; padding:14px 16px;
     min-height:260px; max-height:560px; overflow:auto; font-size:14.5px; line-height:1.6; color:var(--tx); }
   .saida.vazio{ color:var(--mu); display:flex; align-items:center; justify-content:center; text-align:center; flex-direction:column; gap:8px; }
   .saida.vazio svg{ width:34px; height:34px; color:var(--ac); opacity:.7; }
@@ -142,8 +152,8 @@
   .tl-linha[data-t]:hover{ background:color-mix(in srgb,var(--hl) 60%,transparent); }
   .tl-linha.agora{ background:var(--hl); box-shadow:inset 3px 0 var(--ac); }
   .tempo{ font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600; color:var(--ac); margin-right:4px; }
-  .hash-linha{ margin-top:14px; padding:8px 10px; background:var(--s); border:1px solid var(--ln);
-    border-radius:9px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--mu); word-break:break-all; }
+  .hash-linha{ margin-top:14px; padding-top:10px; border-top:1px solid var(--ln);
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--mu2); word-break:break-all; }
   .hash-linha span{ color:var(--ac); }
   .bloco-audio{ margin:0 0 14px; padding:0 0 12px; border-bottom:1px dashed var(--ln); }
   .bloco-audio:last-child{ border-bottom:0; }
@@ -165,6 +175,7 @@
   .bx:hover:not(:disabled){ border-color:var(--ac); }
   .bx:disabled{ opacity:.4; cursor:default; }
   .bx-minuta{ background:var(--ac); color:var(--acx); border-color:var(--ac); }
+  .bx.sec{ background:transparent; }
   .bx-audio{ color:var(--ok); border-color:var(--ok); }
   .bloco-baixar{ display:inline-flex; align-items:center; gap:6px; margin-top:8px; font-size:12px; font-weight:700;
     color:var(--ok); background:var(--okbg); border:1px solid var(--ok); border-radius:8px; padding:5px 10px; cursor:pointer; }
@@ -191,7 +202,7 @@
   .conv-tl{ display:flex; flex-direction:column; gap:7px; max-height:640px; overflow:auto; padding:2px 4px 2px 0; }
   .dia{ align-self:center; font-size:12px; color:var(--mu); background:var(--s2); border:1px solid var(--ln); border-radius:7px; padding:1px 10px; margin:4px 0; }
   .sis{ align-self:center; font-size:12px; color:var(--mu2); text-align:center; max-width:90%; }
-  .bb{ max-width:86%; border-radius:12px; padding:8px 11px; background:var(--s2); border:1px solid var(--ln); font-size:14px; overflow-wrap:anywhere; }
+  .bb{ max-width:86%; border-radius:12px; padding:8px 11px; background:var(--s2); border:0; font-size:14px; overflow-wrap:anywhere; }
   .bb.eu{ align-self:flex-end; background:var(--hl); }
   .bb small{ display:block; font-size:11.5px; color:var(--mu); margin-bottom:2px; }
   .bb small b{ color:var(--ac); }
@@ -253,6 +264,7 @@
   .tag-cnb{ font-size:10.5px; font-weight:800; color:var(--ok); background:var(--okbg); border-radius:6px; padding:1px 5px; margin-left:3px; }
   .pacote button{ width:100%; margin-top:10px; font-weight:800; font-size:14px; cursor:pointer; color:var(--acx); border:0;
     border-radius:10px; padding:10px; background:var(--ac); }
+  .pacote:not(.destaque) button{ background:transparent; color:var(--ac); border:1px solid var(--ac); }
   .pacote button:hover{ filter:brightness(1.06); }
   .notas-planos{ font-size:12.5px; color:var(--mu); line-height:1.7; margin-top:12px; }
   .notas-planos b{ color:var(--tx); }
@@ -300,7 +312,7 @@
   .busca{ margin-bottom:12px; }
   .nota-24h{ font-size:12.5px; color:var(--mu); margin:10px 4px 0; }
 
-  footer{ color:var(--mu); font-size:13px; line-height:1.7; margin:36px auto 0; max-width:1180px; padding-top:18px; border-top:1px solid var(--ln); }
+  footer{ color:var(--mu2); font-size:12.5px; line-height:1.8; margin:40px auto 0; max-width:1180px; padding-top:18px; border-top:1px solid var(--ln); }
   footer a{ color:var(--ac); font-weight:600; }
 
   .whats-flut{ position:fixed; right:20px; bottom:20px; z-index:80; display:flex; align-items:center; gap:8px;
@@ -322,7 +334,7 @@
       background:var(--sd); border-top:1px solid rgba(255,255,255,.1); padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px)); }
     .nv{ flex-direction:column; gap:2px; font-size:11px; padding:6px 4px; width:auto; flex:1; text-align:center; }
     .nv .novo{ display:none; }
-    .conta{ order:3; width:100%; margin:0; flex-direction:row; flex-wrap:wrap; align-items:center; padding:10px; }
+    .conta{ order:3; width:100%; margin:0; flex-direction:row; flex-wrap:wrap; align-items:center; padding:4px 0 0; border:0; }
     .conta label{ display:none; }
     .conta input{ flex:1 1 180px; }
     .saldo-num{ font-size:18px; }
@@ -354,16 +366,16 @@
       <a class="nv" href="#transcrever" data-view="transcrever">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Transcrever</a>
       <a class="nv" href="#conversa" data-view="conversa">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>Conversa do WhatsApp<span class="novo">novo</span></a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>Conversa do WhatsApp</a>
       <a class="nv" href="#arquivos" data-view="arquivos">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h6l2 2h10v10H3z"/></svg>Meus arquivos</a>
       <button class="nv" type="button" onclick="abrirPlanos()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Planos e saldo</button>
     </nav>
     <div class="conta">
-      <label for="email">Seu e-mail (identifica seu saldo)</label>
+      <label for="email">Seu e-mail</label>
       <input type="email" id="email" placeholder="seu@email.com.br" autocomplete="email">
-      <div><div class="saldo-num" id="saldoMin">— <small>min</small></div><div class="saldo" id="saldo">Digite seu e-mail para ver o saldo</div></div>
+      <div><div class="saldo-num" id="saldoMin">— <small>min</small></div><div class="saldo" id="saldo">para ver o seu saldo</div></div>
       <button class="btn-planos" type="button" onclick="abrirPlanos()">Comprar minutos</button>
     </div>
     <button class="tema" id="temaBtn" type="button">Tema claro</button>
@@ -373,13 +385,11 @@
     <!-- ===================== TRANSCREVER ===================== -->
     <section class="view" id="v-transcrever">
       <div class="cab">
-        <div><h1>Transcrever áudio e vídeo</h1>
-          <p>Áudios do WhatsApp, vídeos e links do YouTube viram texto com o tempo de cada fala e a pré-minuta da ata notarial.</p></div>
-        <div class="selos"><span class="selo">Provimento CNJ 149/2023</span><span class="selo">LGPD</span><span class="selo">Hash SHA-256</span></div>
+        <div><h1>Transcrever</h1>
+          <p>Áudio, vídeo ou link do YouTube. Você recebe o texto com o tempo de cada fala e a pré-minuta da ata.</p></div>
       </div>
       <div class="grid">
         <div class="card">
-          <div class="titulo"><span class="num">1</span> Enviar áudio(s) ou vídeo</div>
           <div class="drop" id="drop">
             <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></div>
             <div>Arraste os arquivos aqui<br>ou <b>toque para escolher</b> (pode escolher vários)</div>
@@ -389,17 +399,14 @@
           </div>
           <ul class="fila-audios" id="filaAudios"></ul>
           <div class="fila-dica" id="filaDica">Vários áudios viram <b>uma única ata notarial</b>, na ordem acima (use ▲▼ para mudar).</div>
-          <div class="ou">OU</div>
-          <div class="titulo"><span class="num">2</span> Colar link do YouTube</div>
-          <input type="text" id="url" placeholder="https://www.youtube.com/watch?v=...">
-          <input type="text" id="referencia" style="margin-top:10px" placeholder="Referência do cliente (opcional): CPF, telefone ou nome">
+          <div class="links"><button type="button" class="link-btn" id="mostrarLink">Colar um link do YouTube</button></div>
+          <input type="text" id="url" class="campo-link" placeholder="https://www.youtube.com/watch?v=..." hidden>
+          <input type="text" id="referencia" style="margin-top:14px" placeholder="Referência do cliente (opcional): CPF, telefone ou nome">
           <div class="opcoes">
             <label class="op"><input type="checkbox" id="ts" checked> Marcar o tempo de cada fala</label>
-            <label class="op"><input type="checkbox" id="melhorar"> Melhorar o áudio (reduz ruídos) <span class="op-dobro">gasta o dobro dos minutos</span></label>
+            <label class="op"><input type="checkbox" id="melhorar"> Melhorar o áudio (reduz ruídos) <span class="op-dobro">(gasta o dobro)</span></label>
           </div>
           <button class="btn" id="btn">Transcrever agora</button>
-          <div class="aviso" style="margin-top:14px"><b>Conversa inteira do WhatsApp?</b> Use a opção
-            <a href="#conversa" style="color:var(--ac);font-weight:700">Conversa do WhatsApp</a>: ela lê os textos e transcreve todos os áudios de uma vez.</div>
         </div>
 
         <div class="card">
@@ -408,51 +415,34 @@
             <button class="aba" type="button" id="abaPrevia" disabled>Prévia da pré-minuta</button>
           </div>
           <div class="player" id="player" hidden><audio id="audioPlayer" controls preload="metadata"></audio><span>Toque numa fala para ouvir</span></div>
-          <div class="saida vazio" id="transc">A transcrição, com o tempo de cada fala, aparece aqui.</div>
+          <div class="saida vazio" id="transc">A transcrição aparece aqui.</div>
           <iframe class="previa" id="previa" title="Prévia da pré-minuta" sandbox="" hidden></iframe>
           <div class="baixar">
             <button class="bx bx-minuta" id="bxMinuta" disabled>Baixar pré-minuta</button>
-            <button class="bx bx-word" id="bxWord" disabled>Word</button>
-            <button class="bx bx-txt" id="bxTxt" disabled>TXT</button>
-            <button class="bx bx-copiar" id="bxCopiar" disabled>Copiar</button>
+            <button class="bx sec bx-word" id="bxWord" disabled>Word</button>
+            <button class="bx sec bx-txt" id="bxTxt" disabled>TXT</button>
+            <button class="bx sec bx-copiar" id="bxCopiar" disabled>Copiar</button>
             <button class="bx bx-audio" id="bxAudio" style="display:none">Baixar áudio melhorado</button>
           </div>
         </div>
       </div>
 
-      <div class="aviso"><b>Privacidade:</b> o áudio é enviado a um serviço na nuvem para a transcrição e, se você escolher
-        "Melhorar o áudio", também ao serviço de melhoria (Auphonic). Os arquivos são apagados em 24 horas.
-        O histórico fica só neste aparelho.</div>
-
-      <div class="qualifica-card">
-        <div class="qualifica-txt">
-          <div class="qualifica-tit">Qualifique os requerentes com IA</div>
-          <div class="qualifica-sub">Precisa qualificar as partes de uma ata ou escritura com apoio de inteligência artificial? Fale com o nosso time pelo WhatsApp.</div>
-        </div>
-        <a class="qualifica-btn" id="btnQualificar" target="_blank" rel="noopener">Falar com o comercial</a>
-      </div>
     </section>
 
     <!-- ===================== CONVERSA DO WHATSAPP ===================== -->
     <section class="view" id="v-conversa" hidden>
       <div class="cab">
         <div><h1>Conversa do WhatsApp</h1>
-          <p>Traga a conversa inteira de uma vez: textos, áudios, vídeos e fotos. O sistema monta tudo na ordem, transcreve os áudios e vídeos e prepara a pré-minuta da ata.</p></div>
-      </div>
-      <div class="como" id="convComo">
-        <div><b><i>1</i>Abra a conversa</b><p>No WhatsApp, toque no nome do contato ou grupo (ou nos três pontinhos, depois em “Mais”).</p></div>
-        <div><b><i>2</i>Exportar conversa</b><p>Toque em “Exportar conversa” e escolha <b>Incluir mídia</b>, para os áudios irem junto.</p></div>
-        <div><b><i>3</i>Escolha o Serventia Voz</b><p>No Android, ele aparece na lista de compartilhar. No iPhone, toque em “Salvar em Arquivos”.</p></div>
-        <div><b><i>4</i>Confira e transcreva</b><p>A conversa aparece aqui. Toque em “Transcrever” e depois baixe a pré-minuta.</p></div>
+          <p>Envie a conversa exportada do WhatsApp. Textos, áudios, vídeos e fotos ficam na ordem, prontos para a ata.</p></div>
       </div>
 
       <div class="card" id="convEntrada">
         <div class="drop" id="dropConversa">
           <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 7v6M9 10l3 3 3-3"/></svg></div>
           <div>Arraste aqui a conversa exportada<br>ou <b>toque para escolher o arquivo</b></div>
-          <div class="formatos">O arquivo .zip do WhatsApp, ou o .txt da conversa junto com os áudios, vídeos e fotos</div>
           <input type="file" id="arqConversa" hidden multiple accept=".zip,.txt,application/zip,text/plain,audio/*,video/*,image/*">
         </div>
+        <ol class="passos-linha" id="convComo"><li>Abra a conversa no WhatsApp</li><li>Mais › Exportar conversa › Incluir mídia</li><li>Escolha Serventia Voz (no iPhone, Salvar em Arquivos e envie aqui)</li></ol>
         <div class="conv-info" id="convLendo" hidden><span class="spin" style="display:inline-block;vertical-align:middle;margin-right:8px;width:16px;height:16px;border-width:2px"></span>Lendo a conversa…</div>
       </div>
 
@@ -464,36 +454,30 @@
         <div>
           <div class="card">
             <div id="convAlertas"></div>
-            <div class="stat">
-              <div><b id="cMsgs">0</b>mensagens</div><div><b id="cAud">0</b>áudios</div>
-              <div><b id="cVid">0</b>vídeos</div><div><b id="cImg">0</b>fotos</div>
-            </div>
+            <p class="resumo-linha"><span id="cMsgs">0</span> mensagens · <span id="cAud">0</span> áudios · <span id="cVid">0</span> vídeos · <span id="cImg">0</span> fotos</p>
             <input type="text" id="convRef" placeholder="Referência do cliente (opcional): CPF, telefone ou nome">
             <div class="opcoes">
               <label class="op"><input type="checkbox" id="convTs"> Marcar o tempo dentro de cada áudio</label>
-              <label class="op"><input type="checkbox" id="convMelhorar"> Melhorar os áudios <span class="op-dobro">gasta o dobro</span></label>
+              <label class="op"><input type="checkbox" id="convMelhorar"> Melhorar os áudios <span class="op-dobro">(gasta o dobro)</span></label>
             </div>
             <button class="btn" id="convBtn">Transcrever áudios e vídeos</button>
             <div class="conv-info" id="convEstimativa"></div>
             <div class="baixar">
               <button class="bx bx-minuta" id="convMinuta">Baixar pré-minuta</button>
-              <button class="bx" id="convPrevBtn">Ver prévia</button>
-              <button class="bx" id="convWord">Word</button>
-              <button class="bx" id="convTxt">TXT</button>
-              <button class="bx" id="convNova">Outra conversa</button>
+              <button class="bx sec" id="convPrevBtn">Ver prévia</button>
             </div>
+            <div class="links"><button type="button" class="link-btn" id="convWord">Word</button><button type="button" class="link-btn" id="convTxt">TXT</button><button type="button" class="link-btn" id="convNova">Outra conversa</button></div>
+            <p class="nota">As fotos entram com nome e hash; a descrição fica com você. Textos e fotos não saem do seu aparelho.</p>
             <div class="hash-linha" id="convHash" hidden></div>
           </div>
           <iframe class="previa" id="convPrevia" title="Prévia da pré-minuta da conversa" sandbox="" hidden style="margin-top:14px"></iframe>
         </div>
       </div>
-      <div class="aviso">As fotos entram na pré-minuta com o nome do arquivo e o código hash, e um espaço para a descrição feita por você.
-        Os textos e as fotos são lidos aqui no seu aparelho; só os áudios e vídeos vão para a transcrição.</div>
     </section>
 
     <!-- ===================== MEUS ARQUIVOS ===================== -->
     <section class="view" id="v-arquivos" hidden>
-      <div class="cab"><div><h1>Meus arquivos</h1><p>Transcrições feitas neste aparelho. Baixe de novo o Word, o TXT ou a pré-minuta.</p></div></div>
+      <div class="cab"><div><h1>Meus arquivos</h1><p>Transcrições feitas neste aparelho.</p></div></div>
       <div class="busca"><input type="text" id="buscaArquivos" placeholder="Buscar por referência (CPF, telefone, nome) ou nome do arquivo"></div>
       <div class="card">
         <div id="listaArquivos">
@@ -504,9 +488,9 @@
     </section>
 
     <footer>
-      Ao usar, você concorda com os <a href="termos.html" target="_blank">Termos de Uso, Segurança e Privacidade (LGPD)</a>.
-      Pensado para o foro extrajudicial, alinhado ao Provimento CNJ nº 149/2023.<br>
-      Serventia Voz · Tecnologia para serventias extrajudiciais
+      Os arquivos vão para a transcrição na nuvem e são apagados em 24 horas; o histórico fica só neste aparelho.
+      <a href="termos.html" target="_blank">Termos e privacidade (LGPD)</a> ·
+      <a id="btnQualificar" target="_blank" rel="noopener">Qualificar requerentes com IA</a>
     </footer>
   </main>
 </div>
@@ -569,17 +553,12 @@
             <input type="text" id="bf_uf" placeholder="UF" maxlength="2">
           </div>
         </div>
-        <div class="notas-planos">
-          <b>Associados</b> (CNB e parceiros): informe o código da associação para o desconto.
-          <b>Anual</b>: 30% menos, renova a cada 30 dias por 12 meses (não acumula).
-          <b>Mensal</b>: minutos válidos por 30 dias. <b>Nota fiscal</b>: peça por contato@serventia.ai.
-        </div>
+        <div class="notas-planos">Anual: 30% menos, renova a cada 30 dias por 12 meses. Mensal: minutos válidos por 30 dias. Nota fiscal: contato@serventia.ai.</div>
       </div>
 
       <div class="co-pane">
         <div class="co-step">Resumo e pagamento</div>
-        <div class="resumo-vazio" id="resumoVazio">Escolha um pacote e toque em <b>Comprar</b>. O QR do Pix ou o boleto aparece aqui.
-          <ol><li>Escolha mensal ou anual</li><li>Escolha Pix ou boleto</li><li>Toque em Comprar no pacote</li></ol></div>
+        <div class="resumo-vazio" id="resumoVazio">Escolha um pacote e toque em <b>Comprar</b>. O Pix ou o boleto aparece aqui.</div>
         <div class="pixbox" id="pixbox">
           <div id="pixpendente">
             <div id="pixvalor"></div>
@@ -598,9 +577,7 @@
           </div>
           <div id="pixsucesso" style="display:none"></div>
         </div>
-        <div class="co-trust">
-          <span><b>Ambiente seguro</b></span><span>Processado pelo Mercado Pago</span><span>Pix na hora · Boleto</span><span>Nota fiscal sob solicitação</span>
-        </div>
+        <div class="co-trust"><span>Processado pelo Mercado Pago</span></div>
       </div>
     </div>
   </div>
@@ -1220,7 +1197,7 @@
   }
   function transcVazio(){
     transc.classList.add('vazio');
-    transc.textContent = 'A transcrição, com o tempo de cada fala, aparece aqui.';
+    transc.textContent = 'A transcrição aparece aqui.';
   }
 
   const EXEMPLO =
@@ -1674,6 +1651,10 @@
     arquivosPlayerMulti = [];
   }
 
+  document.getElementById('mostrarLink').addEventListener('click', () => {
+    const u = document.getElementById('url'); u.hidden = !u.hidden; if (!u.hidden) u.focus();
+  });
+
   // ---- Abas: Transcrição | Prévia da pré-minuta ----
   const abaTexto = document.getElementById('abaTexto');
   const abaPrevia = document.getElementById('abaPrevia');
@@ -1824,7 +1805,7 @@
 
   const ROT = { audio:'áudio', video:'vídeo', imagem:'foto', outro:'arquivo' };
   function renderConversa(){
-    convEntrada.hidden = true; convArea.hidden = false; document.getElementById('convComo').hidden = true;
+    convEntrada.hidden = true; convArea.hidden = false;
     const d = conv.datas, per = d.length ? (d[0] === d[d.length - 1] ? d[0] : d[0] + ' a ' + d[d.length - 1]) : '';
     document.getElementById('convTitulo').textContent = 'Conversa com ' + conv.nome + (per ? ' · ' + per : '');
     const dois = conv.participantes.length === 2;
@@ -1890,6 +1871,7 @@
     const n = conv.itens.filter(ehTranscrevivel).length;
     const feitos = conv.itens.filter(x => x.status === 'ok').length;
     convBtn.disabled = !n;
+    if (!n && feitos) document.getElementById('convEstimativa').textContent = '';
     convBtn.textContent = n ? 'Transcrever ' + n + (n === 1 ? ' áudio ou vídeo' : ' áudios e vídeos')
       : (feitos ? '✓ Todos os áudios e vídeos transcritos' : 'Nenhum áudio ou vídeo para transcrever');
   }
@@ -2114,7 +2096,7 @@
   function novaConversa(limparTela){
     conv.id = 0; conv.itens = [];
     urlsMidia.forEach(u => URL.revokeObjectURL(u)); urlsMidia.clear(); convMidias.clear();
-    if (limparTela !== false){ convArea.hidden = true; convEntrada.hidden = false; document.getElementById('convComo').hidden = false; document.getElementById('convTl').innerHTML = ''; }
+    if (limparTela !== false){ convArea.hidden = true; convEntrada.hidden = false; document.getElementById('convTl').innerHTML = ''; }
   }
   document.getElementById('convMinuta').onclick = () => baixarPreMinutaConversa(convDados());
   document.getElementById('convPrevBtn').onclick = () => mostrarPreviaConversa(false);
