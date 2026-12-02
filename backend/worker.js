@@ -212,17 +212,21 @@ async function confirmarCompra(env, paymentId) {
     .bind(String(paymentId)).run();
 
   const saldo = await saldoDe(env, compra.email);
+  const destinos = [compra.email];
+  if (compra.comprado_por && normEmail(compra.comprado_por) !== normEmail(compra.email)) destinos.push(compra.comprado_por);
   const assunto = compra.periodo === "anual"
     ? `Serventia.ai — Plano Anual ativado (${compra.minutos} min/mês)`
     : `Serventia.ai — pagamento confirmado (+${compra.minutos} min)`;
-  await enviarEmail(env, {
-    para: compra.email,
-    assunto,
-    html: emailCompraHtml({
-      email: compra.email, pacote: compra.pacote,
-      minutos: compra.minutos, valor: compra.valor, saldo, periodo: compra.periodo,
-    }),
-  });
+  for (const para of destinos) {
+    await enviarEmail(env, {
+      para,
+      assunto,
+      html: emailCompraHtml({
+        email: compra.email, pacote: compra.pacote,
+        minutos: compra.minutos, valor: compra.valor, saldo, periodo: compra.periodo,
+      }),
+    });
+  }
   return { creditado: true, email: compra.email, minutos: compra.minutos, saldo, periodo: compra.periodo };
 }
 
@@ -549,7 +553,69 @@ async function emailAutorizado(request, env, emailInformado) {
   const daSessao = await emailDaSessao(request, env);
   if (daSessao) return { email: daSessao };
   if (exigeLogin(env)) return { erro: json({ error: "Entre com o código enviado ao seu e-mail.", login: true }, 401) };
+  // Saldo de equipe (cartório com várias pessoas) sempre exige o código, mesmo na transição
+  if (emailInformado && await fazParteDeEquipe(env, emailInformado))
+    return { erro: json({ error: "Este saldo é de uma equipe. Entre com o código enviado ao seu e-mail.", login: true }, 401) };
   return { email: emailInformado || null }; // transição: comportamento antigo
+}
+
+// ---------------------------------------------------------------- painel do cartório (equipe)
+// O responsável (e-mail que tem o saldo) adiciona as pessoas da serventia pelo e-mail.
+// Cada pessoa entra com o próprio código e usa o MESMO saldo; cada transcrição fica
+// registrada no histórico (quem fez, arquivo, minutos), sem guardar áudio nem texto.
+const EQUIPE_MAX = 50;
+
+// De qual saldo a pessoa usa: o do responsável (se for membro de equipe) ou o próprio.
+async function contaDe(env, email) {
+  if (!email) return email;
+  try {
+    const m = await env.DB.prepare("SELECT titular FROM membros WHERE email = ?").bind(normEmail(email)).first();
+    return m ? m.titular : email;
+  } catch (e) { return email; } // tabela ainda não criada: comportamento antigo
+}
+
+async function fazParteDeEquipe(env, email) {
+  try {
+    const e = normEmail(email);
+    const r = await env.DB.prepare(
+      "SELECT 1 FROM membros WHERE email = ? OR LOWER(titular) = ? LIMIT 1"
+    ).bind(e, e).first();
+    return !!r;
+  } catch (err) { return false; }
+}
+
+async function registrarHistorico(env, { conta, email, arquivo, minutos, melhorado }) {
+  try {
+    await env.DB.prepare(
+      "INSERT INTO historico (conta, email, arquivo, minutos, melhorado, criado_em) VALUES (?, ?, ?, ?, ?, datetime('now'))"
+    ).bind(conta, normEmail(email), String(arquivo || "").slice(0, 200), minutos, melhorado ? 1 : 0).run();
+  } catch (e) { /* o histórico nunca deve derrubar a transcrição */ }
+}
+
+// Papel de quem está logado: "titular" (dono do saldo) ou "membro".
+async function papelDe(env, email) {
+  const m = await env.DB.prepare("SELECT titular, nome FROM membros WHERE email = ?").bind(normEmail(email)).first();
+  if (m) {
+    const eq = await env.DB.prepare("SELECT nome FROM equipes WHERE titular = ?").bind(m.titular).first();
+    return { papel: "membro", conta: m.titular, nome_serventia: eq ? eq.nome : null, meu_nome: m.nome };
+  }
+  const eq = await env.DB.prepare("SELECT nome FROM equipes WHERE titular = ?").bind(email).first();
+  return { papel: "titular", conta: email, nome_serventia: eq ? eq.nome : null };
+}
+
+const limpaNome = (n) => String(n || "").replace(/[<>]/g, "").trim().slice(0, 80);
+const escHtml = (t) => String(t || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+function emailConviteHtml({ nome, serventia, titular }) {
+  return `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:24px;color:#3a3a3c">
+    <h2 style="color:${MARCA.cor};margin:0 0 12px">${MARCA.nome}</h2>
+    <p>Olá${nome ? ", " + escHtml(nome) : ""}!</p>
+    <p>Você foi adicionado(a) à equipe <b>${escHtml(serventia || titular)}</b> no Serventia Voz.
+       A partir de agora, as suas transcrições usam o saldo de minutos da serventia.</p>
+    <p>Para começar, abra o site, digite <b>este e-mail</b> no campo "Seu e-mail" e entre com o código que chegar.</p>
+    <p style="text-align:center;margin:20px 0"><a href="${MARCA.site}" style="display:inline-block;background:${MARCA.cor};color:#fff;text-decoration:none;font-weight:bold;padding:12px 26px;border-radius:12px">Abrir o Serventia Voz</a></p>
+    <p style="color:#666;font-size:13px">Quem adicionou: ${escHtml(titular)}. Se você não conhece esta serventia, ignore este e-mail.</p>
+  </div>`;
 }
 
 function emailCodigoHtml(codigo) {
@@ -649,9 +715,15 @@ export default {
         if (aut.erro) return aut.erro;
         const email = aut.email;
         if (!email) return json({ error: "informe o email" }, 400);
-        const info = await infoSaldo(env, email);
+        const conta = await contaDe(env, email);
+        const info = await infoSaldo(env, conta);
+        let equipe = null;
+        if (conta !== email) {
+          const eq = await env.DB.prepare("SELECT nome FROM equipes WHERE titular = ?").bind(conta).first().catch(() => null);
+          equipe = { papel: "membro", conta, nome_serventia: eq ? eq.nome : null };
+        }
         return json({ email, minutos: info.minutos, expira_em: info.expira_em,
-                      plano: info.plano, plano_fim: info.plano_fim });
+                      plano: info.plano, plano_fim: info.plano_fim, equipe });
       }
 
       // Valida um código de desconto sem revelar os demais (para o preço na tela).
@@ -668,6 +740,8 @@ export default {
         const { email, pacote, cns, promo, periodo, metodo, pagador } = await request.json();
         const p = PACOTES[pacote];
         if (!email || !p) return json({ error: "email ou pacote inválido" }, 400);
+        // Membro de equipe: os minutos entram no saldo da serventia (responsável)
+        const contaCompra = await contaDe(env, email);
         // Cálculo do valor SEMPRE no servidor (nunca confie no preço do navegador)
         const cob = calcularCobranca(pacote, { promo, periodo });
         const notificationUrl = `${url.origin}/api/webhook`;
@@ -693,8 +767,14 @@ export default {
         await env.DB.prepare(
           `INSERT INTO compras (payment_id, email, pacote, minutos, valor, status, periodo, cns, cupom, associacao, criado_em)
            VALUES (?, ?, ?, ?, ?, 'pendente', ?, ?, ?, ?, datetime('now'))`
-        ).bind(String(pg.id), email, pacote, p.minutos, cob.valor, cob.periodo,
+        ).bind(String(pg.id), contaCompra, pacote, p.minutos, cob.valor, cob.periodo,
                cnsNormalizado(cns) || null, cob.cupom, cob.associacao).run();
+        if (contaCompra !== email) {
+          try {
+            await env.DB.prepare("UPDATE compras SET comprado_por = ? WHERE payment_id = ?")
+              .bind(normEmail(email), String(pg.id)).run();
+          } catch (e) { /* coluna ainda não criada */ }
+        }
         return json({
           payment_id: pg.id,
           metodo: metodo === "boleto" ? "boleto" : "pix",
@@ -791,7 +871,8 @@ export default {
         email = aut.email;
         if (!email) return json({ error: "informe o email" }, 400);
         if (!arquivoBlob && !link) return json({ error: "envie um arquivo ou uma URL" }, 400);
-        if ((await saldoDe(env, email)) <= 0)
+        const conta = await contaDe(env, email); // membro de equipe usa o saldo da serventia
+        if ((await saldoDe(env, conta)) <= 0)
           return json({ error: "Sem saldo de minutos. Compre um pacote para continuar." }, 402);
 
         // Melhoria OPCIONAL do áudio (só para arquivo enviado; link/URL não passa pelo Auphonic).
@@ -821,7 +902,8 @@ export default {
         const texto = formatar(content, comTempo);
         const usados = minutosDoConteudo(content);
         const cobrar = usados * fatorCobranca; // melhoria = conta em dobro
-        await debitar(env, email, cobrar);
+        await debitar(env, conta, cobrar);
+        await registrarHistorico(env, { conta, email, arquivo: arquivoNome || link, minutos: cobrar, melhorado });
         // Registra para exclusão automática em 24h
         await env.DB.prepare(
           "INSERT OR REPLACE INTO transcricoes (order_id, email, criado_em) VALUES (?, ?, datetime('now'))"
@@ -830,7 +912,7 @@ export default {
           transcricao: texto, minutos_usados: cobrar, minutos_audio: usados,
           melhorado: melhorado, melhoria_solicitada: melhorar,
           audio_melhorado_uuid: audioMelhoradoUuid,
-          saldo: await saldoDe(env, email), order_id: orderId,
+          saldo: await saldoDe(env, conta), order_id: orderId,
         });
       }
 
@@ -868,12 +950,95 @@ export default {
         const dono = await emailDaSessao(request, env);
         if (dono || exigeLogin(env)) {
           const reg = await env.DB.prepare("SELECT email FROM transcricoes WHERE order_id = ?").bind(String(order_id)).first();
-          if (!dono || (reg && normEmail(reg.email) !== normEmail(dono))) return json({ error: "não autorizado" }, 403);
+          const podeApagar = dono && (!reg || normEmail(reg.email) === normEmail(dono) ||
+            normEmail(await contaDe(env, reg.email)) === normEmail(dono));
+          if (!podeApagar) return json({ error: "não autorizado" }, 403);
         }
         try { await tkDeletar(env, order_id); } catch (e) { /* segue mesmo se já sumiu */ }
         await env.DB.prepare("DELETE FROM transcricoes WHERE order_id = ?")
           .bind(String(order_id)).run();
         return json({ ok: true });
+      }
+
+      // ---------------- Painel do cartório (sempre exige login por código)
+      if (rota.startsWith("/api/equipe")) {
+        const eu = await emailDaSessao(request, env);
+        if (!eu) return json({ error: "Entre com o código enviado ao seu e-mail.", login: true }, 401);
+        const info = await papelDe(env, eu);
+
+        // Painel: quem sou, a equipe e o histórico do mês (responsável vê todos; membro, só os seus)
+        if (rota === "/api/equipe" && request.method === "GET") {
+          const mes = /^\d{4}-\d{2}$/.test(url.searchParams.get("mes") || "")
+            ? url.searchParams.get("mes") : new Date().toISOString().slice(0, 7);
+          const ini = mes + "-01 00:00:00";
+          const hist = info.papel === "titular"
+            ? await env.DB.prepare(
+                `SELECT email, arquivo, minutos, melhorado, criado_em FROM historico
+                  WHERE conta = ? AND criado_em >= ? AND criado_em < datetime(?, '+1 month') ORDER BY criado_em DESC LIMIT 1000`
+              ).bind(eu, ini, ini).all()
+            : await env.DB.prepare(
+                `SELECT email, arquivo, minutos, melhorado, criado_em FROM historico
+                  WHERE email = ? AND conta = ? AND criado_em >= ? AND criado_em < datetime(?, '+1 month') ORDER BY criado_em DESC LIMIT 1000`
+              ).bind(normEmail(eu), info.conta, ini, ini).all();
+          const membros = info.papel === "titular"
+            ? (await env.DB.prepare("SELECT email, nome, adicionado_em FROM membros WHERE titular = ? ORDER BY nome, email").bind(eu).all()).results || []
+            : [];
+          const saldo = await infoSaldo(env, info.conta);
+          return json({ eu: normEmail(eu), ...info, mes, membros, historico: hist.results || [],
+                        minutos: saldo.minutos, expira_em: saldo.expira_em, plano: saldo.plano });
+        }
+
+        // Nome da serventia (só o responsável)
+        if (rota === "/api/equipe/nome" && request.method === "POST") {
+          if (info.papel !== "titular") return json({ error: "Só o responsável muda o nome." }, 403);
+          const { nome } = await request.json();
+          await env.DB.prepare(
+            `INSERT INTO equipes (titular, nome, criado_em) VALUES (?, ?, datetime('now'))
+             ON CONFLICT(titular) DO UPDATE SET nome = excluded.nome`
+          ).bind(eu, limpaNome(nome) || null).run();
+          return json({ ok: true });
+        }
+
+        // Adicionar pessoa (só o responsável)
+        if (rota === "/api/equipe/adicionar" && request.method === "POST") {
+          if (info.papel !== "titular") return json({ error: "Só o responsável da serventia adiciona pessoas." }, 403);
+          const { email: bruto, nome } = await request.json();
+          const novo = normEmail(bruto);
+          if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(novo)) return json({ error: "E-mail inválido." }, 400);
+          if (novo === normEmail(eu)) return json({ error: "Este é o seu próprio e-mail." }, 400);
+          const ja = await env.DB.prepare("SELECT titular FROM membros WHERE email = ?").bind(novo).first();
+          if (ja) return json({ error: normEmail(ja.titular) === normEmail(eu)
+            ? "Esta pessoa já está na equipe." : "Esta pessoa já faz parte da equipe de outra serventia." }, 409);
+          const ehResp = await env.DB.prepare("SELECT 1 FROM membros WHERE LOWER(titular) = ? LIMIT 1").bind(novo).first();
+          if (ehResp) return json({ error: "Este e-mail é responsável por outra equipe." }, 409);
+          const qtd = await env.DB.prepare("SELECT COUNT(*) AS n FROM membros WHERE titular = ?").bind(eu).first();
+          if (qtd && qtd.n >= EQUIPE_MAX) return json({ error: `Limite de ${EQUIPE_MAX} pessoas por equipe.` }, 400);
+          await env.DB.prepare(
+            "INSERT INTO equipes (titular, criado_em) VALUES (?, datetime('now')) ON CONFLICT(titular) DO NOTHING"
+          ).bind(eu).run();
+          await env.DB.prepare(
+            "INSERT INTO membros (email, titular, nome, adicionado_em) VALUES (?, ?, ?, datetime('now'))"
+          ).bind(novo, eu, limpaNome(nome) || null).run();
+          // Minutos que a pessoa já tinha no próprio e-mail ficam guardados e voltam se ela sair da equipe
+          const proprio = await infoSaldo(env, novo);
+          await enviarEmail(env, { para: novo, assunto: "Você foi adicionado(a) a uma equipe no Serventia Voz",
+            html: emailConviteHtml({ nome: limpaNome(nome), serventia: info.nome_serventia, titular: eu }) });
+          return json({ ok: true, saldo_proprio: proprio.minutos });
+        }
+
+        // Remover pessoa (responsável) ou sair da equipe (a própria pessoa)
+        if (rota === "/api/equipe/remover" && request.method === "POST") {
+          const { email: bruto } = await request.json();
+          const alvo = normEmail(bruto || eu);
+          const m = await env.DB.prepare("SELECT titular FROM membros WHERE email = ?").bind(alvo).first();
+          if (!m) return json({ error: "Esta pessoa não está na equipe." }, 404);
+          const pode = (info.papel === "titular" && m.titular === eu) || alvo === normEmail(eu);
+          if (!pode) return json({ error: "não autorizado" }, 403);
+          await env.DB.prepare("DELETE FROM membros WHERE email = ?").bind(alvo).run();
+          return json({ ok: true });
+        }
+
+        return json({ error: "rota não encontrada" }, 404);
       }
 
       return json({ error: "rota não encontrada" }, 404);
