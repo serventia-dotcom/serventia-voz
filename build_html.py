@@ -1,615 +1,821 @@
-# Gera um index.html self-contained (logos embutidos) para o frontend Serventia.ai
-# Modelo Transkriptor: sem resumo; lista de arquivos transcritos + download Word/TXT com timestamps.
-from brand import LOGO_POSITIVO, AVATAR_BRANCO
+# Gera o index.html do Serventia Voz (logos embutidos).
+# Telas: Transcrever (áudio/vídeo/YouTube), Conversa do WhatsApp (exportação inteira) e Meus arquivos.
+# Tema escuro (padrão) e claro. Não edite o index.html à mão: edite aqui e rode  python build_html.py
+from brand import LOGO_POSITIVO, AVATAR_BRANCO, AVATAR_ROXO, AVATAR_ROSA
 
 HTML = r"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Serventia.ai — Áudio e Vídeo</title>
-<link rel="icon" href="data:image/png;base64,__AVATAR__">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Serventia Voz — Transcrição de áudio, vídeo e conversas do WhatsApp</title>
+<link rel="icon" href="data:image/png;base64,__AVATAR_ROXO__">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#833178">
+<meta name="theme-color" content="#5B1A3A">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Serventia Voz">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Nunito:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script>
+  // Tema claro (padrão) ou escuro — aplicado antes de desenhar a página, para não piscar
+  try { if (localStorage.getItem('serventia_tema') === 'escuro') document.documentElement.setAttribute('data-tema','escuro'); } catch(e){}
+</script>
 <style>
+  /* ===================== CORES (claro = padrão; escuro via data-tema) ===================== */
   :root{
-    --purple:#833178; --purple-600:#6f2966; --purple-800:#4a1a43; --purple-950:#17121c;
-    --lavender:#c79dbf; --lavender-soft:#e7d3e3;
-    --gray:#606062; --gray-2:#8a8a8d; --ink:#221c27;
-    --paper:#faf7f9; --paper-2:#f2ecf1; --card:#ffffff; --line:#ece3ea;
-    --green:#2f9e6f; --teal:#2b8fa6; --amber:#c98a2b; --danger:#b23b3b;
-    --shadow:0 1px 2px rgba(74,26,67,.04), 0 12px 34px -18px rgba(74,26,67,.28);
-    --shadow-lg:0 30px 70px -34px rgba(74,26,67,.5);
-    --r:18px;
-    /* aliases legados (o restante do CSS/markup usa esses nomes) */
-    --roxo:#833178; --roxo-esc:#4a1a43; --roxo-vivo:#a6459a; --lilas:#c79dbf;
-    --cinza:#221c27; --bg:#faf7f9;
+    --bg:#F6F1EA; --side:#FBF6EE; --panel:#FFFDF9; --sub:#F1E8DC; --line:#E6D8C4;
+    --ink:#2A1E22; --mut:#5F4E52; --faint:#7E6B6F;
+    --ac:#5B1A3A; --acbg:#F5ECE6; --acink:#FFF7EC;
+    --ouro:#C9A86A; --ouro-cl:#E2C68E;
+    --lat:#5B1A3A; --lat-ink:#FFF7EC; --lat-mut:#E3D2C2; --lat-hover:rgba(226,198,142,.14); --lat-line:rgba(226,198,142,.32);
+    --ok:#2F6B3F; --okbg:#EAF3EA; --warn:#8A5A12; --warnbg:#FBF3E2; --erro:#A3271F;
+    --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+    --sh:0 1px 2px rgba(91,26,58,.05),0 20px 40px -24px rgba(91,26,58,.28);
+    color-scheme:light;
   }
-  *{ margin:0; padding:0; box-sizing:border-box; }
-  html{ scroll-behavior:smooth; }
-  body{ background:var(--paper); color:var(--ink);
-    font-family:'Nunito',system-ui,-apple-system,sans-serif; line-height:1.55;
-    -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  :root[data-tema="escuro"]{
+    --bg:#1A0D14; --side:#21101A; --panel:#26131D; --sub:#2F1824; --line:#40242F;
+    --ink:#F6EDE2; --mut:#CDB9A8; --faint:#A88F80;
+    --ac:#D4B47A; --acbg:#33202A; --acink:#1A0D14;
+    --ouro:#C9A86A; --ouro-cl:#E2C68E;
+    --lat:#22101A; --lat-ink:#F6EDE2; --lat-mut:#CDB9A8; --lat-hover:rgba(226,198,142,.12); --lat-line:rgba(226,198,142,.28);
+    --ok:#7FC79A; --okbg:#16291E; --warn:#E8C27A; --warnbg:#2E2414; --erro:#F08C84;
+    --sh:0 1px 2px rgba(0,0,0,.3),0 20px 40px -20px rgba(0,0,0,.7);
+    color-scheme:dark;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; min-width:0; }
+  body{ background:var(--bg); color:var(--ink); font:14px/1.5 'Inter',system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased; overflow-x:clip; }
   a{ color:inherit; text-decoration:none; }
-  .wrap{ max-width:1100px; margin:0 auto; padding:0 20px 56px; }
+  button{ font:inherit; color:inherit; cursor:pointer; }
+  svg{ flex:none; }
+  [hidden]{ display:none !important; }
+  :focus-visible{ outline:2px solid var(--ac); outline-offset:2px; }
 
-  /* ===================== TOPO (dark, sticky) ===================== */
-  nav{ position:sticky; top:0; z-index:50;
-    background:rgba(23,18,28,.72); backdrop-filter:saturate(1.4) blur(12px);
-    border-bottom:1px solid rgba(255,255,255,.06); }
-  .navwrap{ max-width:1100px; margin:0 auto; padding:0 20px; height:62px;
-    display:flex; align-items:center; justify-content:space-between; gap:16px; }
-  .brand{ display:flex; align-items:center; gap:11px; }
-  .brand img{ height:28px; display:block; filter:drop-shadow(0 3px 8px rgba(0,0,0,.35)); }
-  .brand-name{ color:#fff; font-weight:800; font-size:18px; letter-spacing:-.01em; }
-  .brand-name span{ color:var(--lavender); }
-  .selo{ font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:600; letter-spacing:.08em;
-    color:var(--lavender-soft); background:rgba(199,157,191,.10);
-    border:1px solid rgba(199,157,191,.34); padding:6px 12px; border-radius:999px; }
+  /* ===================== ESTRUTURA: menu lateral + conteúdo ===================== */
+  .app{ display:grid; grid-template-columns:240px minmax(0,1fr); min-height:100vh; }
+  .side{ background:var(--side); border-right:1px solid var(--line); padding:12px; display:flex; flex-direction:column; gap:4px;
+    position:sticky; top:0; height:100vh; overflow:auto; }
+  .brand{ display:flex; align-items:center; gap:10px; padding:6px 8px 14px; }
+  .brand img{ width:30px; height:30px; }
+  .ic-escuro{ display:none; }
+  :root[data-tema="escuro"] .ic-claro{ display:none; }
+  :root[data-tema="escuro"] .ic-escuro{ display:block; }
+  .brand b{ font-weight:600; font-size:14px; display:block; line-height:1.2; }
+  .brand small{ color:var(--mut); font-size:12px; display:block; }
+  .novo-btn{ display:flex; align-items:center; justify-content:center; gap:8px; background:var(--ac); color:var(--acink);
+    border-radius:8px; height:36px; font-weight:600; margin-bottom:10px; }
+  .novo-btn svg{ width:16px; height:16px; }
+  .menu{ display:flex; flex-direction:column; gap:2px; }
+  .nv{ display:flex; align-items:center; gap:10px; height:34px; padding:0 10px; border:0; background:none; border-radius:7px;
+    color:var(--mut); font-weight:500; text-align:left; width:100%; }
+  .nv svg{ width:17px; height:17px; }
+  .nv:hover, .nv.ativo{ background:var(--sub); color:var(--ink); }
+  .nv .cnt{ margin-left:auto; font-size:12px; color:var(--faint); }
+  .conta{ margin-top:auto; border:1px solid var(--line); background:var(--panel); border-radius:10px; padding:12px;
+    display:flex; flex-direction:column; gap:8px; }
+  .conta label{ font-size:12px; color:var(--mut); font-weight:500; }
+  .conta input{ height:32px; font-size:13px; padding:0 9px; }
+  .saldo-linha{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+  .saldo-num{ font-size:20px; font-weight:600; letter-spacing:-.02em; line-height:1.1; }
+  .saldo-num small{ font-size:12.5px; font-weight:500; color:var(--mut); }
+  .saldo{ font-size:12px; color:var(--mut); }
+  .btn-planos{ height:32px; border:1px solid var(--line); background:var(--panel); border-radius:7px; font-weight:600; font-size:13px; }
+  .btn-planos:hover{ border-color:var(--ac); color:var(--ac); }
+  .tema{ display:flex; align-items:center; gap:8px; margin-top:6px; font-size:12.5px; color:var(--mut); background:none; border:0; padding:6px 8px; border-radius:7px; }
+  .tema:hover{ background:var(--sub); color:var(--ink); }
+  .tema svg{ width:15px; height:15px; }
 
-  /* ===================== HERÓI (dark) ===================== */
-  .hero{ position:relative; overflow:hidden; text-align:center; color:#fff;
-    padding:52px 26px 46px; border-radius:24px; margin:22px 0;
-    background:
-      radial-gradient(900px 420px at 78% -20%, rgba(131,49,120,.55), transparent 60%),
-      radial-gradient(620px 360px at 6% 6%, rgba(74,26,67,.7), transparent 62%),
-      linear-gradient(180deg,#17121c 0%,#1d1622 60%,#231a29 100%);
-    border:1px solid rgba(255,255,255,.06);
-    box-shadow:0 40px 80px -46px rgba(0,0,0,.7); }
-  .hero::before{ content:""; position:absolute; inset:0; pointer-events:none;
-    background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
-      linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
-    background-size:48px 48px;
-    -webkit-mask-image:radial-gradient(120% 95% at 60% 0%,#000 28%,transparent 76%);
-    mask-image:radial-gradient(120% 95% at 60% 0%,#000 28%,transparent 76%); }
-  .hero::after{ content:""; position:absolute; left:0; right:0; top:0; height:170px; pointer-events:none;
-    background:linear-gradient(180deg,rgba(199,157,191,.16),transparent);
-    animation:scan 7s ease-in-out infinite; }
-  @keyframes scan{ 0%,100%{ transform:translateY(-30px); opacity:.18 } 50%{ transform:translateY(240px); opacity:.5 } }
-  .hero > *{ position:relative; z-index:2; }
-  .hero img{ height:50px; margin-bottom:14px; filter:drop-shadow(0 8px 18px rgba(0,0,0,.4)); }
-  .hero h1{ font-family:'Fraunces',serif; font-weight:600; letter-spacing:-.015em;
-    font-size:clamp(28px,5vw,46px); line-height:1.05; margin-bottom:12px; }
-  .hero h1 span{ color:var(--lavender); font-style:italic; font-weight:500; }
-  .hero p{ font-size:clamp(15px,2vw,17px); color:#d9cdd6; font-weight:500;
-    max-width:600px; margin:0 auto 16px; line-height:1.5; }
-  .chips{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
-  .chip{ font-size:12.5px; font-weight:700; padding:7px 14px; border-radius:999px;
-    color:var(--lavender-soft); background:rgba(199,157,191,.12);
-    border:1px solid rgba(199,157,191,.34); }
-  .chip.conf{ background:rgba(199,157,191,.22); color:#fff; }
-  .conform{ margin-top:14px; font-size:12.5px; color:#b6a7b3; max-width:620px;
-    margin-left:auto; margin-right:auto; line-height:1.5; }
-  .conform b{ color:#d9cdd6; }
+  .main{ min-width:0; display:flex; flex-direction:column; }
+  .top{ position:sticky; top:0; z-index:20; height:52px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:12px;
+    padding:0 24px; background:color-mix(in srgb,var(--bg) 90%,transparent); backdrop-filter:blur(10px); }
+  .crumb{ color:var(--mut); font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .crumb b{ color:var(--ink); font-weight:500; }
+  .top-acoes{ margin-left:auto; display:flex; gap:8px; align-items:center; }
+  .ib{ width:32px; height:32px; border:1px solid var(--line); border-radius:8px; background:var(--panel); display:grid; place-items:center; color:var(--mut); }
+  .ib:hover{ color:var(--ink); }
+  .ib svg{ width:16px; height:16px; }
+  .marca-m{ display:none; }
+  .view{ flex:1; }
+  .page{ max-width:980px; margin:0 auto; padding:28px 28px 40px; }
+  .cab h1{ font-size:24px; font-weight:600; letter-spacing:-.02em; line-height:1.2; }
+  .cab p{ color:var(--mut); margin-top:4px; max-width:70ch; }
 
-  /* ===================== GRID DE CARDS ===================== */
-  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:22px; }
-  @media(max-width:820px){ .grid{ grid-template-columns:1fr; } }
-  .card{ background:var(--card); border:1.5px solid var(--line); border-radius:var(--r);
-    padding:24px; box-shadow:var(--shadow); }
-  .titulo{ font-weight:800; color:var(--ink); font-size:15px; margin-bottom:14px;
-    display:flex; align-items:center; gap:9px; letter-spacing:-.01em; }
-  .num{ background:linear-gradient(150deg,var(--purple),var(--purple-600)); color:#fff;
-    width:23px; height:23px; border-radius:50%; display:inline-flex; align-items:center;
-    justify-content:center; font-size:12px; font-weight:800; flex-shrink:0; }
+  /* ===================== CAMPOS E BOTÕES ===================== */
+  input[type=email], input[type=text]{ font:inherit; font-size:14px; color:var(--ink); background:var(--panel);
+    border:1px solid var(--line); border-radius:8px; padding:0 12px; height:38px; width:100%; transition:border-color .15s; }
+  input::placeholder{ color:var(--faint); }
+  input[type=email]:focus, input[type=text]:focus{ outline:0; border-color:var(--ac); box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent); }
+  .card{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:20px; min-width:0; }
+  .envio{ margin-top:20px; }
+  .btn{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:16px; height:42px; padding:0 18px;
+    border-radius:8px; border:1px solid var(--ac); background:var(--ac); color:var(--acink); font-weight:600; font-size:15px; transition:filter .15s; }
+  .btn:hover{ filter:brightness(1.08); }
+  .btn:disabled{ opacity:.55; cursor:default; filter:none; }
+  .link-btn{ background:none; border:0; color:var(--ac); font-weight:500; font-size:13.5px; padding:0; }
+  .link-btn:hover{ text-decoration:underline; }
+  .links{ display:flex; gap:16px; flex-wrap:wrap; margin-top:12px; }
+  .campo-link{ margin-top:12px; }
+  .opcoes{ margin:14px 0 0; display:flex; flex-wrap:wrap; gap:8px 22px; }
+  .op{ display:flex; align-items:center; gap:8px; font-size:13.5px; cursor:pointer; flex-wrap:wrap; }
+  .op input{ width:16px; height:16px; accent-color:var(--ac); flex-shrink:0; }
+  .op-dobro{ font-size:12.5px; color:var(--faint); }
+  .nota{ color:var(--faint); font-size:12.5px; margin-top:12px; }
 
-  /* barra de identidade (e-mail + saldo + planos) */
-  .idbar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
-  input[type=email], input[type=text]{ font-family:inherit; font-size:14.5px; color:var(--ink);
-    background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:12px 14px; width:100%;
-    transition:.18s; }
-  input[type=email]{ flex:1 1 220px; width:auto; }
-  input::placeholder{ color:var(--gray-2); }
-  input[type=email]:focus, input[type=text]:focus{ outline:0; border-color:var(--purple);
-    box-shadow:0 0 0 4px rgba(131,49,120,.1); }
-  .saldo{ font-family:'JetBrains Mono',monospace; font-size:12.5px; font-weight:600; color:var(--purple);
-    background:var(--paper-2); border:1px solid var(--line); border-radius:999px; padding:8px 13px; white-space:nowrap; }
-  .btn-planos{ font-family:inherit; font-weight:800; font-size:13.5px; cursor:pointer; white-space:nowrap;
-    color:var(--purple); background:#fff; border:1.5px solid var(--purple); border-radius:11px; padding:10px 15px;
-    transition:.18s; }
-  .btn-planos:hover{ background:var(--purple); color:#fff; }
+  .drop{ border:1.5px dashed var(--line); border-radius:12px; padding:26px 16px; text-align:center; color:var(--mut);
+    cursor:pointer; transition:.15s; display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .drop:hover, .drop.over{ border-color:var(--ac); background:var(--acbg); }
+  .drop .ico{ width:40px; height:40px; border-radius:10px; display:grid; place-items:center; background:var(--acbg); color:var(--ac); margin-bottom:4px; }
+  .drop .ico svg{ width:20px; height:20px; }
+  .drop b{ color:var(--ink); font-weight:600; }
+  .formatos{ font-size:12px; color:var(--faint); }
+  .arq{ font-weight:600; font-size:13px; color:var(--ac); }
 
-  /* área de upload */
-  .drop{ border:2px dashed #d9c2db; border-radius:16px; padding:30px 16px; text-align:center;
-    color:var(--gray); cursor:pointer; transition:.18s; background:var(--paper); }
-  .drop:hover, .drop.over{ border-color:var(--purple); background:#fbf4fa; color:var(--purple); }
-  .drop .ico{ font-size:26px; }
-  .drop b{ color:var(--purple); }
-  .formatos{ font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--gray-2);
-    margin-top:8px; line-height:1.5; word-break:break-word; }
-  .arq{ font-weight:700; font-size:13px; color:var(--purple); margin-top:8px; }
-
-  /* fila de vários áudios */
-  .fila-audios{ list-style:none; margin:12px 0 0; padding:0; display:none; }
-  .fila-item{ display:flex; align-items:center; gap:8px; background:#fff; border:1.5px solid var(--line);
-    border-radius:12px; padding:9px 11px; margin:8px 0; box-shadow:var(--shadow); }
-  .fila-num{ flex:0 0 24px; height:24px; border-radius:50%;
-    background:linear-gradient(150deg,var(--purple),var(--purple-600)); color:#fff;
-    font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; }
-  .fila-nome{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-    font-size:13px; font-weight:600; color:var(--ink); }
+  .fila-audios{ list-style:none; margin:12px 0 0; padding:0; display:none; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .fila-item{ display:flex; align-items:center; gap:10px; padding:8px 10px; border-top:1px solid var(--line); }
+  .fila-item:first-child{ border-top:0; }
+  .fila-num{ flex:0 0 22px; height:22px; border-radius:6px; background:var(--sub); color:var(--mut);
+    font-size:12px; font-weight:600; display:flex; align-items:center; justify-content:center; }
+  .fila-nome{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13.5px; font-weight:500; }
   .fila-acoes{ display:flex; gap:4px; }
-  .fila-mini{ border:1.5px solid var(--line); background:#fff; color:var(--purple); border-radius:8px;
-    width:30px; height:28px; cursor:pointer; font-size:13px; transition:.15s; }
-  .fila-mini:hover{ background:#f6eaf8; border-color:var(--lavender); }
+  .fila-mini{ border:1px solid var(--line); background:var(--panel); border-radius:6px; width:28px; height:26px; font-size:11px; color:var(--mut); }
+  .fila-mini:hover{ color:var(--ink); }
   .fila-mini:disabled{ opacity:.35; cursor:default; }
-  .fila-mini.fila-rem{ color:var(--danger); }
-  .fila-dica{ display:none; font-size:12px; color:var(--gray); margin:8px 2px 0; }
+  .fila-mini.fila-rem{ color:var(--erro); }
+  .fila-dica{ display:none; font-size:12.5px; color:var(--mut); margin:8px 2px 0; }
 
-  .ou{ text-align:center; color:var(--gray-2); font-weight:700; font-size:12px;
-    letter-spacing:.1em; margin:16px 0 6px; }
-  .opcoes{ margin:14px 0 4px; display:flex; flex-direction:column; gap:10px; }
-  .op{ display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600;
-    color:var(--gray); cursor:pointer; }
-  .op input{ width:16px; height:16px; accent-color:var(--purple); flex-shrink:0; }
-  .op-dobro{ font-size:11.5px; font-weight:700; color:var(--purple); background:rgba(131,49,120,.08);
-    border:1px solid rgba(131,49,120,.2); border-radius:999px; padding:2px 9px; }
-
-  /* botão principal */
-  .btn{ width:100%; margin-top:16px; font-family:inherit; font-weight:800; font-size:15.5px; cursor:pointer;
-    color:#fff; border:0; border-radius:13px; padding:15px 20px;
-    background:linear-gradient(135deg,var(--purple),var(--purple-600));
-    box-shadow:0 14px 28px -14px rgba(131,49,120,.7); transition:.2s; }
-  .btn:hover{ transform:translateY(-2px); box-shadow:0 18px 34px -14px rgba(131,49,120,.8); }
-  .btn:disabled{ opacity:.7; cursor:default; transform:none; }
-  .btn.processando{ opacity:.85; }
-
-  /* saída da transcrição */
-  .saida{ background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:16px 18px;
-    min-height:220px; max-height:520px; overflow:auto; font-size:14px; line-height:1.6; color:var(--ink); }
-  .saida.vazio{ color:var(--gray-2); display:flex; align-items:center; justify-content:center;
-    text-align:center; font-weight:500; }
-  .tempo{ font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600; color:var(--purple); }
-  .hash-linha{ margin-top:14px; padding:8px 10px; background:var(--paper-2); border:1px solid var(--line);
-    border-radius:9px; font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--gray);
-    word-break:break-all; }
-  .hash-linha span{ color:var(--purple); }
-  .bloco-audio{ margin:0 0 14px; padding:0 0 12px; border-bottom:1px dashed var(--line); }
+  /* ===================== RESULTADO: documento + painel ===================== */
+  .docwrap{ display:grid; grid-template-columns:minmax(0,1fr) 300px; border-top:1px solid var(--line); margin-top:28px; scroll-margin-top:52px; }
+  .doc{ padding:24px 40px 40px; max-width:780px; width:100%; margin:0 auto; position:relative; }
+  .dtitle{ font-size:22px; font-weight:600; letter-spacing:-.02em; }
+  .abas{ display:flex; gap:2px; border-bottom:1px solid var(--line); margin:14px 0 8px; }
+  .aba{ border:0; background:none; padding:8px 12px; color:var(--mut); font-weight:500; border-bottom:2px solid transparent; margin-bottom:-1px; }
+  .aba.ativo{ color:var(--ink); border-bottom-color:var(--ink); }
+  .aba:disabled{ opacity:.45; cursor:default; }
+  .player{ position:sticky; top:60px; z-index:5; display:flex; align-items:center; gap:10px; margin:8px 0;
+    background:color-mix(in srgb,var(--bg) 90%,transparent); backdrop-filter:blur(10px); border:1px solid var(--line); border-radius:10px; padding:6px 10px; }
+  .player audio{ width:100%; height:36px; }
+  .player span{ font-size:12px; color:var(--faint); white-space:nowrap; }
+  .saida{ min-height:200px; font-size:15px; line-height:1.65; }
+  .saida.vazio{ color:var(--faint); display:flex; align-items:center; justify-content:center; text-align:center; border:1.5px dashed var(--line); border-radius:12px; padding:20px; }
+  .tl-linha{ display:grid; grid-template-columns:32px minmax(0,1fr); gap:12px; padding:10px; margin:2px -10px; border-radius:10px; }
+  .tl-linha[data-t]{ cursor:pointer; }
+  .tl-linha[data-t]:hover{ background:var(--side); }
+  .tl-linha.agora{ background:var(--acbg); }
+  .tl-linha.sel{ box-shadow:inset 3px 0 0 var(--ac); }
+  .tl-linha .h{ display:flex; gap:10px; align-items:baseline; min-height:20px; }
+  .tl-linha .h b{ font-weight:600; font-size:13.5px; }
+  .tl-linha time{ color:var(--faint); font-size:12.5px; font-variant-numeric:tabular-nums; }
+  .tl-linha p{ margin-top:1px; overflow-wrap:anywhere; }
+  .av{ width:28px; height:28px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:600; font-size:11.5px; flex:none; }
+  .av.vazio{ background:var(--sub); }
+  .mk{ margin-left:auto; border:1px solid transparent; background:none; color:var(--faint); border-radius:6px; padding:1px 8px;
+    font-size:12px; font-weight:500; white-space:nowrap; opacity:0; transition:opacity .15s; }
+  .tl-linha:hover .mk, .tl-linha.agora .mk, .mk.on, .mk:focus-visible{ opacity:1; }
+  .mk:hover{ border-color:var(--line); color:var(--ink); }
+  .mk.on{ color:var(--ac); background:var(--acbg); }
+  @media (hover:none){ .mk{ opacity:1; } }
+  .hash-linha{ margin-top:16px; padding-top:10px; border-top:1px solid var(--line);
+    font:500 11px 'JetBrains Mono',ui-monospace,monospace; color:var(--faint); word-break:break-all; }
+  .hash-linha span{ color:var(--mut); }
+  .bloco-audio{ margin:0 0 18px; padding:0 0 14px; border-bottom:1px solid var(--line); }
   .bloco-audio:last-child{ border-bottom:0; }
-  .bloco-tit{ font-weight:800; color:var(--purple); font-size:13.5px; margin-bottom:6px; letter-spacing:-.01em; }
-  .bloco-hash{ font-weight:500; font-size:11px; color:var(--gray-2); font-family:'JetBrains Mono',monospace; }
+  .bloco-tit{ font-weight:600; font-size:14px; margin:6px 0; }
+  .bloco-hash{ font:500 11px 'JetBrains Mono',ui-monospace,monospace; color:var(--faint); }
+  .bloco-audio audio{ width:100%; height:34px; margin:4px 0 6px; }
+  .previa{ width:100%; height:640px; border:1px solid var(--line); border-radius:6px; background:#fff; box-shadow:var(--sh); margin-top:8px; }
 
-  /* progresso */
-  .carregando{ display:flex; align-items:center; gap:12px; color:var(--gray); font-weight:600; font-size:14px; }
-  .spin{ width:22px; height:22px; border:3px solid var(--line); border-top-color:var(--purple);
-    border-radius:50%; animation:spin .8s linear infinite; flex-shrink:0; }
+  .rp{ border-left:1px solid var(--line); padding:22px 18px; background:var(--side); display:flex; flex-direction:column; gap:20px; }
+  @media(min-width:1101px){ .rp{ position:sticky; top:52px; align-self:start; max-height:calc(100vh - 52px); overflow:auto; } .rp:empty{ display:none; } }
+  .rp h4{ font-size:12.5px; font-weight:600; color:var(--faint); margin-bottom:8px; }
+  .baixar{ display:flex; flex-direction:column; gap:8px; }
+  .bx{ display:flex; align-items:center; justify-content:center; gap:8px; height:36px; padding:0 14px; border-radius:8px;
+    border:1px solid var(--line); background:var(--panel); font-weight:500; white-space:nowrap; }
+  .bx:hover:not(:disabled){ border-color:var(--ac); }
+  .bx:disabled{ opacity:.45; cursor:default; }
+  .bx-minuta{ background:var(--ac); color:var(--acink); border-color:var(--ac); font-weight:600; }
+  .bx-linha{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .bx-audio{ color:var(--ok); }
+  .bloco-baixar{ margin-top:8px; font-size:12.5px; font-weight:500; color:var(--ok); background:var(--okbg); border:0; border-radius:7px; padding:5px 10px; }
+  .spk{ display:flex; flex-direction:column; gap:8px; font-size:13px; }
+  .spk label{ display:grid; grid-template-columns:28px minmax(0,1fr) auto; align-items:center; gap:8px; }
+  .spk input{ height:32px; font-size:13px; padding:0 9px; }
+  .spk small{ color:var(--faint); font-size:12px; }
+  .opt{ display:flex; flex-direction:column; gap:8px; font-size:13px; }
+  .opt label{ display:flex; gap:8px; align-items:flex-start; cursor:pointer; }
+  .opt input{ accent-color:var(--ac); margin-top:3px; }
+  .opt small{ display:block; color:var(--faint); font-size:12px; }
+  .note{ color:var(--warn); background:var(--warnbg); border-radius:8px; padding:8px 10px; font-size:12.5px; margin-top:10px; }
+  .note b{ font-weight:600; }
+  .hint{ color:var(--faint); font-size:12px; margin-top:6px; }
+
+  .carregando{ display:flex; align-items:center; gap:12px; color:var(--mut); font-weight:500; }
+  .spin{ width:20px; height:20px; border:2.5px solid var(--line); border-top-color:var(--ac); border-radius:50%; animation:spin .8s linear infinite; flex-shrink:0; }
   @keyframes spin{ to{ transform:rotate(360deg); } }
-  .barra{ margin-top:14px; height:6px; background:var(--paper-2); border-radius:999px; overflow:hidden; }
-  .barra i{ display:block; height:100%; width:40%; border-radius:999px;
-    background:linear-gradient(90deg,var(--purple),var(--lavender)); animation:slide 1.4s ease-in-out infinite; }
+  .barra{ margin-top:14px; height:4px; background:var(--sub); border-radius:999px; overflow:hidden; }
+  .barra i{ display:block; height:100%; width:40%; border-radius:999px; background:var(--ac); animation:slide 1.4s ease-in-out infinite; }
   @keyframes slide{ 0%{ margin-left:-40% } 100%{ margin-left:100% } }
 
-  /* botões de download */
-  .baixar{ display:flex; gap:9px; flex-wrap:wrap; margin-top:14px; }
-  .bx{ font-family:inherit; font-weight:700; font-size:13px; cursor:pointer; padding:10px 14px;
-    border-radius:10px; border:1.5px solid var(--line); background:#fff; color:var(--gray); transition:.15s; }
-  .bx:hover:not(:disabled){ border-color:var(--lavender); color:var(--purple); transform:translateY(-1px); }
-  .bx:disabled{ opacity:.45; cursor:default; }
-  .bx-minuta{ border-color:rgba(131,49,120,.3); color:var(--purple); background:rgba(131,49,120,.05); }
-  .bx-audio{ border-color:rgba(47,158,111,.35); color:#1e7a50; background:rgba(47,158,111,.10); font-weight:800; }
-  .bx-audio:hover:not(:disabled){ border-color:var(--green); color:#166b45; }
-  .bloco-baixar{ display:inline-flex; align-items:center; gap:6px; margin-top:8px; font-size:12px; font-weight:800;
-    color:#1e7a50; background:rgba(47,158,111,.10); border:1px solid rgba(47,158,111,.35);
-    border-radius:9px; padding:5px 10px; cursor:pointer; }
-  .bloco-baixar:hover{ background:rgba(47,158,111,.18); }
+  /* ===================== CONVERSA DO WHATSAPP ===================== */
+  .passos-linha{ list-style:none; display:flex; flex-wrap:wrap; gap:6px 22px; margin-top:14px; color:var(--mut); font-size:13px; counter-reset:p; justify-content:center; }
+  .passos-linha li{ counter-increment:p; }
+  .passos-linha li::before{ content:counter(p) '. '; color:var(--ac); font-weight:600; }
+  .conv-info{ font-size:13px; color:var(--mut); margin-top:10px; }
+  .conv-info b{ color:var(--ink); }
+  .resumo-linha{ color:var(--mut); font-size:13px; margin-bottom:12px; }
+  .resumo-linha span{ color:var(--ink); font-weight:600; }
+  .conv-tl{ display:flex; flex-direction:column; }
+  .dia{ display:flex; align-items:center; gap:12px; color:var(--faint); font-size:12.5px; font-weight:500; margin:14px 0 4px; }
+  .dia::before, .dia::after{ content:""; flex:1; height:1px; background:var(--line); }
+  .sis{ align-self:center; font-size:12px; color:var(--faint); text-align:center; max-width:90%; margin:4px 0; }
+  .msg{ display:grid; grid-template-columns:32px minmax(0,1fr); gap:12px; padding:9px 0; }
+  .msg .h{ display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+  .msg .h b{ font-weight:600; font-size:13.5px; }
+  .msg .h time{ color:var(--faint); font-size:12.5px; }
+  .msg .txt{ font-size:15px; white-space:pre-wrap; overflow-wrap:anywhere; margin-top:1px; }
+  .msg .anexo{ margin-top:6px; border:1px solid var(--line); border-radius:10px; background:var(--panel); overflow:hidden; max-width:520px; }
+  .msg .anexo audio, .msg .anexo video{ display:block; width:100%; }
+  .msg .anexo audio{ height:40px; }
+  .msg .anexo video{ max-height:260px; background:#000; }
+  .msg .anexo img{ display:block; max-width:100%; max-height:260px; }
+  .msg .anexo .pe{ padding:8px 12px; border-top:1px solid var(--line); }
+  .msg q{ display:block; quotes:none; font-size:14.5px; line-height:1.6; margin-top:6px; white-space:pre-wrap; }
+  .midia-st{ display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--faint); }
+  .midia-st.ok{ color:var(--ok); } .midia-st.erro{ color:var(--erro); } .midia-st.aviso{ color:var(--warn); }
+  .midia-st .spin{ width:13px; height:13px; border-width:2px; }
+  .alerta{ color:var(--warn); background:var(--warnbg); border-radius:8px; padding:9px 11px; font-size:13px; margin-bottom:12px; }
+  .rp .btn{ margin-top:12px; height:38px; font-size:14px; }
+  .rp .opcoes{ flex-direction:column; gap:8px; }
+  .rp .op{ flex-wrap:nowrap; align-items:flex-start; }
+  .rp .op input{ margin-top:2px; }
+  .rp input[type=text]{ height:34px; font-size:13px; }
+  .rp .hash-linha{ border:1px solid var(--line); background:var(--panel); border-radius:8px; padding:8px 10px; margin-top:0; }
+  .rp .previa-btns{ margin-top:12px; }
 
-  /* Chamada: Qualificar requerentes com IA */
-  .qualifica-card{ background:
-      radial-gradient(500px 200px at 90% 0%,rgba(199,157,191,.18),transparent 60%),
-      linear-gradient(135deg,var(--purple-800),var(--purple) 70%,var(--purple-600));
-    color:#fff; border-radius:20px; padding:22px 24px; margin:20px 0; display:flex;
-    align-items:center; gap:18px; flex-wrap:wrap; box-shadow:0 24px 50px -30px rgba(74,26,67,.7); }
-  .qualifica-txt{ flex:1 1 260px; }
-  .qualifica-tit{ font-weight:800; font-size:18px; letter-spacing:-.01em; }
-  .qualifica-sub{ font-size:14px; opacity:.92; margin-top:5px; line-height:1.5; }
-  .qualifica-btn{ flex:0 0 auto; background:#fff; color:var(--purple); font-weight:800; font-size:15px;
-    text-decoration:none; padding:14px 22px; border-radius:12px; transition:.18s; white-space:nowrap; cursor:pointer; }
-  .qualifica-btn:hover{ transform:translateY(-2px); box-shadow:0 12px 26px -12px rgba(0,0,0,.5); }
-
-  /* ===================== MODAL DE PLANOS ===================== */
-  .modal-planos{ position:fixed; inset:0; z-index:100; display:none; align-items:flex-start;
-    justify-content:center; padding:6vh 16px 16px; }
-  .modal-planos.aberto{ display:flex; }
-  .modal-fundo{ position:absolute; inset:0; background:rgba(23,18,28,.55); backdrop-filter:blur(6px); }
-  .modal-caixa{ position:relative; width:100%; max-width:620px; background:var(--card);
-    border:1px solid var(--line); border-radius:20px; padding:24px; max-height:88vh; overflow:auto;
-    box-shadow:0 40px 90px -30px rgba(0,0,0,.55); animation:pop .18s ease; }
-  @keyframes pop{ from{ transform:translateY(-8px) scale(.985); opacity:0 } }
-  .modal-x{ position:absolute; top:14px; right:14px; width:34px; height:34px; border-radius:10px;
-    border:1px solid var(--line); background:#fff; color:var(--gray); cursor:pointer; font-size:15px; }
-  .modal-x:hover{ background:var(--paper-2); color:var(--ink); }
-  .cupons{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:6px 0 8px; }
-  @media(max-width:520px){ .cupons{ grid-template-columns:1fr; } }
-  .cupom-info{ font-size:12.5px; font-weight:700; color:var(--green); min-height:16px; margin:2px 2px 8px; }
-  .periodo-toggle, .metodo-toggle{ display:inline-flex; background:var(--paper-2); border:1px solid var(--line);
-    border-radius:12px; padding:4px; gap:4px; margin:6px 0; }
-  .per-op, .met-op{ font-family:inherit; font-weight:700; font-size:13.5px; cursor:pointer; border:0;
-    background:transparent; color:var(--gray); padding:9px 16px; border-radius:9px; transition:.15s; }
-  .per-op.ativo, .met-op.ativo{ background:#fff; color:var(--purple); box-shadow:var(--shadow); }
-  .per-op span{ color:var(--green); font-weight:800; font-size:11px; }
-  .pacotes{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:12px 0; }
-  @media(max-width:560px){ .pacotes{ grid-template-columns:1fr; } }
-  .pacote{ position:relative; background:#fff; border:1.5px solid var(--line); border-radius:16px; padding:22px 16px 18px;
-    text-align:center; box-shadow:var(--shadow); transition:.18s; }
-  .pacote:hover{ border-color:var(--lavender); transform:translateY(-3px); box-shadow:var(--shadow-lg); }
-  .pacote.destaque{ border-color:var(--purple); box-shadow:0 20px 44px -24px rgba(131,49,120,.55); }
-  .pkg-badge{ position:absolute; top:-11px; left:50%; transform:translateX(-50%); white-space:nowrap;
-    font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
-    color:#fff; background:linear-gradient(135deg,var(--purple),var(--purple-600)); padding:4px 12px; border-radius:999px;
-    box-shadow:0 6px 14px -6px rgba(131,49,120,.7); }
-  .pkg-badge.verde{ background:linear-gradient(135deg,var(--green),#1e9d55); }
-  .pacote .min{ font-family:'Fraunces',serif; font-weight:600; font-size:30px; color:var(--ink); line-height:1; }
-  .pacote .min small{ font-family:'Nunito',sans-serif; font-size:13px; font-weight:700; color:var(--gray-2); }
-  .pacote .preco-cheio{ font-size:12.5px; color:var(--gray-2); text-decoration:line-through; margin-top:8px; }
-  .pacote .preco{ font-weight:800; font-size:18px; color:var(--purple); margin-top:2px; }
-  .pacote .preco-min{ font-size:11px; color:var(--gray-2); font-weight:700; margin-top:3px; }
-  .pacote .preco-obs{ font-size:11.5px; color:var(--gray-2); margin-top:2px; }
-  .tag-cnb{ font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; color:var(--green);
-    background:rgba(47,158,111,.12); border-radius:6px; padding:2px 6px; margin-left:4px; }
-  .pacote button{ width:100%; margin-top:12px; font-family:inherit; font-weight:800; font-size:14px; cursor:pointer;
-    color:#fff; border:0; border-radius:11px; padding:11px; background:linear-gradient(135deg,var(--purple),var(--purple-600));
-    transition:.18s; }
-  .pacote button:hover{ transform:translateY(-1px); box-shadow:0 12px 22px -12px rgba(131,49,120,.7); }
-  /* checkout profissional */
-  .co-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:0 4px 2px; }
-  .co-sub{ font-size:12.5px; color:var(--gray); margin:0 4px 14px; }
-  .co-seguro{ display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:800; color:var(--green);
-    background:rgba(47,158,111,.10); border:1px solid rgba(47,158,111,.3); border-radius:999px; padding:5px 11px; }
-  .co-step{ font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
-    color:var(--purple); margin:18px 4px 10px; }
-  .co-trust{ display:flex; align-items:center; justify-content:center; gap:8px 16px; flex-wrap:wrap; margin-top:14px;
-    padding-top:14px; border-top:1px solid var(--line); font-size:11.5px; color:var(--gray-2); }
-  .co-trust b{ color:var(--ink); }
-  .co-trust .mp{ font-weight:800; color:#009ee3; }
-  .notas-planos{ font-size:12px; color:var(--gray); line-height:1.7; background:var(--paper-2);
-    border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-top:6px; }
-  .boleto-form{ display:none; margin-top:12px; }
-  .boleto-form.aberto{ display:block; }
-  .bf-aviso{ font-size:12.5px; color:var(--gray); margin-bottom:8px; }
-  .bf-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .bf-2col{ grid-column:1/-1; }
-  @media(max-width:520px){ .bf-grid{ grid-template-columns:1fr; } .bf-2col{ grid-column:auto; } }
-  .pixbox{ margin-top:14px; text-align:center; display:none; }
-  #pixvalor{ font-weight:800; color:var(--ink); margin:2px 0 10px; }
-  #pixqr{ width:210px; max-width:80%; border-radius:12px; border:1px solid var(--line); }
-  .pixcopia{ display:flex; gap:8px; margin-top:10px; }
-  .pixcopia input{ flex:1; }
-  .pixcopia button{ font-family:inherit; font-weight:700; font-size:13px; cursor:pointer; border:0; color:#fff;
-    background:var(--purple); border-radius:10px; padding:0 16px; }
-  .boleto-abrir{ display:inline-block; font-weight:800; color:var(--purple); background:rgba(131,49,120,.06);
-    border:1.5px solid rgba(131,49,120,.3); border-radius:11px; padding:12px 18px; }
-  #pixespera{ font-size:13px; color:var(--gray); margin-top:14px; display:flex; align-items:center;
-    justify-content:center; gap:9px; }
-  .pixspin{ width:16px; height:16px; border:2px solid var(--line); border-top-color:var(--purple);
-    border-radius:50%; display:inline-block; animation:spin .8s linear infinite; }
-  .pixatualizar{ margin-top:16px; font-family:inherit; font-weight:800; font-size:14px; cursor:pointer; color:#fff;
-    border:0; border-radius:11px; padding:12px 20px; background:linear-gradient(135deg,var(--green),#1e9d55); }
-  #pixsucesso{ text-align:center; padding:10px; }
-  #pixsucesso .ok-ic{ font-size:44px; }
-  #pixsucesso .ok-tit{ font-family:'Fraunces',serif; font-weight:600; font-size:22px; color:var(--ink); margin-top:8px; }
-  #pixsucesso .ok-sub{ color:var(--gray); font-size:14px; margin-top:6px; }
-
-  /* ===================== LISTA DE ARQUIVOS ===================== */
-  .lista{ margin-top:26px; }
-  .vazia-lista{ text-align:center; color:var(--gray); padding:26px 16px; font-weight:500; }
-  .linha{ display:grid; grid-template-columns:18px minmax(0,1fr) 56px 92px 336px; align-items:center;
-    column-gap:14px; padding:11px 6px; border-bottom:1px solid var(--line); }
-  .linha:last-child{ border-bottom:0; }
-  .play{ color:var(--purple); font-size:13px; text-align:center; }
+  /* ===================== MEUS ARQUIVOS ===================== */
+  .busca{ margin:18px 0 12px; }
+  .tbl{ border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--panel); }
+  .vazia-lista{ text-align:center; color:var(--faint); padding:30px 16px; }
+  .linha{ display:grid; grid-template-columns:minmax(0,1fr) 64px 90px auto; align-items:center; column-gap:14px; padding:10px 14px; border-top:1px solid var(--line); }
+  .linha:first-child{ border-top:0; }
+  .linha:hover{ background:var(--side); }
+  .play{ display:none; }
   .linha-nome{ display:flex; align-items:center; gap:8px; min-width:0; }
-  .linha .nome{ font-weight:700; font-size:14px; color:var(--ink); min-width:0;
-    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .ref-cliente{ flex:0 0 auto; font-size:11px; font-weight:700; color:var(--teal); background:rgba(43,143,166,.1);
-    border-radius:999px; padding:3px 9px; white-space:nowrap; }
-  .min-usado{ font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--gray);
-    text-align:right; white-space:nowrap; }
-  .linha .data{ font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--gray-2);
-    text-align:right; white-space:nowrap; }
-  /* cada botão em uma coluna fixa — alinha em grade e reserva o lugar do "Áudio" */
-  .acoes{ display:grid; grid-template-columns:58px 52px 72px 100px 30px; gap:6px; align-items:center; }
-  .mini{ font-family:inherit; font-weight:700; font-size:12px; cursor:pointer; border:1.5px solid var(--line);
-    background:#fff; color:var(--gray); border-radius:9px; height:30px; width:100%; min-width:0; padding:0 6px;
-    display:inline-flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap; transition:.15s; }
-  .mini:hover{ border-color:var(--lavender); color:var(--purple); }
-  .mini-vazio{ display:block; }
-  .mini-minuta{ color:var(--purple); border-color:rgba(131,49,120,.3); }
-  .mini-audio{ color:#1e7a50; border-color:rgba(47,158,111,.35); background:rgba(47,158,111,.08); }
-  .mini-audio:hover{ background:rgba(47,158,111,.16); border-color:var(--green); }
-  .mini-del{ color:var(--danger); padding:0; }
-  @media(max-width:680px){
-    .linha{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; }
-    .play{ display:none; }
-    .linha-nome{ flex:1 1 100%; }
-    .min-usado, .linha .data{ text-align:left; }
-    .acoes{ display:flex; width:100%; justify-content:flex-start; flex-wrap:wrap; gap:6px; margin-top:4px; }
-    .mini{ width:auto; min-width:54px; padding:0 12px; }
-    .mini-del{ width:34px; min-width:0; }
-    .mini-vazio{ display:none; }
+  .linha .nome{ font-weight:500; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ref-cliente{ flex:0 0 auto; font-size:12px; color:var(--mut); background:var(--sub); border-radius:999px; padding:1px 8px; white-space:nowrap; max-width:45%; overflow:hidden; text-overflow:ellipsis; }
+  .min-usado, .linha .data{ font-size:12.5px; color:var(--mut); text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .acoes{ display:flex; gap:6px; align-items:center; }
+  .mini{ font-weight:500; font-size:12.5px; border:1px solid var(--line); background:var(--panel); border-radius:7px; height:30px; padding:0 10px;
+    display:inline-flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap; }
+  .mini:hover{ border-color:var(--ac); }
+  .mini-vazio{ display:none; }
+  .mini-minuta{ color:var(--ac); border-color:color-mix(in srgb,var(--ac) 40%,var(--line)); }
+  .mini-audio{ color:var(--ok); }
+  .mini-del{ color:var(--erro); width:30px; padding:0; }
+  .nota-24h{ font-size:12.5px; color:var(--faint); margin:10px 4px 0; }
+
+  footer{ color:var(--faint); font-size:12.5px; line-height:1.8; margin:20px auto 0; width:100%; max-width:980px; padding:16px 28px 28px; border-top:1px solid var(--line); }
+  footer a{ color:var(--mut); font-weight:500; text-decoration:underline; text-underline-offset:2px; }
+
+  .whats-flut{ position:fixed; right:20px; bottom:20px; z-index:80; display:flex; align-items:center; gap:8px;
+    background:var(--panel); color:var(--ink); border:1px solid var(--line); font-weight:500; font-size:13px; padding:10px; border-radius:999px; box-shadow:var(--sh); }
+  .whats-flut span{ display:none; }
+  .whats-flut svg{ width:20px; height:20px; color:#16a34a; }
+
+  /* ===================== COMPRA (modal) ===================== */
+  .modal-planos{ position:fixed; inset:0; z-index:100; display:none; align-items:flex-start; justify-content:center; padding:5vh 14px 14px; }
+  .modal-planos.aberto{ display:flex; }
+  .modal-fundo{ position:absolute; inset:0; background:rgba(10,10,12,.45); backdrop-filter:blur(3px); }
+  .modal-caixa{ position:relative; width:100%; max-width:920px; background:var(--bg); border:1px solid var(--line); border-radius:14px;
+    padding:24px; max-height:90vh; overflow:auto; box-shadow:0 30px 80px -20px rgba(0,0,0,.45); animation:pop .16s ease; }
+  @keyframes pop{ from{ transform:translateY(-6px); opacity:0 } }
+  .modal-x{ position:absolute; top:14px; right:14px; width:32px; height:32px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--mut); }
+  .co-head h2{ font-size:20px; font-weight:600; letter-spacing:-.02em; }
+  .co-sub{ font-size:13px; color:var(--mut); margin:4px 44px 18px 0; }
+  .co-seguro{ font-size:12px; font-weight:500; color:var(--ok); background:var(--okbg); border-radius:999px; padding:2px 9px; margin-right:6px; }
+  .co-grid{ display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .co-pane{ padding:20px; }
+  .co-pane + .co-pane{ background:var(--side); border-left:1px solid var(--line); }
+  .co-step{ font-weight:600; font-size:13.5px; margin:0 0 10px; display:flex; gap:8px; align-items:center; }
+  .co-step i{ font-style:normal; width:20px; height:20px; border-radius:50%; background:var(--sub); color:var(--mut); display:inline-grid; place-items:center; font-size:11.5px; }
+  .co-step.dois{ margin-top:20px; }
+  .periodo-toggle, .metodo-toggle{ display:inline-flex; background:var(--sub); border-radius:8px; padding:3px; gap:2px; margin-bottom:12px; flex-wrap:wrap; }
+  .per-op, .met-op{ font-weight:500; font-size:13px; border:0; background:transparent; color:var(--mut); padding:6px 12px; border-radius:6px; }
+  .per-op.ativo, .met-op.ativo{ background:var(--panel); color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.1); }
+  .per-op span{ color:var(--ok); font-weight:600; font-size:11.5px; }
+  .pacotes{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+  .pacote{ position:relative; border:1px solid var(--line); border-radius:10px; padding:18px 10px 12px; text-align:center; background:var(--panel); transition:.15s; }
+  .pacote:hover{ border-color:var(--ac); }
+  .pacote.destaque{ box-shadow:inset 0 0 0 1.5px var(--ac); border-color:var(--ac); background:var(--acbg); }
+  .pkg-badge{ position:absolute; top:-9px; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:11px; font-weight:600;
+    color:var(--acink); background:var(--ac); padding:1px 8px; border-radius:999px; }
+  .pkg-badge.verde{ background:var(--ok); color:#fff; }
+  .pacote .min{ font-weight:600; font-size:22px; letter-spacing:-.02em; line-height:1.1; }
+  .pacote .min small{ font-size:13px; font-weight:500; color:var(--mut); }
+  .pacote .preco-cheio{ font-size:12px; color:var(--faint); text-decoration:line-through; margin-top:6px; }
+  .pacote .preco{ font-weight:600; font-size:16px; margin-top:4px; }
+  .pacote .preco-min{ font-size:12px; color:var(--mut); margin-top:2px; }
+  .pacote .preco-obs{ font-size:11.5px; color:var(--faint); margin-top:2px; }
+  .tag-cnb{ font-size:10.5px; font-weight:600; color:var(--ok); background:var(--okbg); border-radius:6px; padding:1px 5px; margin-left:3px; }
+  .pacote button{ width:100%; margin-top:10px; font-weight:600; font-size:13.5px; border:1px solid var(--line); border-radius:8px; height:34px; background:var(--panel); }
+  .pacote.destaque button{ background:var(--ac); color:var(--acink); border-color:var(--ac); }
+  .pacote button:hover{ border-color:var(--ac); }
+  .cupons{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0 4px; }
+  .cupom-info{ font-size:12.5px; font-weight:500; color:var(--ok); min-height:16px; margin:2px 2px 4px; }
+  .cupom-info.err{ color:var(--erro); }
+  .notas-planos{ font-size:12px; color:var(--faint); line-height:1.7; margin-top:12px; }
+  .boleto-form{ display:none; margin-top:4px; }
+  .boleto-form.aberto{ display:block; }
+  .bf-aviso{ font-size:12.5px; color:var(--mut); margin-bottom:8px; }
+  .bf-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .bf-2col{ grid-column:1/-1; }
+  .resumo-vazio{ color:var(--mut); font-size:13.5px; }
+  .pixbox{ text-align:center; display:none; }
+  #pixvalor{ font-weight:600; margin:2px 0 10px; font-size:16px; }
+  #pixqr{ width:190px; max-width:80%; border-radius:10px; background:#fff; padding:6px; border:1px solid var(--line); }
+  .pixcopia{ display:flex; gap:8px; margin-top:10px; }
+  .pixcopia input{ flex:1; font-size:12.5px; }
+  .pixcopia button{ font-weight:600; font-size:13px; border:0; color:var(--acink); background:var(--ac); border-radius:8px; padding:0 14px; }
+  .boleto-abrir{ display:inline-block; font-weight:600; color:var(--acink); background:var(--ac); border-radius:8px; padding:10px 16px; }
+  #pixespera{ font-size:13px; color:var(--mut); margin-top:14px; display:flex; align-items:center; justify-content:center; gap:9px; }
+  .pixspin{ width:14px; height:14px; border:2px solid var(--line); border-top-color:var(--ok); border-radius:50%; display:inline-block; animation:spin .8s linear infinite; }
+  .pixatualizar{ margin-top:14px; font-weight:600; font-size:13.5px; border:1px solid var(--line); border-radius:8px; padding:9px 16px; background:var(--panel); }
+  #pixsucesso{ text-align:center; padding:10px; }
+  #pixsucesso .ok-ic{ font-size:36px; }
+  #pixsucesso .ok-tit{ font-weight:600; font-size:18px; margin-top:6px; }
+  #pixsucesso .ok-sub{ color:var(--mut); font-size:13.5px; margin-top:6px; }
+  .co-trust{ margin-top:16px; padding-top:12px; border-top:1px solid var(--line); font-size:12px; color:var(--faint); text-align:center; }
+
+  /* dados da serventia, recentes */
+  .dados-caixa{ max-width:560px; margin-top:6vh; }
+  .dados-caixa h2{ font-size:19px; font-weight:600; }
+  .dados-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .dados-grid label{ display:flex; flex-direction:column; gap:5px; font-size:12.5px; font-weight:500; color:var(--mut); }
+  .dados-2{ grid-column:1/-1; }
+  .dados-acoes{ display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+  .dados-acoes .bx{ min-width:110px; }
+  .note-dados{ font-size:12.5px; color:var(--mut); background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:9px 11px; }
+  .note-dados .link-btn{ font-size:12.5px; }
+  .dados-m{ display:none; }
+  .sech{ display:flex; align-items:center; justify-content:space-between; margin:30px 0 10px; }
+  .sech h3{ font-size:15px; font-weight:600; }
+  .drop-tudo{ position:fixed; inset:0; z-index:150; display:none; place-items:center; background:color-mix(in srgb,var(--ac) 12%,transparent);
+    border:3px dashed var(--ac); pointer-events:none; font-size:18px; font-weight:600; color:var(--ac); }
+  .drop-tudo.on{ display:grid; }
+  @media(max-width:560px){ .dados-grid{ grid-template-columns:minmax(0,1fr); } }
+
+  /* login por código */
+  .login-caixa{ max-width:400px; margin-top:8vh; text-align:center; }
+  .login-ic{ width:44px; height:44px; border-radius:12px; display:grid; place-items:center; background:var(--acbg); color:var(--ac); margin:4px auto 12px; }
+  .login-ic svg{ width:22px; height:22px; }
+  .login-caixa h2{ font-size:19px; font-weight:600; letter-spacing:-.01em; }
+  .login-sub{ color:var(--mut); font-size:13.5px; margin:6px 0 16px; overflow-wrap:anywhere; }
+  .login-sub b{ color:var(--ink); font-weight:600; }
+  #loginCodigo{ height:52px; text-align:center; font:600 24px/1 'JetBrains Mono',ui-monospace,monospace; letter-spacing:.35em; padding-left:.35em; }
+  .login-msg{ min-height:20px; margin-top:8px; font-size:13px; color:var(--mut); }
+  .login-msg.err{ color:var(--erro); } .login-msg.ok{ color:var(--ok); }
+  .login-caixa .btn{ margin-top:10px; }
+
+  /* ===================== ESTILO CARTÓRIO (vinho e dourado) ===================== */
+  .cab h1, .dtitle, .co-head h2, .dados-caixa h2, .login-caixa h2, .sech h3{ font-family:var(--serif); font-weight:600; letter-spacing:0; }
+  .cab h1{ font-size:40px; line-height:1.05; color:var(--ac); }
+  :root[data-tema="escuro"] .cab h1{ color:var(--ink); }
+  .dtitle{ font-size:30px; } .co-head h2{ font-size:28px; } .dados-caixa h2, .login-caixa h2{ font-size:27px; } .sech h3{ font-size:22px; }
+  .hero{ padding:10px 0 4px; }
+  .hero h1{ font-size:64px; line-height:.98; margin-top:14px; }
+  .hero h1 em{ font-style:italic; color:var(--ouro); }
+  :root:not([data-tema="escuro"]) .hero h1 em{ color:#9A7638; }
+  .hero p{ font-size:16.5px; line-height:1.6; margin-top:14px; max-width:62ch; }
+  .selo-topo{ display:inline-flex; align-items:center; gap:8px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; font-weight:500;
+    color:var(--mut); border:1px solid var(--line); background:var(--panel); border-radius:999px; padding:5px 12px; }
+  .selo-topo i{ width:7px; height:7px; border-radius:50%; background:var(--ok); }
+  .card{ border-radius:20px; box-shadow:var(--sh); }
+  .envio{ padding:26px; margin-top:26px; }
+  .drop{ border:1.5px dashed var(--ouro); background:color-mix(in srgb,var(--ouro) 7%,var(--panel)); border-radius:16px; padding:34px 18px; gap:8px; }
+  .drop:hover, .drop.over{ border-color:var(--ac); background:var(--acbg); }
+  .drop .ico{ width:60px; height:60px; border-radius:50%; background:var(--lat); color:var(--ouro-cl); }
+  :root[data-tema="escuro"] .drop .ico{ background:#5B1A3A; }
+  .drop .ico svg{ width:26px; height:26px; }
+  .drop b{ font-family:var(--serif); font-size:25px; font-weight:600; line-height:1.15; }
+  .formatos{ font-size:13px; color:var(--mut); }
+  .btn{ height:52px; border-radius:12px; font-size:16px; box-shadow:inset 0 -2px 0 var(--ouro); }
+  .bx-minuta, .pacote.destaque button, .pixcopia button, .boleto-abrir, .novo-btn{ box-shadow:inset 0 -2px 0 var(--ouro); }
+  .garantias{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; margin-top:26px; }
+  .gar{ display:flex; gap:14px; align-items:flex-start; }
+  .gar-ic{ width:40px; height:40px; border-radius:50%; border:1px solid var(--ouro); color:var(--ac); display:grid; place-items:center; flex:none; }
+  .gar-ic svg{ width:18px; height:18px; }
+  .gar b{ display:block; font-weight:600; font-size:14.5px; }
+  .gar span{ display:block; font-size:13px; line-height:1.45; color:var(--mut); margin-top:2px; }
+  .pkg-badge{ background:var(--ouro); color:#2A1E22; }
+  .pacote .min{ font-family:var(--serif); font-size:30px; }
+  .saldo-num{ font-family:var(--serif); font-size:30px; font-weight:600; }
+  .saldo-num small{ font-family:'Inter',sans-serif; }
+  /* menu lateral vinho (computador) */
+  @media(min-width:861px){
+    .side{ background:var(--lat); color:var(--lat-ink); border-right:1px solid var(--lat-line); padding:22px 16px; gap:6px; }
+    .brand{ padding:4px 6px 20px; gap:12px; }
+    .brand-selo{ width:42px; height:42px; border-radius:50%; border:1.5px solid var(--ouro); display:grid; place-items:center; flex:none; }
+    .brand-selo img{ width:26px; height:26px; }
+    .brand b{ font-family:var(--serif); font-size:22px; font-weight:600; }
+    .brand small{ color:var(--lat-mut); font-size:10px; letter-spacing:.06em; text-transform:uppercase; margin-top:3px; }
+    .novo-btn{ background:var(--ouro-cl); color:#2A1E22; height:42px; border-radius:10px; margin-bottom:14px; box-shadow:none; }
+    .nv{ color:var(--lat-mut); height:42px; border-radius:10px; font-size:14.5px; }
+    .nv:hover, .nv.ativo{ background:var(--lat-hover); color:var(--lat-ink); }
+    .nv.ativo svg{ color:var(--ouro-cl); }
+    .nv .cnt{ color:var(--lat-mut); }
+    .conta{ background:transparent; border:1px solid var(--lat-line); border-radius:14px; padding:16px; }
+    .conta label, .saldo{ color:var(--lat-mut); }
+    .conta label{ font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; }
+    .conta input{ background:rgba(255,255,255,.08); border-color:var(--lat-line); color:var(--lat-ink); }
+    .conta input::placeholder{ color:var(--lat-mut); opacity:.75; }
+    .saldo-num{ color:var(--lat-ink); }
+    .saldo-num small{ color:var(--lat-mut); font-family:'Inter',sans-serif; }
+    .btn-planos{ background:transparent; color:var(--ouro-cl); border-color:var(--lat-line); }
+    .btn-planos:hover{ border-color:var(--ouro-cl); color:var(--lat-ink); }
+    .conta .link-btn{ color:var(--ouro-cl); }
+    .tema{ color:var(--lat-mut); }
+    .tema:hover{ background:var(--lat-hover); color:var(--lat-ink); }
+    .page{ padding-top:40px; }
   }
 
-  /* ===================== PASSOS ===================== */
-  .passos{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin:30px 0; }
-  @media(max-width:760px){ .passos{ grid-template-columns:1fr; } }
-  .passo{ background:var(--card); border:1.5px solid var(--line); border-radius:16px; padding:22px;
-    box-shadow:var(--shadow); }
-  .passo .n{ font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:600; color:var(--purple);
-    background:var(--paper-2); border:1px solid var(--line); width:40px; height:40px; border-radius:11px;
-    display:flex; align-items:center; justify-content:center; margin-bottom:12px; }
-  .passo h3{ font-size:16px; font-weight:800; color:var(--ink); margin-bottom:6px; letter-spacing:-.01em; }
-  .passo p{ font-size:13.5px; color:var(--gray); font-weight:500; line-height:1.5; }
-
-  /* aviso de privacidade */
-  .aviso{ background:linear-gradient(120deg,rgba(131,49,120,.06),rgba(199,157,191,.12));
-    border:1.5px dashed var(--lavender); border-radius:16px; padding:18px 22px; margin:24px 0;
-    font-size:13.5px; color:var(--gray); font-weight:500; line-height:1.6; }
-  .aviso b{ color:var(--ink); }
-
-  /* buscador da lista */
-  #buscaArquivos{ background:#fff; }
-
-  /* ===================== RODAPÉ ===================== */
-  footer{ background:var(--purple-950); color:#c9bcc6; border-radius:22px; padding:30px 26px; margin-top:10px;
-    text-align:center; font-size:13.5px; line-height:1.7; }
-  footer a{ color:var(--lavender-soft); font-weight:700; }
-  footer a:hover{ color:#fff; }
-
-  /* ===================== FAB WHATSAPP ===================== */
-  .whats-flut{ position:fixed; right:22px; bottom:22px; z-index:80; display:flex; align-items:center; gap:8px;
-    background:linear-gradient(135deg,#2fb96b,#1e9d55); color:#fff; font-weight:800; font-size:14px;
-    padding:12px 18px; border-radius:999px; box-shadow:0 16px 34px -12px rgba(30,157,85,.7); transition:.22s; }
-  .whats-flut:hover{ transform:translateY(-2px); box-shadow:0 20px 40px -12px rgba(30,157,85,.85); }
-  .whats-flut svg{ width:24px; height:24px; }
-  @media(max-width:520px){ .whats-flut span{ display:none; } .whats-flut{ padding:14px; } }
-
-  @media (prefers-reduced-motion: reduce){
-    *{ animation:none!important; transition:none!important; }
+  /* ===================== CELULAR E TABLET ===================== */
+  @media(max-width:1100px){
+    .docwrap{ grid-template-columns:minmax(0,1fr); }
+    .rp{ border-left:0; border-top:1px solid var(--line); }
+    .conv .rp{ order:-1; border-top:0; border-bottom:1px solid var(--line); }
   }
+  @media(max-width:860px){
+    .app{ grid-template-columns:minmax(0,1fr); }
+    .side{ position:static; height:auto; padding:0; border:0; background:none; }
+    .side .brand, .novo-btn, .tema, .conta label{ display:none; }
+    .menu{ position:fixed; left:0; right:0; bottom:0; z-index:90; flex-direction:row; justify-content:space-around; gap:0;
+      background:var(--bg); border-top:1px solid var(--line); padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px)); }
+    .nv{ flex-direction:column; gap:2px; height:auto; font-size:11px; padding:6px 2px; flex:1; justify-content:center; text-align:center; background:none !important; }
+    .nv.ativo{ color:var(--ac); }
+    .nv svg{ width:20px; height:20px; }
+    .nv .cnt{ display:none; }
+    .nv-dados{ display:none; }
+    .dados-m{ display:inline; margin-left:auto; font-size:13px; }
+    .conta{ margin:12px 16px 0; flex-direction:row; flex-wrap:wrap; align-items:center; }
+    .conta input{ flex:1 1 170px; }
+    .conta > div{ flex:0 0 auto; }
+    .saldo{ display:none; }
+    .btn-planos{ padding:0 12px; }
+    .top{ padding:0 16px; }
+    .marca-m{ display:flex; align-items:center; gap:8px; font-weight:600; }
+    .marca-m img{ width:26px; height:26px; }
+    .crumb{ display:none; }
+    .page{ padding:20px 16px 24px; }
+    .hero h1{ font-size:44px; }
+    .hero p{ font-size:15px; }
+    .garantias{ grid-template-columns:minmax(0,1fr); gap:14px; }
+    .envio{ padding:16px; }
+    .drop b{ font-size:21px; }
+    .marca-m{ font-family:var(--serif); font-size:20px; }
+    .doc{ padding:18px 16px 24px; }
+    .rp{ padding:18px 16px; }
+    .docwrap{ margin-top:20px; }
+    .player{ top:56px; }
+    .player span{ display:none; }
+    #contaSlotM .conta{ margin:12px 16px 0; }
+    footer{ padding:16px 16px 100px; }
+    .whats-flut{ bottom:76px; padding:10px; }
+    .whats-flut span{ display:none; }
+    .linha{ grid-template-columns:minmax(0,1fr) auto; row-gap:6px; }
+    .min-usado{ text-align:left; }
+    .acoes{ grid-column:1/-1; flex-wrap:wrap; }
+    .co-grid{ grid-template-columns:minmax(0,1fr); }
+    .co-pane + .co-pane{ border-left:0; border-top:1px solid var(--line); }
+    .previa{ height:480px; }
+  }
+  @media(max-width:560px){
+    .pacotes, .cupons, .bf-grid{ grid-template-columns:minmax(0,1fr); }
+    .bf-2col{ grid-column:auto; }
+    .modal-caixa{ padding:18px 14px; }
+  }
+  @media (prefers-reduced-motion: reduce){ *{ animation:none!important; transition:none!important; } }
 </style>
 </head>
 <body>
-<nav>
-  <div class="navwrap">
-    <a class="brand" href="#">
-      <img src="data:image/png;base64,__AVATAR__" alt="Serventia.ai">
-      <span class="brand-name">Serventia<span>.ai</span></span>
-    </a>
-    <span class="selo">⚡ Transcrição com IA</span>
-  </div>
-</nav>
-
-<div class="wrap">
-  <section class="hero">
-    <img src="data:image/png;base64,__AVATAR__" alt="Serventia">
-    <h1>Áudio e vídeo viram <span>texto com tempo</span></h1>
-    <p>Transcreva áudios do WhatsApp, vídeos do YouTube e qualquer gravação — com marcação
-       de tempo do diálogo e download em Word e TXT. Feito para cartórios e serventias.</p>
-    <div class="chips">
-      <span class="chip">🎧 Whisper large-v3</span>
-      <span class="chip">⏱️ Tempo do diálogo</span>
-      <span class="chip">📄 Word &amp; TXT · Pré-minuta</span>
-      <span class="chip conf">⚖️ Provimento CNJ 149/2023</span>
-      <span class="chip conf">🔒 LGPD</span>
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="#transcrever"><span class="brand-selo"><img src="data:image/png;base64,__AVATAR__" alt=""></span><span><b>Serventia Voz</b><small id="nomeServentiaMenu">Transcrição para cartórios</small></span></a>
+    <a class="novo-btn" href="#transcrever" id="novoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nova transcrição</a>
+    <nav class="menu" aria-label="Menu">
+      <a class="nv" href="#transcrever" data-view="transcrever">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Transcrever</a>
+      <a class="nv" href="#conversa" data-view="conversa">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>WhatsApp</a>
+      <a class="nv" href="#arquivos" data-view="arquivos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h6l2 2h8v11H4z"/></svg>Meus arquivos<span class="cnt" id="contaArquivos"></span></a>
+      <button class="nv" type="button" onclick="abrirPlanos()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>Planos e saldo</button>
+      <button class="nv nv-dados" type="button" onclick="abrirDados()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6M3 21h18"/></svg>Dados da serventia</button>
+    </nav>
+    <div class="conta">
+      <label for="email">Seu e-mail</label>
+      <input type="email" id="email" placeholder="seu@email.com.br" autocomplete="email">
+      <div><div class="saldo-num" id="saldoMin">— <small>min</small></div><div class="saldo" id="saldo">para ver o seu saldo</div></div>
+      <button class="btn-planos" type="button" onclick="abrirPlanos()">Comprar minutos</button>
+      <button class="link-btn dados-m" type="button" onclick="abrirDados()">Dados da serventia</button>
     </div>
-    <div class="conform">Pensado para o foro extrajudicial: em conformidade com a LGPD e alinhado às
-      normas do <b>Provimento CNJ nº 149/2023</b> (Código Nacional de Normas — Foro Extrajudicial).</div>
-  </section>
+    <button class="tema" id="temaBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>Modo escuro</span></button>
+  </aside>
 
-  <div class="grid">
-    <div class="card">
-      <div class="idbar">
-        <input type="email" id="email" placeholder="Seu e-mail (identifica seu saldo)">
-        <span class="saldo" id="saldo">Saldo: — min</span>
-        <button class="btn-planos" type="button" onclick="abrirPlanos()">💳 Pacotes e planos</button>
+  <main class="main">
+    <div class="top">
+      <a class="marca-m" href="#transcrever"><img class="ic-claro" src="data:image/png;base64,__AVATAR_ROXO__" alt=""><img class="ic-escuro" src="data:image/png;base64,__AVATAR_ROSA__" alt="">Serventia Voz</a>
+      <div class="crumb" id="crumb"></div>
+      <div class="top-acoes">
+        <button class="ib" type="button" id="temaBtnTopo" aria-label="Trocar tema claro ou escuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
       </div>
-      <div class="titulo"><span class="num">1</span> Enviar áudio(s) ou vídeo</div>
-      <div class="drop" id="drop">
-        <div class="ico">⬆️</div>
-        <div>Arraste o(s) áudio(s) aqui<br>ou <b>clique para escolher</b> (pode selecionar vários)</div>
-        <div class="formatos">MP3, MP4, WAV, AAC, M4A, WEBM, FLAC, OPUS, AVI, M4V, MPEG, MOV,
-          OGV, MPG, WMV, OGM, OGG, AU, WMA, AIFF, OGA, AMR, MKV…</div>
-        <div class="arq" id="nomeArq"></div>
-        <input type="file" id="arquivo" hidden multiple accept="audio/*,video/*,.mp3,.mp4,.wav,.aac,.m4a,.webm,.flac,.opus,.avi,.m4v,.mpeg,.mov,.ogv,.mpg,.wmv,.ogm,.ogg,.au,.wma,.aiff,.oga,.amr,.mkv">
-      </div>
-      <ul class="fila-audios" id="filaAudios"></ul>
-      <div class="fila-dica" id="filaDica">📄 Vários áudios viram <b>uma única ata notarial</b>, transcritos na ordem acima (arraste com ▲▼).</div>
-      <div class="ou">— OU —</div>
-      <div class="titulo" style="margin-top:6px"><span class="num">2</span> Colar link do YouTube</div>
-      <input type="text" id="url" placeholder="https://www.youtube.com/watch?v=...">
-      <input type="text" id="referencia" style="margin-top:12px"
-             placeholder="Referência do cliente (opcional) — CPF, telefone ou nome">
-      <div class="opcoes">
-        <label class="op"><input type="checkbox" id="ts" checked> Marcação de tempo do diálogo</label>
-        <label class="op op-melhorar"><input type="checkbox" id="melhorar"> 🎚️ Melhorar áudio (reduzir ruídos) <span class="op-dobro">gasta o dobro dos minutos</span></label>
-      </div>
-      <button class="btn" id="btn">Transcrever agora</button>
     </div>
 
-    <div class="card">
-      <div class="titulo">📝 Transcrição</div>
-      <div class="saida vazio" id="transc">A transcrição, com o tempo de cada fala, aparece aqui...</div>
-      <div class="baixar">
-        <button class="bx bx-copiar" id="bxCopiar" disabled>📋 Copiar</button>
-        <button class="bx bx-word" id="bxWord" disabled>⬇ Word</button>
-        <button class="bx bx-txt" id="bxTxt" disabled>⬇ TXT</button>
-        <button class="bx bx-minuta" id="bxMinuta" disabled>📄 Pré-minuta</button>
-        <button class="bx bx-audio" id="bxAudio" style="display:none">🎧 Baixar áudio melhorado</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- CHAMADA: QUALIFICAR REQUERENTES COM IA (comercial) -->
-  <div class="qualifica-card">
-    <div class="qualifica-txt">
-      <div class="qualifica-tit">✨ Qualifique os requerentes com IA</div>
-      <div class="qualifica-sub">Precisa qualificar as partes de uma ata ou escritura com apoio de
-        inteligência artificial? Fale agora com o nosso time comercial pelo WhatsApp.</div>
-    </div>
-    <a class="qualifica-btn" id="btnQualificar" target="_blank" rel="noopener">
-      Qualificar os requerentes com IA
-    </a>
-  </div>
-
-  <!-- MODAL: PACOTES E PLANOS -->
-  <div class="modal-planos" id="modalPlanos" aria-hidden="true">
-    <div class="modal-fundo" onclick="fecharPlanos()"></div>
-    <div class="modal-caixa">
-      <button class="modal-x" type="button" onclick="fecharPlanos()" aria-label="Fechar">✕</button>
-      <div class="titulo" style="margin:0 4px 4px">💳 Finalizar compra</div>
-      <div class="co-sub"><span class="co-seguro">🔒 Pagamento seguro</span> &nbsp; Créditos de minutos para transcrição — sem fidelidade, sem mensalidade obrigatória.</div>
-
-      <div class="co-step">Passo 1 — Escolha o pacote</div>
-      <div class="cupons">
-        <input type="text" id="cns" placeholder="CNS do cartório (opcional)">
-        <input type="text" id="promo" placeholder="Código de desconto da associação (opcional)">
-      </div>
-      <div id="cupomInfo" class="cupom-info"></div>
-      <div class="periodo-toggle" id="periodoToggle">
-        <button type="button" class="per-op ativo" data-periodo="mensal">Mensal</button>
-        <button type="button" class="per-op" data-periodo="anual">Anual <span>−30%</span></button>
-      </div>
-      <div class="pacotes" id="pacotes">
-        <div class="pacote" data-pacote="avulso" data-min="30" data-base="39.90">
-          <div class="min">30<small> min</small></div>
-          <div class="preco-cheio" style="display:none"></div>
-          <div class="preco"></div>
-          <div class="preco-min"></div>
-          <div class="preco-obs"></div>
-          <button onclick="comprar('avulso')">Comprar</button></div>
-        <div class="pacote destaque" data-pacote="padrao" data-min="150" data-base="169.90">
-          <span class="pkg-badge">★ Popular</span>
-          <div class="min">150<small> min</small></div>
-          <div class="preco-cheio" style="display:none"></div>
-          <div class="preco"></div>
-          <div class="preco-min"></div>
-          <div class="preco-obs"></div>
-          <button onclick="comprar('padrao')">Comprar</button></div>
-        <div class="pacote" data-pacote="serventia" data-min="500" data-base="499.90">
-          <span class="pkg-badge verde">Melhor valor</span>
-          <div class="min">500<small> min</small></div>
-          <div class="preco-cheio" style="display:none"></div>
-          <div class="preco"></div>
-          <div class="preco-min"></div>
-          <div class="preco-obs"></div>
-          <button onclick="comprar('serventia')">Comprar</button></div>
-      </div>
-      <div class="notas-planos">
-        🤝 <b>Associados</b> (CNB e parceiros): informe o <b>código da sua associação</b> para o desconto.
-        &nbsp;·&nbsp; 📅 <b>Anual</b>: −30%, renova a cada 30 dias por 12 meses (não acumula).
-        &nbsp;·&nbsp; ⏳ <b>Mensal</b>: créditos válidos por 30 dias (renova a cada compra).
-        &nbsp;·&nbsp; 🧾 <b>NF</b>: solicite por <b>contato@serventia.ai</b>.
-      </div>
-
-      <!-- Forma de pagamento -->
-      <div class="co-step">Passo 2 — Forma de pagamento</div>
-      <div class="metodo-toggle" id="metodoToggle">
-        <button type="button" class="met-op ativo" data-metodo="pix">⚡ Pix (na hora)</button>
-        <button type="button" class="met-op" data-metodo="boleto">🧾 Boleto</button>
-      </div>
-      <div class="boleto-form" id="boletoForm">
-        <div class="bf-aviso">Dados do pagador (exigidos pelo banco para o boleto):</div>
-        <div class="bf-grid">
-          <input type="text" id="bf_nome" placeholder="Nome">
-          <input type="text" id="bf_sobrenome" placeholder="Sobrenome">
-          <input type="text" id="bf_doc" placeholder="CPF ou CNPJ">
-          <input type="text" id="bf_cep" placeholder="CEP">
-          <input type="text" id="bf_rua" placeholder="Rua / logradouro" class="bf-2col">
-          <input type="text" id="bf_numero" placeholder="Número">
-          <input type="text" id="bf_bairro" placeholder="Bairro">
-          <input type="text" id="bf_cidade" placeholder="Cidade">
-          <input type="text" id="bf_uf" placeholder="UF" maxlength="2">
+    <div id="contaSlotM"></div>
+    <!-- ===================== TRANSCREVER ===================== -->
+    <section class="view" id="v-transcrever">
+      <div class="page">
+        <div class="cab hero"><span class="selo-topo"><i></i>Transcrição com cadeia de custódia</span>
+          <h1>Voz vira texto.<br>Texto vira <em>ata.</em></h1>
+          <p>Áudio, vídeo, link do YouTube ou a conversa inteira do WhatsApp. Você recebe o texto com o tempo de cada fala, o hash de integridade e a pré-minuta da ata notarial.</p></div>
+        <div class="card envio">
+          <div class="drop" id="drop">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></div>
+            <div><b>Arraste os arquivos aqui ou toque para escolher</b></div>
+            <div class="formatos">Pode escolher vários para uma ata só. MP3, OPUS e OGG do WhatsApp, M4A, WAV, MP4, MOV e outros.</div>
+            <div class="arq" id="nomeArq"></div>
+            <input type="file" id="arquivo" hidden multiple accept="audio/*,video/*,.mp3,.mp4,.wav,.aac,.m4a,.webm,.flac,.opus,.avi,.m4v,.mpeg,.mov,.ogv,.mpg,.wmv,.ogm,.ogg,.au,.wma,.aiff,.oga,.amr,.mkv">
+          </div>
+          <ul class="fila-audios" id="filaAudios"></ul>
+          <div class="fila-dica" id="filaDica">Vários áudios viram <b>uma única ata notarial</b>, na ordem acima (use ▲▼ para mudar).</div>
+          <div class="links"><button type="button" class="link-btn" id="mostrarLink">Colar um link do YouTube</button><a class="link-btn" href="#conversa">Transcrever uma conversa inteira do WhatsApp</a></div>
+          <input type="text" id="url" class="campo-link" placeholder="https://www.youtube.com/watch?v=..." hidden>
+          <input type="text" id="referencia" style="margin-top:14px" placeholder="Referência do cliente (opcional): CPF, telefone ou nome">
+          <div class="opcoes">
+            <label class="op"><input type="checkbox" id="ts" checked> Marcar o tempo de cada fala</label>
+            <label class="op"><input type="checkbox" id="melhorar"> Melhorar o áudio (reduz ruídos) <span class="op-dobro">gasta o dobro</span></label>
+          </div>
+          <button class="btn" id="btn">Transcrever agora</button>
         </div>
-        <div class="bf-aviso" style="margin-top:6px">O boleto pode levar até <b>3 dias úteis</b> para
-          compensar. Os minutos entram assim que o pagamento for confirmado.</div>
+        <div class="garantias">
+          <div class="gar"><span class="gar-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><div><b>Hash SHA-256</b><span>Cada arquivo recebe sua impressão digital antes de sair do computador.</span></div></div>
+          <div class="gar"><span class="gar-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>Tempo de cada fala</b><span>Marcação minuto a minuto, pronta para citar na ata.</span></div></div>
+          <div class="gar"><span class="gar-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><div><b>Pré-minuta da ata</b><span>Com os dados da serventia já preenchidos, em Word.</span></div></div>
+        </div>
+        <div id="recentesBox" hidden>
+          <div class="sech"><h3>Recentes</h3><a class="link-btn" href="#arquivos">Ver todos</a></div>
+          <div class="tbl" id="listaRecentes"></div>
+        </div>
       </div>
 
-      <div class="pixbox" id="pixbox">
-        <div id="pixpendente">
-          <div id="pixvalor" style="font-weight:700;color:var(--cinza);margin:2px 0 10px"></div>
-          <!-- Pix -->
-          <div id="viewPix">
-            <p style="font-weight:600;color:var(--roxo);margin-bottom:8px">Pague com Pix para creditar na hora:</p>
-            <img id="pixqr" alt="QR Pix">
-            <div class="pixcopia">
-              <input type="text" id="pixcola" readonly>
-              <button onclick="copiarPix()">Copiar</button>
+      <div class="docwrap" id="resultado" hidden>
+        <div class="doc">
+          <h2 class="dtitle" id="docTitulo">Transcrição</h2>
+          <div class="abas" role="tablist">
+            <button class="aba ativo" type="button" id="abaTexto">Transcrição</button>
+            <button class="aba" type="button" id="abaPrevia" disabled>Pré-minuta da ata</button>
+          </div>
+          <div class="player" id="player" hidden><audio id="audioPlayer" controls preload="metadata"></audio><span>Toque numa fala para ouvir</span></div>
+          <div class="saida vazio" id="transc">A transcrição aparece aqui.</div>
+          <iframe class="previa" id="previa" title="Prévia da pré-minuta" sandbox="" hidden></iframe>
+        </div>
+        <aside class="rp">
+          <div class="baixar">
+            <button class="bx bx-minuta" id="bxMinuta" disabled>Baixar pré-minuta (Word)</button>
+            <div class="bx-linha">
+              <button class="bx bx-word" id="bxWord" disabled>Word</button>
+              <button class="bx bx-txt" id="bxTxt" disabled>TXT</button>
+              <button class="bx bx-copiar" id="bxCopiar" disabled>Copiar</button>
+            </div>
+            <button class="bx bx-audio" id="bxAudio" style="display:none">Baixar áudio melhorado</button>
+          </div>
+          <div class="note-dados" id="avisoDados" hidden>Para a ata sair com cidade, serventia e tabelião preenchidos, <button type="button" class="link-btn" onclick="abrirDados()">preencha os dados da serventia</button>.</div>
+          <div id="painelAta" hidden>
+            <div id="painelLocutores"></div>
+            <div style="margin-top:20px">
+              <h4>O que vai para a ata</h4>
+              <div class="opt">
+                <label><input type="radio" name="modoAta" value="todo" checked><span>Conversa inteira<small>Recomendado para prova</small></span></label>
+                <label><input type="radio" name="modoAta" value="trechos"><span>Só os trechos marcados (<span id="nMarcados">0</span>)<small>Use “Marcar para a ata” em cada fala</small></span></label>
+              </div>
+              <div class="note" id="avisoTrechos" hidden><b>Atenção:</b> ata só com trechos pode ser questionada por tirar falas do contexto e prejudicar a prova. A ata vai indicar o que foi omitido e que a íntegra fica arquivada.</div>
             </div>
           </div>
-          <!-- Boleto -->
-          <div id="viewBoleto" style="display:none">
-            <p style="font-weight:600;color:var(--roxo);margin-bottom:8px">Seu boleto foi gerado:</p>
-            <a id="boletoLink" class="boleto-abrir" target="_blank" rel="noopener">📄 Abrir / imprimir boleto</a>
-            <div class="pixcopia" style="margin-top:10px">
-              <input type="text" id="boletoLinha" readonly placeholder="Linha digitável">
-              <button onclick="copiarBoleto()">Copiar</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================== CONVERSA DO WHATSAPP ===================== -->
+    <section class="view" id="v-conversa" hidden>
+      <div class="page" id="convEntrada">
+        <div class="cab"><h1>Conversa do WhatsApp</h1>
+          <p>Envie a conversa exportada do WhatsApp. Textos, áudios, vídeos e fotos ficam na ordem, prontos para a ata.</p></div>
+        <div class="card envio">
+          <div class="drop" id="dropConversa">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 7v6M9 10l3 3 3-3"/></svg></div>
+            <div><b>Arraste aqui a conversa exportada ou toque para escolher</b></div>
+            <div class="formatos">O arquivo .zip que o WhatsApp cria (ou o .txt com os áudios)</div>
+            <input type="file" id="arqConversa" hidden multiple accept=".zip,.txt,application/zip,text/plain,audio/*,video/*,image/*">
+          </div>
+          <ol class="passos-linha" id="convComo"><li>Abra a conversa no WhatsApp</li><li>Mais › Exportar conversa › Incluir mídia</li><li>Escolha Serventia Voz (no iPhone, Salvar em Arquivos e envie aqui)</li></ol>
+          <div class="conv-info" id="convLendo" hidden><span class="spin" style="display:inline-block;vertical-align:middle;margin-right:8px;width:16px;height:16px;border-width:2px"></span>Lendo a conversa…</div>
+        </div>
+      </div>
+
+      <div class="docwrap conv" id="convArea" hidden style="margin-top:0;border-top:0">
+        <div class="doc">
+          <h2 class="dtitle" id="convTitulo">Conversa</h2>
+          <p class="resumo-linha" style="margin-top:6px"><span id="cMsgs">0</span> mensagens · <span id="cAud">0</span> áudios · <span id="cVid">0</span> vídeos · <span id="cImg">0</span> fotos</p>
+          <div class="conv-tl" id="convTl"></div>
+          <iframe class="previa" id="convPrevia" title="Prévia da pré-minuta da conversa" sandbox="" hidden></iframe>
+        </div>
+        <aside class="rp">
+          <div>
+            <div id="convAlertas"></div>
+            <div class="baixar">
+              <button class="bx bx-minuta" id="convMinuta">Baixar pré-minuta (Word)</button>
+              <div class="bx-linha">
+                <button class="bx" id="convPrevBtn">Ver prévia</button>
+                <button class="bx" id="convWord">Word</button>
+                <button class="bx" id="convTxt">TXT</button>
+              </div>
             </div>
           </div>
-          <div id="pixespera"><span class="pixspin"></span> Aguardando a confirmação do pagamento… a tela fecha sozinha assim que cair.</div>
-          <button class="pixatualizar" onclick="atualizarSaldo()">✓ Já paguei — atualizar meu saldo</button>
+          <div>
+            <h4>Transcrever áudios e vídeos</h4>
+            <input type="text" id="convRef" placeholder="Referência do cliente (opcional)">
+            <div class="opcoes">
+              <label class="op"><input type="checkbox" id="convTs"> Marcar o tempo dentro de cada áudio</label>
+              <label class="op"><input type="checkbox" id="convMelhorar"> Melhorar os áudios <span class="op-dobro">gasta o dobro</span></label>
+            </div>
+            <button class="btn" id="convBtn">Transcrever áudios e vídeos</button>
+            <div class="conv-info" id="convEstimativa"></div>
+          </div>
+          <div>
+            <h4>Integridade (SHA-256)</h4>
+            <div class="hash-linha" id="convHash" hidden></div>
+            <p class="nota">As fotos entram com nome e hash; a descrição fica com você. Textos e fotos não saem do seu aparelho.</p>
+            <div class="links"><button type="button" class="link-btn" id="convNova">Abrir outra conversa</button></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================== MEUS ARQUIVOS ===================== -->
+    <section class="view" id="v-arquivos" hidden>
+      <div class="page">
+        <div class="cab"><h1>Meus arquivos</h1><p>Transcrições feitas neste aparelho.</p></div>
+        <div class="busca"><input type="text" id="buscaArquivos" placeholder="Buscar por referência (CPF, telefone, nome) ou nome do arquivo"></div>
+        <div class="tbl">
+          <div id="listaArquivos">
+            <div class="vazia-lista" id="listaVazia">Nenhum arquivo transcrito ainda.</div>
+          </div>
         </div>
-        <div id="pixsucesso" style="display:none"></div>
+        <div class="nota-24h">Por segurança, os arquivos são apagados do servidor em <b>24 horas</b>. Você pode apagar antes no ✕.</div>
       </div>
-      <div style="font-size:12px;color:#9a7f9c;margin-top:10px">Ao confirmar o pagamento, seus minutos são
-        creditados automaticamente.</div>
-      <div class="co-trust">
-        <span>🔒 <b>Ambiente seguro</b></span>
-        <span>Processado por <span class="mp">Mercado&nbsp;Pago</span></span>
-        <span>⚡ Pix na hora · 🧾 Boleto</span>
-        <span>🧾 Nota fiscal sob solicitação</span>
-      </div>
-    </div>
-  </div>
+    </section>
 
-  <!-- LISTA DE ARQUIVOS TRANSCRITOS -->
-  <div class="lista">
-    <div class="titulo" style="margin:0 4px 10px">📁 Arquivos transcritos</div>
-    <div style="margin:0 0 10px">
-      <input type="text" id="buscaArquivos"
-             placeholder="🔎 Buscar por referência (CPF, telefone, nome) ou nome do arquivo">
-    </div>
-    <div class="card">
-      <div id="listaArquivos">
-        <div class="vazia-lista" id="listaVazia">Nenhum arquivo transcrito ainda. Envie um áudio acima para começar.</div>
-      </div>
-    </div>
-    <div style="font-size:12px;color:#9a7f9c;margin:8px 4px 0">🔒 Por segurança, os arquivos são
-      apagados automaticamente após <b>24 horas</b>. Você pode apagar antes clicando no <b>✕</b>.</div>
-  </div>
-
-  <div class="passos">
-    <div class="passo"><div class="n">01</div><h3>Você envia</h3>
-      <p>Um áudio do WhatsApp, um link do YouTube ou qualquer arquivo de áudio/vídeo.</p></div>
-    <div class="passo"><div class="n">02</div><h3>A IA transcreve</h3>
-      <p>O motor Whisper converte a fala em texto com o tempo de cada diálogo.</p></div>
-    <div class="passo"><div class="n">03</div><h3>Você baixa</h3>
-      <p>Cada arquivo fica na lista, pronto para baixar em Word ou TXT com os tempos.</p></div>
-  </div>
-
-  <div class="aviso">🔒 <b>Privacidade:</b> esta versão de entrada envia o áudio para um serviço
-    na nuvem para transcrição e, <b>se você escolher "Melhorar áudio"</b>, também para o serviço
-    de melhoria de áudio (Auphonic). Não use com áudios sigilosos de cartório até ativarmos a
-    versão local — veja o documento de privacidade do projeto.</div>
-
-  <footer>
-    Ao usar, você concorda com os
-    <a href="termos.html" target="_blank">Termos de Uso, Segurança e Privacidade (LGPD)</a>.<br>
-    Serventia.ai · Tecnologia para serventias extrajudiciais · <b>Versão de entrada</b>
-  </footer>
+    <footer>
+      Os arquivos vão para a transcrição na nuvem e são apagados em 24 horas; o histórico fica só neste aparelho.
+      <a href="termos.html" target="_blank">Termos e privacidade (LGPD)</a> ·
+      <a id="btnQualificar" target="_blank" rel="noopener">Qualificar requerentes com IA</a>
+    </footer>
+  </main>
 </div>
 
-<!-- Botão flutuante de WhatsApp (suporte) -->
-<a class="whats-flut" id="whatsSuporte" target="_blank" rel="noopener"
-   aria-label="Falar com o suporte no WhatsApp">
-  <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.71.306 1.263.489 1.695.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488"/></svg>
+<!-- ===================== MODAL: PACOTES E PLANOS ===================== -->
+<div class="modal-planos" id="modalPlanos" aria-hidden="true">
+  <div class="modal-fundo" onclick="fecharPlanos()"></div>
+  <div class="modal-caixa" role="dialog" aria-label="Comprar minutos">
+    <button class="modal-x" type="button" onclick="fecharPlanos()" aria-label="Fechar">✕</button>
+    <div class="co-head"><h2>Comprar minutos</h2></div>
+    <div class="co-sub"><span class="co-seguro">Pagamento seguro</span>Sem fidelidade. Os minutos entram assim que o pagamento é confirmado.</div>
+    <div class="co-grid">
+      <div class="co-pane">
+        <div class="co-step"><i>1</i>Escolha o pacote</div>
+        <div class="periodo-toggle" id="periodoToggle">
+          <button type="button" class="per-op ativo" data-periodo="mensal">Mensal</button>
+          <button type="button" class="per-op" data-periodo="anual">Anual <span>−30%</span></button>
+        </div>
+        <div class="pacotes" id="pacotes">
+          <div class="pacote" data-pacote="avulso" data-min="30" data-base="39.90">
+            <div class="min">30<small> min</small></div>
+            <div class="preco-cheio" style="display:none"></div>
+            <div class="preco"></div><div class="preco-min"></div><div class="preco-obs"></div>
+            <button onclick="comprar('avulso')">Comprar</button></div>
+          <div class="pacote destaque" data-pacote="padrao" data-min="150" data-base="169.90">
+            <span class="pkg-badge">Mais escolhido</span>
+            <div class="min">150<small> min</small></div>
+            <div class="preco-cheio" style="display:none"></div>
+            <div class="preco"></div><div class="preco-min"></div><div class="preco-obs"></div>
+            <button onclick="comprar('padrao')">Comprar</button></div>
+          <div class="pacote" data-pacote="serventia" data-min="500" data-base="499.90">
+            <span class="pkg-badge verde">Melhor valor</span>
+            <div class="min">500<small> min</small></div>
+            <div class="preco-cheio" style="display:none"></div>
+            <div class="preco"></div><div class="preco-min"></div><div class="preco-obs"></div>
+            <button onclick="comprar('serventia')">Comprar</button></div>
+        </div>
+        <div class="cupons">
+          <input type="text" id="cns" placeholder="CNS do cartório (opcional)">
+          <input type="text" id="promo" placeholder="Código da associação (opcional)">
+        </div>
+        <div id="cupomInfo" class="cupom-info"></div>
+
+        <div class="co-step dois"><i>2</i>Forma de pagamento</div>
+        <div class="metodo-toggle" id="metodoToggle">
+          <button type="button" class="met-op ativo" data-metodo="pix">Pix, na hora</button>
+          <button type="button" class="met-op" data-metodo="boleto">Boleto, até 3 dias úteis</button>
+        </div>
+        <div class="boleto-form" id="boletoForm">
+          <div class="bf-aviso">Dados do pagador (exigidos pelo banco para o boleto):</div>
+          <div class="bf-grid">
+            <input type="text" id="bf_nome" placeholder="Nome">
+            <input type="text" id="bf_sobrenome" placeholder="Sobrenome">
+            <input type="text" id="bf_doc" placeholder="CPF ou CNPJ">
+            <input type="text" id="bf_cep" placeholder="CEP">
+            <input type="text" id="bf_rua" placeholder="Rua / logradouro" class="bf-2col">
+            <input type="text" id="bf_numero" placeholder="Número">
+            <input type="text" id="bf_bairro" placeholder="Bairro">
+            <input type="text" id="bf_cidade" placeholder="Cidade">
+            <input type="text" id="bf_uf" placeholder="UF" maxlength="2">
+          </div>
+        </div>
+        <div class="notas-planos">Anual: 30% menos, renova a cada 30 dias por 12 meses. Mensal: minutos válidos por 30 dias. Nota fiscal: contato@serventia.ai.</div>
+      </div>
+
+      <div class="co-pane">
+        <div class="co-step">Resumo e pagamento</div>
+        <div class="resumo-vazio" id="resumoVazio">Escolha um pacote e toque em <b>Comprar</b>. O Pix ou o boleto aparece aqui.</div>
+        <div class="pixbox" id="pixbox">
+          <div id="pixpendente">
+            <div id="pixvalor"></div>
+            <div id="viewPix">
+              <p style="color:var(--mu);margin-bottom:8px;font-size:13.5px">Abra o app do banco, escolha Pix e leia o código:</p>
+              <img id="pixqr" alt="QR Pix">
+              <div class="pixcopia"><input type="text" id="pixcola" readonly><button onclick="copiarPix()">Copiar</button></div>
+            </div>
+            <div id="viewBoleto" style="display:none">
+              <p style="color:var(--mu);margin-bottom:10px;font-size:13.5px">Seu boleto foi gerado:</p>
+              <a id="boletoLink" class="boleto-abrir" target="_blank" rel="noopener">Abrir / imprimir boleto</a>
+              <div class="pixcopia" style="margin-top:10px"><input type="text" id="boletoLinha" readonly placeholder="Linha digitável"><button onclick="copiarBoleto()">Copiar</button></div>
+            </div>
+            <div id="pixespera"><span class="pixspin"></span> Aguardando o pagamento. A tela atualiza sozinha.</div>
+            <button class="pixatualizar" onclick="atualizarSaldo()">Já paguei, atualizar meu saldo</button>
+          </div>
+          <div id="pixsucesso" style="display:none"></div>
+        </div>
+        <div class="co-trust"><span>Processado pelo Mercado Pago</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-planos" id="modalDados" aria-hidden="true">
+  <div class="modal-fundo" data-fechar-dados></div>
+  <div class="modal-caixa dados-caixa" role="dialog" aria-modal="true" aria-labelledby="dadosTit">
+    <button class="modal-x" type="button" data-fechar-dados aria-label="Fechar">✕</button>
+    <h2 id="dadosTit">Dados da serventia</h2>
+    <p class="login-sub" style="text-align:left">Preencha uma vez. Eles entram sozinhos em todas as pré-minutas de ata. Ficam só neste aparelho.</p>
+    <div class="dados-grid">
+      <label class="dados-2">Nome da serventia<input type="text" id="dServentia" placeholder="2º Tabelionato de Notas de Belo Horizonte" maxlength="120"></label>
+      <label>Cidade<input type="text" id="dCidade" placeholder="Belo Horizonte" maxlength="60"></label>
+      <label>Estado<input type="text" id="dEstado" placeholder="Minas Gerais" maxlength="40"></label>
+      <label>Quem assina a ata<input type="text" id="dNome" placeholder="Nome completo" maxlength="100"></label>
+      <label>Cargo<input type="text" id="dCargo" placeholder="Tabelião de Notas" maxlength="60" list="cargos"></label>
+    </div>
+    <datalist id="cargos"><option value="Tabelião de Notas"><option value="Tabeliã de Notas"><option value="Tabelião Substituto"><option value="Tabeliã Substituta"><option value="Escrevente Autorizado"><option value="Escrevente Autorizada"></datalist>
+    <p class="nota">A data e os dados do requerente continuam em branco na pré-minuta, para você completar em cada ata.</p>
+    <div class="dados-acoes"><button type="button" class="bx" data-fechar-dados>Cancelar</button><button type="button" class="bx bx-minuta" id="dSalvar">Salvar</button></div>
+  </div>
+</div>
+
+<div class="modal-planos" id="modalLogin" aria-hidden="true">
+  <div class="modal-fundo" data-fechar-login></div>
+  <div class="modal-caixa login-caixa" role="dialog" aria-modal="true" aria-labelledby="loginTit">
+    <button class="modal-x" type="button" data-fechar-login aria-label="Fechar">✕</button>
+    <div class="login-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+    <h2 id="loginTit">Confirme seu e-mail</h2>
+    <p class="login-sub">Para proteger o seu saldo, enviamos um código de 6 números para <b id="loginEmail"></b>. Confira também a caixa de spam.</p>
+    <input type="text" id="loginCodigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="Código de 6 números">
+    <div class="login-msg" id="loginErro" role="status"></div>
+    <button class="btn" type="button" id="loginOk">Entrar</button>
+    <div class="links" style="justify-content:center"><button type="button" class="link-btn" id="loginReenviar">Reenviar código</button><button type="button" class="link-btn" data-fechar-login>Agora não</button></div>
+  </div>
+</div>
+
+<div class="drop-tudo" id="dropTudo">Solte os arquivos para transcrever</div>
+
+<a class="whats-flut" id="whatsSuporte" target="_blank" rel="noopener" aria-label="Falar com o suporte no WhatsApp">
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>
   <span>Suporte</span>
 </a>
 
+<script src="jszip.min.js"></script>
 <script>
   // Endereço do backend (Cloudflare Worker) — cole aqui a URL do seu Worker após o deploy.
   // Ex.: "https://serventia-voz-worker.SEU-usuario.workers.dev"
@@ -625,28 +831,62 @@ HTML = r"""<!DOCTYPE html>
     } catch(e){ return null; }
   }
   function esquecerSessao(){ try { localStorage.removeItem('serventia_sessao'); } catch(e){} }
-  async function fazerLogin(){
+  // Login por código no e-mail (janela própria, no lugar do prompt do navegador)
+  async function enviarCodigo(email){
+    try {
+      const r = await fetch(SERVENTIA_API + '/api/entrar', { method:'POST',
+        headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email }) });
+      const d = await r.json().catch(() => ({}));
+      return r.ok ? null : (d.error || 'Não consegui enviar o código.');
+    } catch(e){ return 'Sem conexão. Confira a internet e toque em Reenviar código.'; }
+  }
+  let loginAberto = null;
+  function fazerLogin(){
     const email = emailEl();
-    if (!email){ alert('Informe seu e-mail.'); return false; }
-    const r1 = await fetch(SERVENTIA_API + '/api/entrar', { method:'POST',
-      headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email }) });
-    const d1 = await r1.json().catch(() => ({}));
-    if (!r1.ok){ alert(d1.error || 'Não consegui enviar o código.'); return false; }
-    for (let tent = 0; tent < 3; tent++){
-      const codigo = prompt('Para proteger seu saldo, enviamos um código de 6 dígitos para ' + email
-        + '.\nDigite o código abaixo (confira também a caixa de spam):');
-      if (codigo === null) return false;
-      const r2 = await fetch(SERVENTIA_API + '/api/confirmar', { method:'POST',
-        headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email, codigo }) });
-      const d2 = await r2.json().catch(() => ({}));
-      if (r2.ok && d2.token){
-        try { localStorage.setItem('serventia_sessao', JSON.stringify({ email, token: d2.token })); } catch(e){}
-        return true;
-      }
-      alert(d2.error || 'Código incorreto.');
-      if (/vencido/i.test(d2.error || '')) return false;
-    }
-    return false;
+    if (!email){ alert('Informe seu e-mail.'); document.getElementById('email').focus(); return Promise.resolve(false); }
+    if (loginAberto) return loginAberto;
+    loginAberto = new Promise(resolve => {
+      const m = document.getElementById('modalLogin'), inp = document.getElementById('loginCodigo'),
+            erro = document.getElementById('loginErro'), ok = document.getElementById('loginOk'),
+            reenv = document.getElementById('loginReenviar');
+      let fim = false;
+      const terminar = v => { if (fim) return; fim = true; m.classList.remove('aberto'); m.setAttribute('aria-hidden', 'true');
+        document.removeEventListener('keydown', esc); loginAberto = null; resolve(v); };
+      const esc = e => { if (e.key === 'Escape') terminar(false); };
+      document.addEventListener('keydown', esc);
+      document.getElementById('loginEmail').textContent = email;
+      inp.value = ''; erro.className = 'login-msg'; erro.textContent = 'Enviando o código…';
+      m.classList.add('aberto'); m.setAttribute('aria-hidden', 'false');
+      enviarCodigo(email).then(e => { erro.className = 'login-msg' + (e ? ' err' : ''); erro.textContent = e || ''; inp.focus(); });
+      ok.onclick = async () => {
+        const codigo = inp.value.replace(/\D/g, '');
+        if (codigo.length !== 6){ erro.className = 'login-msg err'; erro.textContent = 'Digite os 6 números do código.'; inp.focus(); return; }
+        ok.disabled = true; ok.textContent = 'Conferindo…';
+        let r2, d2 = {};
+        try {
+          r2 = await fetch(SERVENTIA_API + '/api/confirmar', { method:'POST',
+            headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email, codigo }) });
+          d2 = await r2.json().catch(() => ({}));
+        } catch(e){}
+        ok.disabled = false; ok.textContent = 'Entrar';
+        if (r2 && r2.ok && d2.token){
+          try { localStorage.setItem('serventia_sessao', JSON.stringify({ email, token: d2.token })); } catch(e){}
+          terminar(true); return;
+        }
+        erro.className = 'login-msg err';
+        erro.textContent = (d2.error || (r2 ? 'Código incorreto.' : 'Sem conexão. Tente de novo.'))
+          + (/vencido|tentativas/i.test(d2.error || '') ? ' Toque em Reenviar código.' : '');
+        inp.select();
+      };
+      inp.onkeydown = e => { if (e.key === 'Enter') ok.click(); };
+      reenv.onclick = async () => {
+        erro.className = 'login-msg'; erro.textContent = 'Enviando um novo código…';
+        const e = await enviarCodigo(email);
+        erro.className = 'login-msg' + (e ? ' err' : ' ok'); erro.textContent = e || 'Pronto, enviamos um novo código.'; inp.focus();
+      };
+      m.querySelectorAll('[data-fechar-login]').forEach(b => b.onclick = () => terminar(false));
+    });
+    return loginAberto;
   }
   // fetch para o servidor com a chave de sessão; se o servidor pedir login, faz e tenta de novo
   async function apiFetch(caminho, opcoes = {}, podeLogar = true){
@@ -781,14 +1021,14 @@ HTML = r"""<!DOCTYPE html>
   }
 
   // ---- pr\u00e9-minuta: encaixa a transcri\u00e7\u00e3o dentro de um modelo de Ata Notarial ----
-  function baixarPreMinuta(nome, texto, hash){
-    // transcri\u00e7\u00e3o em par\u00e1grafos (com destaque no tempo)
-    const trans = texto.split('\n').map(l => {
-      const m = l.match(/^\[(\d\d:\d\d)\]\s*(.*)$/);
-      if (m) return '<p style="margin:4px 0"><b>['+m[1]+']</b> '+escapar(m[2])+'</p>';
-      const t = escapar(l);
-      return t ? '<p style="margin:4px 0">'+t+'</p>' : '';
-    }).join('');
+  function baixarPreMinuta(nome, texto, hash, opc){
+    baixarBlob(new Blob(['\ufeff', montarPreMinuta(nome, texto, hash, opc)], {type:'application/msword'}),
+      'pre-minuta-' + nome.replace(/\.[^.]+$/,'') + '.doc');
+  }
+  function montarPreMinuta(nome, texto, hash, opc){
+    // transcri\u00e7\u00e3o em par\u00e1grafos, com nomes dos locutores e trechos escolhidos (se houver)
+    const ta = transAta(texto, opc);
+    const trans = ta.html;
 
     const temHash = hash && hash.length === 64;
     const hashTxt = temHash ? hash
@@ -799,7 +1039,7 @@ HTML = r"""<!DOCTYPE html>
       '<html xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8">'
       + '<style>'
       + '@page{size:21cm 29.7cm;margin:2.5cm 2cm 2cm 3cm}'
-      + 'body{font-family:"Times New Roman",serif;font-size:12pt;line-height:1.5;color:#000}'
+      + 'body{font-family:"Times New Roman",serif;font-size:12pt;line-height:1.5;color:#000;background:#fff;padding:12px}'
       + 'h1{font-size:12pt;text-align:center;font-weight:bold;margin:0 0 14pt 0}'
       + 'p{'+P+'}'
       + '.c{text-align:center;text-indent:0}'
@@ -840,9 +1080,21 @@ HTML = r"""<!DOCTYPE html>
       + '<div class="hashbox"><b>Arquivo:</b> ' + escapar(nome) + '<br>'
       +   '<b>Hash SHA-256:</b> ' + escapar(hashTxt) + '</div>'
 
-      + '<p>Passo, ent\u00e3o, \u00e0 transcri\u00e7\u00e3o do conte\u00fado sonoro:</p>'
+      + (ta.parcial
+          ? '<p>Passo, ent\u00e3o, \u00e0 transcri\u00e7\u00e3o do conte\u00fado sonoro, <b>restrita aos trechos indicados pelo(a) requerente</b>, '
+            + 'assinalando-se os trechos n\u00e3o reproduzidos:</p>'
+          : '<p>Passo, ent\u00e3o, \u00e0 transcri\u00e7\u00e3o integral do conte\u00fado sonoro:</p>')
 
       + '<div class="trans">' + (trans || '<p>[transcri\u00e7\u00e3o]</p>') + '</div>'
+
+      + (ta.parcial
+          ? '<p>Os trechos n\u00e3o reproduzidos foram omitidos a pedido do(a) requerente, que declarou estar ciente de que a '
+            + 'reprodu\u00e7\u00e3o parcial pode retirar falas do seu contexto e comprometer o valor probat\u00f3rio desta ata. '
+            + 'O arquivo original permanece \u00edntegro, podendo ser conferido pelo resumo criptogr\u00e1fico acima, '
+            + 'e a transcri\u00e7\u00e3o integral fica arquivada nesta serventia.</p>' : '')
+      + (ta.temNome
+          ? '<p>A identifica\u00e7\u00e3o dos locutores por nome foi declarada pelo(a) requerente, sob sua exclusiva '
+            + 'responsabilidade, n\u00e3o tendo sido feita por mim nem por meio t\u00e9cnico de reconhecimento de voz.</p>' : '')
 
       + '<p>NADA MAIS havia a transcrever do(s) referido(s) \u00e1udio(s). A transcri\u00e7\u00e3o '
       + 'acima reproduz fielmente o conte\u00fado sonoro apresentado, tal como por mim ouvido, '
@@ -887,8 +1139,7 @@ HTML = r"""<!DOCTYPE html>
 
       + '</body></html>';
 
-    const blob = new Blob(['\ufeff', html], {type:'application/msword'});
-    baixarBlob(blob, 'pre-minuta-' + nome.replace(/\.[^.]+$/,'') + '.doc');
+    return comServentia(html);
   }
 
   function escapar(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -913,14 +1164,24 @@ HTML = r"""<!DOCTYPE html>
       ? arquivos.filter(f => ((f.referencia||'') + ' ' + (f.nome||'')).toLowerCase().includes(termo))
       : arquivos;
     listaArquivos.innerHTML = '';
+    const cnt = document.getElementById('contaArquivos'); if (cnt) cnt.textContent = arquivos.length || '';
     if (!lista.length){
       const vazio = document.createElement('div'); vazio.className = 'vazia-lista';
       vazio.textContent = arquivos.length
         ? 'Nenhum arquivo encontrado para essa busca.'
-        : 'Nenhum arquivo transcrito ainda. Envie um áudio acima para começar.';
+        : 'Nenhum arquivo transcrito ainda. Comece em Transcrever ou em Conversa do WhatsApp.';
       listaArquivos.appendChild(vazio); return;
     }
-    lista.forEach((f) => {
+    lista.forEach(f => listaArquivos.appendChild(criarLinha(f)));
+    const rec = document.getElementById('listaRecentes');
+    if (rec){
+      rec.innerHTML = '';
+      arquivos.slice(0, 5).forEach(f => rec.appendChild(criarLinha(f)));
+      document.getElementById('recentesBox').hidden = !arquivos.length;
+    }
+  }
+  function criarLinha(f){
+    {
       const linha = document.createElement('div'); linha.className = 'linha';
       const ref = f.referencia
         ? '<span class="ref-cliente" title="Referência do cliente">👤 '+escapar(f.referencia)+'</span>' : '';
@@ -939,16 +1200,18 @@ HTML = r"""<!DOCTYPE html>
         +   (audioUuids.length ? '<button class="mini mini-audio" title="Baixar o áudio tratado (redução de ruído)">🎧 Áudio' + (audioUuids.length > 1 ? ' (' + audioUuids.length + ')' : '') + '</button>' : '<span class="mini-vazio"></span>')
         +   '<button class="mini mini-del">✕</button>'
         + '</span>';
-      linha.querySelector('.mini-word').onclick = () => baixarWord(f.nome, f.texto);
-      linha.querySelector('.mini-txt').onclick  = () => baixarTxt(f.nome, f.texto);
+      const nomesF = (f.ata && f.ata.nomes) || {};
+      linha.querySelector('.mini-word').onclick = () => baixarWord(f.nome, textoComNomes(f.texto, nomesF));
+      linha.querySelector('.mini-txt').onclick  = () => baixarTxt(f.nome, textoComNomes(f.texto, nomesF));
       linha.querySelector('.mini-minuta').onclick = () =>
-        (f.partes ? baixarPreMinutaMulti(f.partes) : baixarPreMinuta(f.nome, f.texto, f.hash));
+        (f.conversa ? baixarPreMinutaConversa(f.conversa) : f.partes ? baixarPreMinutaMulti(f.partes) : baixarPreMinuta(f.nome, f.texto, f.hash, f.ata));
       const bAudio = linha.querySelector('.mini-audio');
       if (bAudio) bAudio.onclick = () => audioUuids.forEach((u, i) => setTimeout(() => baixarAudioMelhorado(u), i * 500));
       linha.querySelector('.mini-del').onclick  = async () => {
         if (!confirm('Apagar esta transcrição agora? O(s) áudio(s) também será(ão) removido(s) do servidor.')) return;
         const ids = f.orderId ? [f.orderId]
-          : (f.partes ? f.partes.map(p => p.orderId).filter(Boolean) : []);
+          : (f.partes ? f.partes.map(p => p.orderId).filter(Boolean)
+             : f.conversa ? f.conversa.itens.map(x => x.orderId).filter(Boolean) : []);
         if (ids.length && SERVENTIA_API) {
           for (const oid of ids){
             try {
@@ -962,8 +1225,8 @@ HTML = r"""<!DOCTYPE html>
         const idx = arquivos.indexOf(f); if (idx >= 0) arquivos.splice(idx, 1);
         salvarHistorico(); renderLista();
       };
-      listaArquivos.appendChild(linha);
-    });
+      return linha;
+    }
   }
   document.getElementById('buscaArquivos').addEventListener('input', renderLista);
 
@@ -981,18 +1244,23 @@ HTML = r"""<!DOCTYPE html>
     textoAtual = texto;
     hash = hash || '';
     if (minutos == null) minutos = estimarMinutos(texto);
-    transc.classList.remove('vazio'); transc.innerHTML =
-      texto.split('\n').map(l => l.replace(/^\[(\d\d:\d\d)\]/, '<span class="tempo">[$1]</span>')).join('<br>');
+    ataAtual = { nome: nome, texto: texto, hash: hash, opc: { nomes: {}, sel: [], modo: 'todo' }, reg: null };
+    abrirAba('texto');
+    document.getElementById('docTitulo').textContent = nome;
+    transc.classList.remove('vazio'); transc.innerHTML = linhasHtml(texto, true);
     if (hash){
       transc.innerHTML += '<div class="hash-linha" title="Resumo criptográfico do arquivo lido">'
         + '🔒 SHA-256: <span>' + escapar(hash) + '</span></div>';
     }
+    prepararPlayer(arquivoPlayer); ligarLinhas(transc, arquivoPlayer ? audioPlayer : null); arquivoPlayer = null;
+    mostrarPrevia(montarPreMinuta(nome, texto, hash, ataAtual.opc));
     bxWord.disabled = false; bxTxt.disabled = false; bxCopiar.disabled = false; bxMinuta.disabled = false;
-    bxWord.onclick = () => baixarWord(nome, texto);
-    bxTxt.onclick  = () => baixarTxt(nome, texto);
-    bxMinuta.onclick = () => baixarPreMinuta(nome, texto, hash);
+    const opcAtual = ataAtual.opc;
+    bxWord.onclick = () => baixarWord(nome, textoComNomes(texto, opcAtual.nomes));
+    bxTxt.onclick  = () => baixarTxt(nome, textoComNomes(texto, opcAtual.nomes));
+    bxMinuta.onclick = () => baixarPreMinuta(nome, texto, hash, opcAtual);
     bxCopiar.onclick = () => {
-      navigator.clipboard.writeText(texto);
+      navigator.clipboard.writeText(textoComNomes(texto, opcAtual.nomes));
       const antes = bxCopiar.textContent; bxCopiar.textContent = '✓ Copiado!';
       setTimeout(() => bxCopiar.textContent = antes, 1500);
     };
@@ -1004,7 +1272,9 @@ HTML = r"""<!DOCTYPE html>
     }
     arquivos.unshift({ nome: nome, data: hoje(), texto: texto, minutos: minutos,
                        orderId: orderId, referencia: (referencia || ''), hash: hash,
-                       audioUuid: (audioUuid || null) });
+                       audioUuid: (audioUuid || null), ata: ataAtual.opc });
+    ataAtual.reg = arquivos[0];
+    pintarPainelAta(true); pintarDados();
     salvarHistorico();
     renderLista();
   }
@@ -1035,19 +1305,24 @@ HTML = r"""<!DOCTYPE html>
       '===== ÁUDIO ' + (i + 1) + ' — ' + p.nome + ' =====\n' + p.texto
     ).join('\n\n');
     textoAtual = combinado;
+    ataAtual = null; pintarPainelAta(true);
+    document.getElementById('docTitulo').textContent = 'Ata com ' + partes.length + ' áudios';
     const somaMin = partes.reduce((s, p) => s + (p.minutos || 0), 0);
 
+    abrirAba('texto');
     transc.classList.remove('vazio');
     transc.innerHTML = partes.map((p, i) =>
       '<div class="bloco-audio"><div class="bloco-tit">🎧 Áudio ' + (i + 1) + ' — ' + escapar(p.nome)
       + (p.hash && p.hash.length === 64
           ? ' <span class="bloco-hash" title="Resumo SHA-256 do arquivo">🔒 ' + escapar(p.hash.slice(0, 16)) + '…</span>' : '')
       + '</div>'
-      + p.texto.split('\n').map(l => l.replace(/^\[(\d\d:\d\d)\]/, '<span class="tempo">[$1]</span>')).join('<br>')
+      + (arquivosPlayerMulti[i] ? '<audio controls preload="metadata"></audio>' : '')
+      + linhasHtml(p.texto)
       + (p.audioUuid ? '<div><button type="button" class="bloco-baixar" data-audio="' + escapar(p.audioUuid) + '">🎧 Baixar áudio melhorado</button></div>' : '')
       + '</div>'
     ).join('');
     transc.querySelectorAll('[data-audio]').forEach(b => b.onclick = () => baixarAudioMelhorado(b.dataset.audio));
+    prepararPlayer(null); ligarPlayersMulti(); mostrarPrevia(montarPreMinutaMulti(partes));
 
     // no modo "vários áudios" o download é por bloco (cada áudio tem o seu), então escondo o botão único
     bxAudio.style.display = 'none';
@@ -1070,6 +1345,10 @@ HTML = r"""<!DOCTYPE html>
 
   // Pré-minuta (Ata Notarial) reunindo vários áudios: um bloco de hash por arquivo.
   function baixarPreMinutaMulti(partes){
+    baixarBlob(new Blob(['\ufeff', montarPreMinutaMulti(partes)], {type:'application/msword'}),
+      'pre-minuta-ata-' + partes.length + '-audios.doc');
+  }
+  function montarPreMinutaMulti(partes){
     const n = partes.length;
     const nomes = partes.map(p => '<b>' + escapar(p.nome) + '</b>').join('; ');
     const hashboxes = partes.map((p, i) => {
@@ -1089,7 +1368,7 @@ HTML = r"""<!DOCTYPE html>
       '<html xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8">'
       + '<style>'
       + '@page{size:21cm 29.7cm;margin:2.5cm 2cm 2cm 3cm}'
-      + 'body{font-family:"Times New Roman",serif;font-size:12pt;line-height:1.5;color:#000}'
+      + 'body{font-family:"Times New Roman",serif;font-size:12pt;line-height:1.5;color:#000;background:#fff;padding:12px}'
       + 'h1{font-size:12pt;text-align:center;font-weight:bold;margin:0 0 14pt 0}'
       + 'p{' + P + '}'
       + '.c{text-align:center;text-indent:0}'
@@ -1178,8 +1457,7 @@ HTML = r"""<!DOCTYPE html>
 
       + '</body></html>';
 
-    const blob = new Blob(['\ufeff', html], {type:'application/msword'});
-    baixarBlob(blob, 'pre-minuta-ata-' + n + '-audios.doc');
+    return comServentia(html);
   }
 
   // ---- utilitários de progresso (usados no envio de 1 ou vários áudios) ----
@@ -1191,6 +1469,9 @@ HTML = r"""<!DOCTYPE html>
   }
   function transcMostrarProgresso(msg){
     statusBase = msg;
+    const novo = document.getElementById('resultado').hidden;
+    abrirAba('texto');
+    if (novo) setTimeout(() => document.getElementById('resultado').scrollIntoView({ behavior:'smooth', block:'start' }), 50);
     transc.classList.remove('vazio');
     transc.innerHTML = '<div class="carregando"><div class="spin"></div>'
       + '<span id="statusTxt">' + escapar(msg) + '</span></div><div class="barra"><i></i></div>';
@@ -1205,7 +1486,7 @@ HTML = r"""<!DOCTYPE html>
   }
   function transcVazio(){
     transc.classList.add('vazio');
-    transc.textContent = 'A transcrição, com o tempo de cada fala, aparece aqui...';
+    transc.textContent = 'A transcrição aparece aqui.';
   }
 
   const EXEMPLO =
@@ -1261,6 +1542,7 @@ HTML = r"""<!DOCTYPE html>
         if (r.status === 402){ alert(dados.error || 'Sem saldo.'); transcVazio(); mostrarPacotes(); return; }
         if (dados.error) throw new Error(dados.error);
         const ref = document.getElementById('referencia').value.trim();
+        arquivoPlayer = arq;
         definirResultado(nome, dados.transcricao || '(sem texto)', dados.minutos_usados, dados.order_id, ref, hashArq, dados.audio_melhorado_uuid);
         document.getElementById('referencia').value = '';
         if (typeof dados.saldo === 'number') pintarSaldo(dados.saldo);
@@ -1277,6 +1559,7 @@ HTML = r"""<!DOCTYPE html>
     btnProcessando(true);
     const querMelhorar = document.getElementById('melhorar').checked;
     const partes = [];
+    arquivosPlayerMulti = filaAudios.map(a => a.file);
     let saldoFinal = null, faltouSaldo = false;
     const timer = progressoTimer();
     for (let i = 0; i < filaAudios.length; i++){
@@ -1335,7 +1618,8 @@ HTML = r"""<!DOCTYPE html>
       if (!isNaN(d)) txt += ' · válido até ' + String(d.getDate()).padStart(2,'0')
         + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + d.getFullYear();
     }
-    saldoEl.textContent = txt;
+    saldoEl.textContent = txt.replace(/^Saldo: -?\d+ min( · )?/, '') || 'minutos disponíveis';
+    document.getElementById('saldoMin').innerHTML = escapar(String(min)) + ' <small>min</small>';
   }
   function mostrarPacotes(){ abrirPlanos(); }
 
@@ -1344,7 +1628,12 @@ HTML = r"""<!DOCTYPE html>
     try{
       const r = await apiFetch('/api/saldo?email=' + encodeURIComponent(emailEl()), {}, false);
       const d = await r.json();
-      if (r.status === 401){ saldoEl.textContent = 'Saldo: entre para ver'; return; }
+      if (r.status === 401){
+        document.getElementById('saldoMin').innerHTML = '— <small>min</small>';
+        saldoEl.innerHTML = '<button type="button" class="link-btn" id="btnEntrar">Entrar para ver o saldo</button>';
+        document.getElementById('btnEntrar').onclick = () => fazerLogin().then(ok => { if (ok) buscarSaldo(); });
+        return;
+      }
       if (typeof d.minutos === 'number') pintarSaldo(d.minutos, d.expira_em, d.plano);
     }catch(e){}
   }
@@ -1495,7 +1784,8 @@ HTML = r"""<!DOCTYPE html>
       document.getElementById('pixpendente').style.display = 'block';
       document.getElementById('pixsucesso').style.display = 'none';
       pixbox.style.display = 'block';
-      pixbox.scrollIntoView({behavior:'smooth'});
+      document.getElementById('resumoVazio').hidden = true;
+      pixbox.scrollIntoView({behavior:'smooth', block:'nearest'});
       // "escuta" o pagamento para fechar a tela sozinho quando confirmar
       pagamentoAtual = d.payment_id;
       iniciarPollPagamento(d.payment_id);
@@ -1549,7 +1839,7 @@ HTML = r"""<!DOCTYPE html>
     suc.style.display = 'block';
     buscarSaldo(); // atualiza o topo com a nova data de validade
     // fecha a caixa do Pix sozinha depois de alguns segundos
-    setTimeout(() => { pixbox.style.display = 'none'; }, 5000);
+    setTimeout(() => { pixbox.style.display = 'none'; document.getElementById('resumoVazio').hidden = false; }, 5000);
   }
 
   window.atualizarSaldo = async () => {
@@ -1576,28 +1866,774 @@ HTML = r"""<!DOCTYPE html>
     navigator.serviceWorker.register('sw.js').catch(()=>{});
   }
 
-  // ---- Receber áudio COMPARTILHADO do WhatsApp/celular ----
+
+  // =====================================================================
+  //  NOVO LAYOUT: telas, tema, player sincronizado e prévia da pré-minuta
+  // =====================================================================
+
+  // ---- Dados da serventia: preenchidos uma vez, entram em todas as pré-minutas ----
+  const CAMPOS_DADOS = { serventia:'dServentia', cidade:'dCidade', estado:'dEstado', nome:'dNome', cargo:'dCargo' };
+  function lerDados(){ try { return JSON.parse(localStorage.getItem('serventia_dados') || '{}') || {}; } catch(e){ return {}; } }
+  function temDados(){ const d = lerDados(); return !!(d.serventia || d.cidade || d.nome); }
+  function comServentia(html){
+    const d = lerDados(), v = k => (d[k] || '').trim();
+    const troca = (txt, k) => { if (v(k)) html = html.split(txt).join(escapar(v(k))); };
+    troca('[Cidade]', 'cidade');
+    troca('[Estado]', 'estado');
+    troca('[Nome da Serventia / Ofício de Notas]', 'serventia');
+    troca('[Nome do Tabelião / Substituto]', 'nome');
+    troca('[Nome do Tabelião / Escrevente Substituto]', 'nome');
+    troca('[Tabelião de Notas / Escrevente Substituto]', 'cargo');
+    return html;
+  }
+  function pintarDados(){
+    const d = lerDados();
+    document.getElementById('nomeServentiaMenu').textContent = (d.serventia || '').trim() || 'Transcrição para cartórios';
+    const av = document.getElementById('avisoDados'); if (av) av.hidden = temDados();
+  }
+  function abrirDados(){
+    const d = lerDados(), m = document.getElementById('modalDados');
+    Object.entries(CAMPOS_DADOS).forEach(([k, id]) => document.getElementById(id).value = d[k] || '');
+    m.classList.add('aberto'); m.setAttribute('aria-hidden', 'false');
+    setTimeout(() => document.getElementById('dServentia').focus(), 50);
+  }
+  function fecharDados(){ const m = document.getElementById('modalDados'); m.classList.remove('aberto'); m.setAttribute('aria-hidden', 'true'); }
+  document.querySelectorAll('[data-fechar-dados]').forEach(b => b.onclick = fecharDados);
+  document.getElementById('dSalvar').onclick = () => {
+    const d = {}; Object.entries(CAMPOS_DADOS).forEach(([k, id]) => d[k] = document.getElementById(id).value.trim());
+    try { localStorage.setItem('serventia_dados', JSON.stringify(d)); } catch(e){}
+    fecharDados(); pintarDados();
+    if (ataAtual) mostrarPrevia(montarPreMinuta(ataAtual.nome, ataAtual.texto, ataAtual.hash, ataAtual.opc));
+    const cp = document.getElementById('convPrevia'); if (cp && !cp.hidden) mostrarPreviaConversa(true);
+  };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('modalDados').classList.contains('aberto')) fecharDados(); });
+  pintarDados();
+
+  // ---- Arrastar arquivos para qualquer lugar da página ----
+  (function(){
+    const capa = document.getElementById('dropTudo'); let n = 0;
+    const tela = () => (location.hash || '#transcrever').replace('#', '');
+    const temArq = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+    const pode = () => tela() === 'transcrever' || tela() === 'conversa' || tela() === 'arquivos';
+    document.addEventListener('dragenter', e => { if (!temArq(e) || !pode()) return; n++;
+      capa.textContent = tela() === 'conversa' ? 'Solte a conversa do WhatsApp' : 'Solte os arquivos para transcrever'; capa.classList.add('on'); });
+    document.addEventListener('dragleave', () => { if (n > 0 && --n === 0) capa.classList.remove('on'); });
+    document.addEventListener('dragover', e => { if (temArq(e) && pode()) e.preventDefault(); });
+    document.addEventListener('drop', e => {
+      n = 0; capa.classList.remove('on');
+      if (!temArq(e) || !pode() || e.defaultPrevented) return;
+      e.preventDefault();
+      if (tela() === 'conversa') importarConversa(e.dataTransfer.files);
+      else { if (tela() !== 'transcrever') location.hash = '#transcrever'; adicionarArquivos(e.dataTransfer.files); }
+    });
+  })();
+
+  // ---- Telas (Transcrever / Conversa do WhatsApp / Meus arquivos) ----
+  const TELAS = ['transcrever', 'conversa', 'arquivos'];
+  function mostrarTela(){
+    let v = (location.hash || '').replace('#', '');
+    if (!TELAS.includes(v)) v = 'transcrever';
+    TELAS.forEach(x => { document.getElementById('v-' + x).hidden = (x !== v); });
+    document.querySelectorAll('.nv[data-view]').forEach(a => a.classList.toggle('ativo', a.dataset.view === v));
+    document.getElementById('crumb').innerHTML = '<b>' + ({ transcrever:'Transcrever', conversa:'Conversa do WhatsApp', arquivos:'Meus arquivos' })[v] + '</b>';
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', mostrarTela);
+  mostrarTela();
+
+  // ---- Tema escuro / claro (fica guardado neste aparelho) ----
+  const temaBtn = document.getElementById('temaBtn');
+  function pintarTemaBtn(){
+    const escuro = document.documentElement.getAttribute('data-tema') === 'escuro';
+    temaBtn.querySelector('span').textContent = escuro ? 'Modo claro' : 'Modo escuro';
+    document.querySelector('meta[name=theme-color]').setAttribute('content', escuro ? '#1A0D14' : '#5B1A3A');
+  }
+  function trocarTema(){
+    const escuro = document.documentElement.getAttribute('data-tema') !== 'escuro';
+    if (escuro) document.documentElement.setAttribute('data-tema', 'escuro');
+    else document.documentElement.removeAttribute('data-tema');
+    try { localStorage.setItem('serventia_tema', escuro ? 'escuro' : 'claro'); } catch(e){}
+    pintarTemaBtn();
+  }
+  temaBtn.addEventListener('click', trocarTema);
+  // No celular, o e-mail e o saldo ficam logo abaixo do topo
+  (function(){
+    const conta = document.querySelector('.conta'), lugarDesk = conta.parentNode, proximo = conta.nextSibling;
+    const mq = matchMedia('(max-width:860px)');
+    function mover(){ if (mq.matches) document.getElementById('contaSlotM').appendChild(conta); else lugarDesk.insertBefore(conta, proximo); }
+    mq.addEventListener ? mq.addEventListener('change', mover) : mq.addListener(mover); mover();
+  })();
+  document.getElementById('temaBtnTopo').addEventListener('click', trocarTema);
+  pintarTemaBtn();
+
+  // ---- Linhas da transcrição: clicáveis e destacadas enquanto o áudio toca ----
+  function segDe(t){ const p = t.split(':').map(Number);
+    return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1]; }
+  // Uma fala: [tempo] Locutor N: texto  (tempo e locutor são opcionais)
+  const RE_FALA = /^(?:\[(\d{1,3}:\d\d(?::\d\d)?)\]\s*)?(?:(Locutor \d+):\s*)?([\s\S]*)$/;
+  const CORES_LOC = ['#833178', '#0e7490', '#b45309', '#4d7c0f', '#be123c', '#4338ca'];
+  function corLoc(loc){ const n = +String(loc).replace(/\D/g, '') || 1; return CORES_LOC[(n - 1) % CORES_LOC.length]; }
+  function falasDe(texto){ return (texto || '').split('\n').filter(l => l.trim()).map(l => l.match(RE_FALA)); }
+  function nomeLoc(loc){
+    const n = ataAtual && ataAtual.opc.nomes[loc];
+    return (n && n.trim()) ? n.trim() : loc;
+  }
+  function linhasHtml(texto, comMarcas){
+    return falasDe(texto).map((m, i) => {
+      const t = m[1], loc = m[2];
+      return '<div class="tl-linha"' + (t ? ' data-t="' + segDe(t) + '"' : '') + ' data-i="' + i + '">'
+        + (loc ? '<span class="av" style="background:' + corLoc(loc) + '">L' + escapar(loc.replace(/\D/g, '')) + '</span>'
+               : '<span class="av vazio"></span>')
+        + '<div><div class="h">'
+        + (loc ? '<b class="nm" data-loc="' + escapar(loc) + '">' + escapar(nomeLoc(loc)) + '</b>' : '')
+        + (t ? '<time>' + t + '</time>' : '')
+        + (comMarcas ? '<button type="button" class="mk" data-mk="' + i + '" aria-pressed="false">Marcar para a ata</button>' : '')
+        + '</div><p>' + escapar(m[3]) + '</p></div></div>';
+    }).join('');
+  }
+  // Troca "Locutor N:" pelo nome dado (para Word, TXT e copiar)
+  function textoComNomes(texto, nomes){
+    nomes = nomes || {};
+    return (texto || '').split('\n').map(l => l.replace(/^((?:\[[\d:]+\]\s*)?)(Locutor \d+):/, (s, a, loc) =>
+      (nomes[loc] && nomes[loc].trim()) ? a + nomes[loc].trim() + ':' : s)).join('\n');
+  }
+  // Transcrição para a ata: nomes declarados e (se escolhido) só os trechos marcados
+  function transAta(texto, opc){
+    opc = opc || {};
+    const nomes = opc.nomes || {}, sel = new Set(opc.sel || []);
+    const falas = falasDe(texto);
+    const parcial = opc.modo === 'trechos' && sel.size > 0;
+    const vistos = new Set();
+    const linha = m => {
+      let quem = '';
+      if (m[2]){
+        const nm = (nomes[m[2]] || '').trim();
+        if (nm && !vistos.has(m[2])){ vistos.add(m[2]); quem = m[2] + ' (identificado pelo(a) requerente como ' + nm + ')'; }
+        else quem = nm || m[2];
+      }
+      return '<p style="margin:4px 0">' + (m[1] ? '<b>[' + m[1] + ']</b> ' : '') + (quem ? escapar(quem) + ': ' : '') + escapar(m[3]) + '</p>';
+    };
+    const omit = (a, b) => {
+      const ta = falas[a][1], tb = b == null ? null : falas[b][1];
+      const qtd = (b == null ? falas.length : b + 1) - a;
+      let onde;
+      if (ta && b == null) onde = 'a partir de ' + ta + ' até o final';
+      else if (ta && a === b) onde = 'em ' + ta;
+      else if (ta && tb) onde = 'de ' + ta + ' a ' + tb;
+      else onde = '(' + qtd + (qtd === 1 ? ' fala' : ' falas') + ')';
+      return '<p style="margin:4px 0;font-style:italic">(…) trecho não reproduzido, ' + onde + ' (…)</p>';
+    };
+    let html = '', pulo = null;
+    falas.forEach((m, i) => {
+      if (!parcial || sel.has(i)){ if (pulo !== null){ html += omit(pulo, i - 1); pulo = null; } html += linha(m); }
+      else if (pulo === null) pulo = i;
+    });
+    if (pulo !== null) html += omit(pulo, null);
+    return { html: html, parcial: parcial, temNome: Object.values(nomes).some(v => v && v.trim()) };
+  }
+
+  // ---- Painel: dar nome aos locutores e escolher o que vai para a ata ----
+  let ataAtual = null;
+  const painelAta = document.getElementById('painelAta');
+  function pintarPainelAta(refazer){
+    if (!ataAtual){ painelAta.hidden = true; return; }
+    painelAta.hidden = false;
+    const o = ataAtual.opc;
+    if (refazer){
+      const falas = falasDe(ataAtual.texto), tam = {};
+      let total = 0;
+      falas.forEach(m => { if (m[2]){ tam[m[2]] = (tam[m[2]] || 0) + m[3].length; total += m[3].length; } });
+      const locs = Object.keys(tam).sort((a, b) => (+a.replace(/\D/g, '')) - (+b.replace(/\D/g, '')));
+      document.getElementById('painelLocutores').innerHTML = locs.length
+        ? '<h4>Locutores</h4><div class="spk">' + locs.map(l =>
+            '<label><span class="av" style="background:' + corLoc(l) + '">L' + escapar(l.replace(/\D/g, '')) + '</span>'
+            + '<input type="text" data-nome="' + escapar(l) + '" value="' + escapar(o.nomes[l] || '') + '" placeholder="' + escapar(l) + ': dar nome" maxlength="80">'
+            + '<small>' + Math.round(tam[l] / Math.max(total, 1) * 100) + '%</small></label>').join('') + '</div>'
+          + '<div class="note" id="avisoNomes" hidden><b>Atenção:</b> o nome é informação do requerente, não do áudio. Se estiver errado, a ata pode ser contestada e a prova prejudicada. A ata vai dizer que o nome foi <i>declarado pelo requerente</i>.</div>'
+          + '<div class="hint" id="dicaNomes">Só dê nome se o requerente confirmar quem fala.</div>'
+        : '';
+      painelAta.querySelectorAll('[data-nome]').forEach(inp => inp.addEventListener('change', () => {
+        o.nomes[inp.dataset.nome] = inp.value.trim(); atualizarAta();
+      }));
+      painelAta.querySelectorAll('input[name=modoAta]').forEach(r => r.checked = (r.value === o.modo));
+    }
+    const temNome = Object.values(o.nomes).some(v => v && v.trim());
+    const av = document.getElementById('avisoNomes'), di = document.getElementById('dicaNomes');
+    if (av){ av.hidden = !temNome; di.hidden = temNome; }
+    document.getElementById('nMarcados').textContent = o.sel.length;
+    document.getElementById('avisoTrechos').hidden = o.modo !== 'trechos';
+  }
+  function atualizarAta(){
+    if (!ataAtual) return;
+    const o = ataAtual.opc, sel = new Set(o.sel);
+    transc.querySelectorAll('.nm[data-loc]').forEach(b => b.textContent = nomeLoc(b.dataset.loc));
+    transc.querySelectorAll('.tl-linha[data-i]').forEach(el => {
+      const on = sel.has(+el.dataset.i), b = el.querySelector('.mk');
+      el.classList.toggle('sel', on);
+      if (b){ b.classList.toggle('on', on); b.textContent = on ? '✓ Na ata' : 'Marcar para a ata'; b.setAttribute('aria-pressed', on); }
+    });
+    painelAta.querySelectorAll('input[name=modoAta]').forEach(r => r.checked = (r.value === o.modo));
+    pintarPainelAta(false);
+    mostrarPrevia(montarPreMinuta(ataAtual.nome, ataAtual.texto, ataAtual.hash, o));
+    if (ataAtual.reg){ ataAtual.reg.ata = o; salvarHistorico(); }
+  }
+  transc.addEventListener('click', e => {
+    const b = e.target.closest('.mk'); if (!b || !ataAtual) return;
+    e.stopPropagation();
+    const o = ataAtual.opc, i = +b.dataset.mk, k = o.sel.indexOf(i);
+    if (k >= 0) o.sel.splice(k, 1); else { o.sel.push(i); o.sel.sort((a, c) => a - c); if (o.modo === 'todo' && o.sel.length === 1) o.modo = 'trechos'; }
+    if (!o.sel.length) o.modo = 'todo';
+    atualizarAta();
+  });
+  painelAta.querySelectorAll('input[name=modoAta]').forEach(r => r.addEventListener('change', () => {
+    if (!ataAtual || !r.checked) return;
+    ataAtual.opc.modo = r.value; atualizarAta();
+  }));
+  const playerBox = document.getElementById('player');
+  const audioPlayer = document.getElementById('audioPlayer');
+  let playerUrl = null, temPlayer = false;
+  function prepararPlayer(file){
+    if (playerUrl){ URL.revokeObjectURL(playerUrl); playerUrl = null; }
+    temPlayer = !!file;
+    if (file){ playerUrl = URL.createObjectURL(file); audioPlayer.src = playerUrl; }
+    else audioPlayer.removeAttribute('src');
+    playerBox.hidden = !temPlayer;
+  }
+  function ligarLinhas(container, audio){
+    const linhas = Array.from(container.querySelectorAll('.tl-linha[data-t]'));
+    if (!audio) return;
+    linhas.forEach(el => el.onclick = (ev) => {
+      if (ev.target.closest('.mk')) return;
+      audio.currentTime = +el.dataset.t; audio.play().catch(() => {});
+    });
+    audio.ontimeupdate = () => {
+      const t = audio.currentTime; let atual = null;
+      for (const el of linhas){ if (+el.dataset.t <= t + 0.25) atual = el; else break; }
+      linhas.forEach(el => el.classList.toggle('agora', el === atual));
+    };
+  }
+  // Arquivo(s) locais da última transcrição, para o player (ficam só na memória)
+  let arquivoPlayer = null, arquivosPlayerMulti = [];
+  const urlsMulti = [];
+  function ligarPlayersMulti(){
+    urlsMulti.splice(0).forEach(u => URL.revokeObjectURL(u));
+    transc.querySelectorAll('.bloco-audio').forEach((bloco, i) => {
+      const f = arquivosPlayerMulti[i], au = bloco.querySelector('audio');
+      if (!f || !au){ if (au) au.remove(); return; }
+      const u = URL.createObjectURL(f); urlsMulti.push(u); au.src = u;
+      ligarLinhas(bloco, au);
+    });
+    arquivosPlayerMulti = [];
+  }
+
+  document.getElementById('mostrarLink').addEventListener('click', () => {
+    const u = document.getElementById('url'); u.hidden = !u.hidden; if (!u.hidden) u.focus();
+  });
+
+  // ---- Abas: Transcrição | Prévia da pré-minuta ----
+  const abaTexto = document.getElementById('abaTexto');
+  const abaPrevia = document.getElementById('abaPrevia');
+  const previa = document.getElementById('previa');
+  function mostrarPrevia(html){ previa.srcdoc = html; abaPrevia.disabled = false; }
+  function abrirAba(qual){
+    const p = qual === 'previa';
+    document.getElementById('resultado').hidden = false;
+    abaTexto.classList.toggle('ativo', !p); abaPrevia.classList.toggle('ativo', p);
+    previa.hidden = !p; transc.hidden = p; playerBox.hidden = p || !temPlayer;
+  }
+  abaTexto.addEventListener('click', () => abrirAba('texto'));
+  abaPrevia.addEventListener('click', () => abrirAba('previa'));
+
+  // ---- Tipos de arquivo ----
+  const RE_AUD = /\.(opus|ogg|oga|m4a|mp3|aac|amr|wav|weba|flac|wma)$/i;
+  const RE_VID = /\.(mp4|3gp|mov|mkv|webm|avi|m4v|mpeg|mpg)$/i;
+  const RE_IMG = /\.(jpe?g|png|webp|gif|heic|bmp)$/i;
+  function catDe(nome){
+    nome = nome || '';
+    if (RE_AUD.test(nome) || /^PTT-|-AUDIO-/i.test(nome)) return 'audio';
+    if (RE_VID.test(nome)) return 'video';
+    if (RE_IMG.test(nome)) return 'imagem';
+    return 'outro';
+  }
+  function tipoPorNome(nome){
+    const ext = (String(nome).split('.').pop() || '').toLowerCase();
+    return ({ opus:'audio/ogg', ogg:'audio/ogg', oga:'audio/ogg', m4a:'audio/mp4', mp3:'audio/mpeg', aac:'audio/aac',
+      amr:'audio/amr', wav:'audio/wav', mp4:'video/mp4', '3gp':'video/3gpp', mov:'video/quicktime', webm:'video/webm',
+      mkv:'video/x-matroska', jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', webp:'image/webp', gif:'image/gif',
+      txt:'text/plain', zip:'application/zip', pdf:'application/pdf' })[ext] || '';
+  }
+
+  // =====================================================================
+  //  CONVERSA DO WHATSAPP: lê o "Exportar conversa" (Android e iPhone)
+  // =====================================================================
+  // Android: 28/11/2026 14:02 - João Silva: texto
+  // iPhone : [28/11/2026, 14:02:11] João Silva: texto
+  const RE_AND = /^(\d{1,2}\/\d{1,2}\/\d{2,4}),? (\d{1,2}:\d{2})(?::\d{2})?\s?(?:[ap]\.?\s?m\.?)?\s[-–]\s([^:]{1,80}?): ([\s\S]*)$/i;
+  const RE_IOS = /^\[(\d{1,2}\/\d{1,2}\/\d{2,4}),? (\d{1,2}:\d{2})(?::\d{2})?\s?(?:[ap]\.?\s?m\.?)?\]\s([^:]{1,80}?): ([\s\S]*)$/i;
+  const RE_SIS = /^\[?(\d{1,2}\/\d{1,2}\/\d{2,4}),? (\d{1,2}:\d{2})(?::\d{2})?\s?(?:[ap]\.?\s?m\.?)?\]?\s?[-–]?\s?(.*)$/i;
+  const RE_OCULTA = /^<?\s*(m[ií]dia oculta|media omitted|arquivo de m[ií]dia oculto|(imagem|[aá]udio|v[ií]deo|figurinha|documento) (omitid[oa]|ocultad[oa])|(image|audio|video|sticker|document) omitted)\s*>?$/i;
+  function limpaInv(s){ return String(s || '').replace(/[‎‏‪-‮﻿]/g, ''); }
+  function nomeAnexo(t){
+    t = limpaInv(t).trim();
+    const m = t.match(/^(.+?\.[A-Za-z0-9]{2,5})\s*\((?:arquivo anexado|file attached)\)/i)
+           || t.match(/^<\s*(?:anexado|attached|anexo):\s*(.+?)\s*>/i);
+    return m ? m[1].trim() : null;
+  }
+  function lerConversaTxt(txt){
+    const itens = []; let ultimo = null, dia = null;
+    for (const bruta of txt.split(/\r?\n/)){
+      const l = limpaInv(bruta);
+      const m = l.match(RE_AND) || l.match(RE_IOS);
+      if (m){
+        const data = m[1], hora = m[2], autor = m[3].trim(), corpo = m[4];
+        if (data !== dia){ dia = data; itens.push({ tipo:'dia', data }); }
+        const anexo = nomeAnexo(corpo);
+        if (anexo) ultimo = { tipo:'midia', data, hora, autor, arquivo: anexo, cat: catDe(anexo), legenda:'' };
+        else if (RE_OCULTA.test(corpo.trim())) ultimo = { tipo:'oculta', data, hora, autor };
+        else ultimo = { tipo:'texto', data, hora, autor, texto: corpo };
+        itens.push(ultimo); continue;
+      }
+      const s = l.match(RE_SIS);
+      if (s && /^\[?\d/.test(l)){
+        if (s[1] !== dia){ dia = s[1]; itens.push({ tipo:'dia', data: s[1] }); }
+        if (s[3].trim()) itens.push({ tipo:'sistema', texto: s[3].trim() });
+        ultimo = null; continue;
+      }
+      if (ultimo && l.trim()){
+        if (ultimo.tipo === 'texto') ultimo.texto += '\n' + l;
+        else if (ultimo.tipo === 'midia') ultimo.legenda += (ultimo.legenda ? '\n' : '') + l;
+      }
+    }
+    return itens;
+  }
+  function nomeDaConversa(arq){
+    return String(arq || '').replace(/\.(zip|txt)$/i, '')
+      .replace(/^(conversa do whatsapp com|conversa com|whatsapp chat with|whatsapp chat -|whatsapp chat)\s*/i, '')
+      .replace(/^_?chat$/i, '').trim();
+  }
+
+  const conv = { id: 0, itens: [], nome: '', pacoteNome: '', pacoteHash: '', participantes: [], datas: [] };
+  const convMidias = new Map();   // nome do arquivo (minúsculo) -> File (só na memória deste aparelho)
+  const urlsMidia = new Map();
+  function urlDe(f){ if (!urlsMidia.has(f)) urlsMidia.set(f, URL.createObjectURL(f)); return urlsMidia.get(f); }
+  const fileDe = x => convMidias.get(String(x.arquivo || '').toLowerCase());
+  const convBtn = document.getElementById('convBtn');
+  const convArea = document.getElementById('convArea');
+  const convEntrada = document.getElementById('convEntrada');
+
+  async function importarConversa(lista){
+    const files = Array.from(lista || []);
+    if (!files.length) return;
+    if (location.hash !== '#conversa') location.hash = '#conversa';
+    const lendo = document.getElementById('convLendo'); lendo.hidden = false;
+    try {
+      const soltos = []; let pacote = null;
+      for (const f of files){
+        if (/\.zip$/i.test(f.name) || /zip/i.test(f.type)){
+          if (!window.JSZip) throw new Error('O leitor de arquivos .zip não carregou. Confira a internet e tente de novo.');
+          pacote = pacote || f;
+          const z = await JSZip.loadAsync(f);
+          for (const nome of Object.keys(z.files)){
+            const e = z.files[nome];
+            if (e.dir || /(^|\/)(__MACOSX|\.)/.test(nome)) continue;
+            const blob = await e.async('blob');
+            const base = nome.split('/').pop();
+            soltos.push(new File([blob], base, { type: tipoPorNome(base) }));
+          }
+        } else soltos.push(f);
+      }
+      const txts = soltos.filter(f => /\.txt$/i.test(f.name) || f.type === 'text/plain');
+      const chat = txts.find(f => /(^_?chat\.txt$)|whatsapp|conversa/i.test(f.name)) || txts[0];
+      if (!chat){
+        const midia = soltos.filter(f => ['audio','video'].includes(catDe(f.name)) || /^(audio|video)\//.test(f.type));
+        if (midia.length){
+          adicionarArquivos(midia); location.hash = '#transcrever';
+          alert('Recebi ' + midia.length + ' arquivo(s) de áudio ou vídeo. Eles já estão na lista para transcrever.');
+          return;
+        }
+        throw new Error('Não encontrei o texto da conversa. No WhatsApp, use “Exportar conversa” e envie o arquivo inteiro.');
+      }
+      const itens = lerConversaTxt(await chat.text());
+      if (!itens.some(x => x.tipo === 'texto' || x.tipo === 'midia' || x.tipo === 'oculta'))
+        throw new Error('Não reconheci mensagens neste arquivo. Ele veio do “Exportar conversa” do WhatsApp?');
+
+      novaConversa(false);
+      soltos.forEach(f => { if (f !== chat) convMidias.set(f.name.toLowerCase(), f); });
+      itens.forEach(x => { if (x.tipo === 'midia') x.status = convMidias.has(x.arquivo.toLowerCase()) ? 'pendente' : 'ausente'; });
+      conv.id = Date.now();
+      conv.itens = itens;
+      conv.participantes = [...new Set(itens.filter(x => x.autor).map(x => x.autor))];
+      conv.datas = itens.filter(x => x.tipo === 'dia').map(x => x.data);
+      conv.nome = nomeDaConversa(pacote ? pacote.name : chat.name) || conv.participantes.join(' e ');
+      conv.pacoteNome = (pacote || chat).name;
+      conv.pacoteHash = await hashArquivo(pacote || chat);
+      renderConversa();
+      const id = conv.id;
+      estimarDuracoes(id);
+      for (const x of conv.itens){            // hash de cada mídia, em segundo plano
+        if (conv.id !== id) return;
+        if (x.tipo === 'midia' && fileDe(x) && !x.hash) x.hash = await hashArquivo(fileDe(x));
+      }
+    } catch(e){
+      alert(e.message || 'Não consegui ler esta conversa.');
+    } finally { lendo.hidden = true; }
+  }
+
+  const ROT = { audio:'áudio', video:'vídeo', imagem:'foto', outro:'arquivo' };
+  function renderConversa(){
+    convEntrada.hidden = true; convArea.hidden = false;
+    const d = conv.datas, per = d.length ? (d[0] === d[d.length - 1] ? d[0] : d[0] + ' a ' + d[d.length - 1]) : '';
+    document.getElementById('convTitulo').textContent = 'Conversa com ' + conv.nome + (per ? ' · ' + per : '');
+    const dois = conv.participantes.length === 2;
+    document.getElementById('convTl').innerHTML = conv.itens.map((x, i) => {
+      if (x.tipo === 'dia') return '<div class="dia">' + escapar(x.data) + '</div>';
+      if (x.tipo === 'sistema') return '<span class="sis">' + escapar(x.texto) + '</span>';
+      const pi = Math.max(0, conv.participantes.indexOf(x.autor));
+      let corpo = '';
+      if (x.tipo === 'texto') corpo = '<div class="txt">' + escapar(x.texto) + '</div>';
+      else if (x.tipo === 'oculta') corpo = '<div class="midia-st aviso">Mídia não incluída na exportação</div>';
+      else {
+        const f = fileDe(x);
+        let m = '';
+        if (f && x.cat === 'audio') m += '<audio controls preload="none" src="' + urlDe(f) + '"></audio>';
+        else if (f && x.cat === 'video') m += '<video controls preload="metadata" src="' + urlDe(f) + '"></video>';
+        else if (f && x.cat === 'imagem') m += '<img loading="lazy" alt="" src="' + urlDe(f) + '">';
+        m += '<div class="pe"><div class="midia-st" id="mst' + i + '"></div><q id="mtx' + i + '" hidden></q></div>';
+        corpo = '<div class="anexo">' + m + '</div>';
+        if (x.legenda) corpo += '<div class="txt">' + escapar(x.legenda) + '</div>';
+      }
+      const ini = String(x.autor || '?').replace(/[^\p{L}\p{N} ]/gu, '').trim().split(/\s+/).slice(0, 2).map(s => s[0] || '').join('').toUpperCase() || '?';
+      return '<div class="msg"><span class="av" style="background:' + CORES_LOC[pi % CORES_LOC.length] + '">' + escapar(ini) + '</span><div>'
+        + '<div class="h"><b>' + escapar(x.autor) + '</b><time>' + escapar(x.hora)
+        + (x.tipo === 'midia' ? ' · ' + ROT[x.cat] : '') + '</time></div>' + corpo + '</div></div>';
+    }).join('');
+    conv.itens.forEach((x, i) => { if (x.tipo === 'midia') pintarStatus(i); });
+
+    const conta = c => conv.itens.filter(x => x.tipo === 'midia' && x.cat === c).length;
+    document.getElementById('cMsgs').textContent = conv.itens.filter(x => x.tipo === 'texto').length;
+    document.getElementById('cAud').textContent = conta('audio');
+    document.getElementById('cVid').textContent = conta('video');
+    document.getElementById('cImg').textContent = conta('imagem');
+
+    const alertas = [];
+    const ocultas = conv.itens.filter(x => x.tipo === 'oculta').length;
+    const ausentes = conv.itens.filter(x => x.status === 'ausente').length;
+    if (ocultas) alertas.push('Esta conversa foi exportada <b>sem mídia</b> (' + ocultas + ' mídia(s) ficaram de fora). Para transcrever os áudios, exporte de novo escolhendo <b>Incluir mídia</b>.');
+    if (ausentes) alertas.push(ausentes + ' arquivo(s) citados na conversa não vieram junto. Se você escolheu o .txt sozinho, escolha também os áudios, ou envie o .zip inteiro.');
+    document.getElementById('convAlertas').innerHTML = alertas.map(a => '<div class="alerta">' + a + '</div>').join('');
+
+    const h = document.getElementById('convHash');
+    h.hidden = !conv.pacoteHash;
+    h.innerHTML = 'Arquivo: ' + escapar(conv.pacoteNome) + '<br>SHA-256: <span>' + escapar(conv.pacoteHash) + '</span>';
+    document.getElementById('convPrevia').hidden = true; document.getElementById('convTl').hidden = false;
+    document.getElementById('convPrevBtn').textContent = 'Ver prévia';
+    atualizarBotaoConv();
+  }
+  function pintarStatus(i){
+    const x = conv.itens[i], el = document.getElementById('mst' + i);
+    if (!el) return;
+    const nome = escapar(x.arquivo), transcrevivel = x.cat === 'audio' || x.cat === 'video';
+    const st = {
+      pendente: ['', transcrevivel ? nome + ' · aguardando transcrição' : nome],
+      ausente: ['aviso', nome + ' · não veio na exportação'],
+      fazendo: ['', '<span class="spin"></span> Transcrevendo…'],
+      ok: ['ok', '✓ Transcrito' + (x.minutos ? ' · ' + x.minutos + ' min' : '')],
+      erro: ['erro', 'Não deu certo: ' + escapar(x.erro || '') + '. Toque em Transcrever para tentar de novo.'],
+    }[x.status] || ['', nome];
+    el.className = 'midia-st ' + st[0]; el.innerHTML = st[1];
+    const q = document.getElementById('mtx' + i);
+    if (q){ q.hidden = !x.transcricao; q.textContent = x.transcricao || ''; }
+  }
+  const ehTranscrevivel = x => x.tipo === 'midia' && (x.cat === 'audio' || x.cat === 'video')
+    && (x.status === 'pendente' || x.status === 'erro') && fileDe(x);
+  function atualizarBotaoConv(){
+    const n = conv.itens.filter(ehTranscrevivel).length;
+    const feitos = conv.itens.filter(x => x.status === 'ok').length;
+    convBtn.disabled = !n;
+    if (!n && feitos) document.getElementById('convEstimativa').textContent = '';
+    convBtn.textContent = n ? 'Transcrever ' + n + (n === 1 ? ' áudio ou vídeo' : ' áudios e vídeos')
+      : (feitos ? '✓ Todos os áudios e vídeos transcritos' : 'Nenhum áudio ou vídeo para transcrever');
+  }
+
+  function duracaoDe(f){
+    return new Promise(res => {
+      const a = document.createElement('audio'); let feito = false;
+      const fim = v => { if (!feito){ feito = true; res(v); } };
+      a.preload = 'metadata';
+      a.onloadedmetadata = () => fim(isFinite(a.duration) ? a.duration : null);
+      a.onerror = () => fim(null);
+      setTimeout(() => fim(null), 5000);
+      a.src = urlDe(f);
+    });
+  }
+  async function estimarDuracoes(id){
+    const el = document.getElementById('convEstimativa');
+    const its = conv.itens.filter(x => x.tipo === 'midia' && (x.cat === 'audio' || x.cat === 'video') && fileDe(x));
+    if (!its.length){ el.textContent = ''; return; }
+    el.textContent = 'Calculando a duração dos áudios…';
+    let total = 0, min = 0;
+    for (const x of its){
+      const d = await duracaoDe(fileDe(x));
+      if (conv.id !== id) return;
+      if (d == null) min += 1; else { total += d; min += Math.max(1, Math.ceil(d / 60)); }
+    }
+    const mm = Math.floor(total / 60), ss = Math.round(total % 60);
+    el.innerHTML = its.length + ' arquivo(s) com cerca de <b>' + mm + ' min ' + String(ss).padStart(2, '0') + ' s</b> no total. '
+      + 'Deve usar perto de <b>' + min + ' min</b> do saldo (cada arquivo conta no mínimo 1 minuto; com “Melhorar”, o dobro).';
+  }
+
+  convBtn.addEventListener('click', async () => {
+    const fila = conv.itens.map((x, i) => [x, i]).filter(([x]) => ehTranscrevivel(x));
+    if (!fila.length) return;
+    if (SERVENTIA_API && !emailEl()){
+      alert('Digite seu e-mail no menu (ele identifica o seu saldo) e toque de novo em Transcrever.');
+      document.getElementById('email').focus(); return;
+    }
+    const id = conv.id;
+    const ts = document.getElementById('convTs').checked;
+    const mel = document.getElementById('convMelhorar').checked;
+    let semSaldo = false, saldoFinal = null;
+    convBtn.disabled = true;
+    for (let k = 0; k < fila.length; k++){
+      if (conv.id !== id) return;
+      const [x, i] = fila[k];
+      convBtn.textContent = 'Transcrevendo ' + (k + 1) + ' de ' + fila.length + '…';
+      x.status = 'fazendo'; pintarStatus(i);
+      const st = document.getElementById('mst' + i);
+      if (st) st.scrollIntoView({ block:'nearest', behavior:'smooth' });
+      try {
+        const f = fileDe(x);
+        if (!x.hash) x.hash = await hashArquivo(f);
+        if (!SERVENTIA_API){
+          await new Promise(r => setTimeout(r, 700));
+          x.transcricao = '(exemplo) Transcrição do arquivo ' + x.arquivo; x.minutos = 1; x.status = 'ok';
+        } else {
+          const fd = new FormData();
+          fd.append('email', emailEl()); fd.append('arquivo', f);
+          fd.append('timestamps', ts); fd.append('melhorar', mel);
+          const r = await apiFetch('/api/transcrever', { method:'POST', body: fd });
+          const d = await r.json().catch(() => ({}));
+          if (r.status === 402){ x.status = 'pendente'; pintarStatus(i); semSaldo = true; break; }
+          if (!r.ok || d.error) throw new Error(d.error || ('erro ' + r.status));
+          x.transcricao = (d.transcricao || '').trim() || '(sem fala identificada)';
+          x.minutos = d.minutos_usados; x.orderId = d.order_id; x.audioUuid = d.audio_melhorado_uuid || null;
+          x.status = 'ok';
+          if (typeof d.saldo === 'number') saldoFinal = d.saldo;
+        }
+      } catch(e){ x.status = 'erro'; x.erro = e.message; }
+      pintarStatus(i);
+    }
+    if (saldoFinal != null) pintarSaldo(saldoFinal);
+    atualizarBotaoConv();
+    salvarConversaNoHistorico();
+    if (!document.getElementById('convPrevia').hidden) mostrarPreviaConversa(true);
+    if (semSaldo){
+      alert('Seu saldo de minutos acabou. As transcrições feitas até aqui estão guardadas. Compre mais minutos e toque em Transcrever para continuar de onde parou.');
+      mostrarPacotes();
+    }
+  });
+
+  function convDados(){
+    return { id: conv.id, nome: conv.nome, pacoteNome: conv.pacoteNome, pacoteHash: conv.pacoteHash,
+      participantes: conv.participantes, datas: conv.datas,
+      itens: conv.itens.map(x => Object.assign({}, x, x.status === 'fazendo' ? { status:'pendente' } : {})) };
+  }
+  function salvarConversaNoHistorico(){
+    const c = convDados();
+    const feitos = c.itens.filter(x => x.status === 'ok');
+    if (!feitos.length) return;
+    const reg = { nome: 'Conversa — ' + c.nome, data: hoje(), texto: textoConversa(c),
+      minutos: feitos.reduce((s, x) => s + (x.minutos || 0), 0), orderId: null,
+      referencia: document.getElementById('convRef').value.trim(), hash: c.pacoteHash, conversa: c, idConv: c.id };
+    const idx = arquivos.findIndex(a => a.idConv === c.id);
+    if (idx >= 0) arquivos.splice(idx, 1);
+    arquivos.unshift(reg);
+    salvarHistorico(); renderLista();
+  }
+
+  function linhaConversa(x){
+    const cab = '[' + x.data + ' ' + x.hora + '] ' + x.autor + ': ';
+    if (x.tipo === 'texto') return cab + x.texto;
+    if (x.tipo === 'oculta') return cab + '[mídia não incluída na exportação]';
+    let s = cab + '[' + ROT[x.cat].toUpperCase() + ': ' + x.arquivo + ']';
+    if (x.legenda) s += ' ' + x.legenda;
+    if (x.transcricao) s += '\n    Transcrição: ' + x.transcricao.replace(/\n/g, '\n    ');
+    else if (x.cat === 'audio' || x.cat === 'video') s += x.status === 'ausente' ? ' (arquivo não veio na exportação)' : ' (não transcrito)';
+    return s;
+  }
+  function textoConversa(c){
+    return 'Conversa do WhatsApp: ' + c.nome + '\nArquivo: ' + c.pacoteNome + '\nSHA-256: ' + c.pacoteHash + '\n\n'
+      + c.itens.filter(x => x.tipo !== 'dia').map(x => x.tipo === 'sistema' ? '(' + x.texto + ')' : linhaConversa(x)).join('\n');
+  }
+
+  // ---- Pré-minuta da Ata Notarial de conversa do WhatsApp ----
+  function montarPreMinutaConversa(c){ return comServentia(montarPreMinutaConversaBase(c)); }
+  function montarPreMinutaConversaBase(c){
+    const d = c.datas || [];
+    const per = !d.length ? '' : (d[0] === d[d.length - 1] ? 'no dia ' + d[0] : 'no período de ' + d[0] + ' a ' + d[d.length - 1]);
+    const partes = (c.participantes || []).map(p => '<b>' + escapar(p) + '</b>').join(', ');
+    const conta = f => c.itens.filter(f).length;
+    const nTxt = conta(x => x.tipo === 'texto'), nAud = conta(x => x.cat === 'audio'),
+          nVid = conta(x => x.cat === 'video'), nImg = conta(x => x.cat === 'imagem');
+    const hashes = c.itens.filter(x => x.tipo === 'midia' && x.hash)
+      .map(x => '<tr><td>' + escapar(x.arquivo) + '</td><td>' + escapar(x.hash) + '</td></tr>').join('');
+    const corpo = c.itens.map(x => {
+      if (x.tipo === 'dia') return '<p class="dia">' + escapar(x.data) + '</p>';
+      if (x.tipo === 'sistema') return '';
+      const cab = '<b>[' + escapar(x.hora) + '] ' + escapar(x.autor) + ':</b> ';
+      if (x.tipo === 'texto') return '<p>' + cab + escapar(x.texto).replace(/\n/g, '<br>') + '</p>';
+      if (x.tipo === 'oculta') return '<p>' + cab + '<i>[mídia não incluída na exportação]</i></p>';
+      const rot = { audio:'mensagem de áudio', video:'vídeo', imagem:'imagem', outro:'arquivo' }[x.cat];
+      let s = '<p>' + cab + '<i>' + rot + ' (arquivo ' + escapar(x.arquivo) + ')</i>';
+      if (x.legenda) s += ', com a legenda: “' + escapar(x.legenda).replace(/\n/g, '<br>') + '”';
+      if (x.cat === 'audio' || x.cat === 'video'){
+        if (x.transcricao) s += ', cujo conteúdo sonoro é o seguinte: “' + escapar(x.transcricao).replace(/\n/g, '<br>') + '”';
+        else s += x.status === 'ausente' ? ' <i>[arquivo não incluído na exportação]</i>' : ' <i>[transcrição pendente]</i>';
+      } else if (x.cat === 'imagem') s += ', que assim descrevo: [descrever a imagem]';
+      return s + '</p>';
+    }).join('');
+
+    return '<html xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>'
+      + '@page{size:21cm 29.7cm;margin:2.5cm 2cm 2cm 3cm}'
+      + 'body{font-family:"Times New Roman",serif;font-size:12pt;line-height:1.5;color:#000;background:#fff;padding:12px}'
+      + 'h1{font-size:12pt;text-align:center;font-weight:bold;margin:0 0 14pt 0}'
+      + 'p{margin:0 0 10pt 0;text-align:justify;text-indent:1.25cm}'
+      + '.c{text-align:center;text-indent:0;font-weight:bold;margin:14pt 0}'
+      + '.trans{border:1px solid #999;padding:10pt 12pt;margin:0 0 12pt 0}'
+      + '.trans p{text-indent:0;text-align:left;margin:0 0 6pt 0}'
+      + '.trans p.dia{text-align:center;font-weight:bold;margin:8pt 0 4pt 0}'
+      + '.hashbox{border:1px solid #999;padding:8pt 12pt;margin:0 0 12pt 0;font-family:"Courier New",monospace;font-size:10.5pt;word-break:break-all}'
+      + 'table.h{border-collapse:collapse;width:100%;margin:0 0 12pt 0;font-family:"Courier New",monospace;font-size:9.5pt}'
+      + 'table.h td{border:1px solid #999;padding:3pt 5pt;word-break:break-all;vertical-align:top}'
+      + '.assin{text-align:center;text-indent:0;margin-top:36pt}'
+      + '</style></head><body>'
+      + '<h1>ATA NOTARIAL</h1>'
+      + '<p>SAIBAM quantos esta ata notarial virem que, aos [____] dias do mês de [__________] do ano de [______] '
+      + '([_____________]), nesta cidade de [Cidade], Estado de [Estado], no [Nome da Serventia / Ofício de Notas], '
+      + 'perante mim, [Nome do Tabelião / Substituto], [Tabelião de Notas / Escrevente Substituto], compareceu como '
+      + 'REQUERENTE: [nome completo], [nacionalidade], [estado civil], [profissão], portador(a) da Cédula de Identidade '
+      + 'nº [________], inscrito(a) no CPF sob o nº [___.___.___-__], residente e domiciliado(a) em [endereço completo]; '
+      + 'reconhecido(a) por mim como o(a) próprio(a), do que dou fé.</p>'
+      + '<p>E, por ele(a) REQUERENTE, me foi solicitada a lavratura da presente ATA NOTARIAL, para o fim de fazer constar, '
+      + 'de forma autêntica, o conteúdo de conversa mantida por meio do aplicativo de mensagens WhatsApp' + (per ? ', ' + per : '')
+      + ', da qual constam como participantes ' + partes + ', conforme os nomes exibidos no aplicativo. A conversa me foi '
+      + 'exibida no aparelho celular [marca e modelo], vinculado à linha telefônica nº [(__) _____-____], apresentado pelo(a) '
+      + 'requerente, e foi exportada [em minha presença] por meio da função “Exportar conversa” do próprio aplicativo, com '
+      + 'inclusão das mídias, gerando o arquivo <b>' + escapar(c.pacoteNome) + '</b>, que fica arquivado nesta serventia. '
+      + 'Nos termos dos artigos 215 e 217 do Código Civil, do artigo 384 do Código de Processo Civil e do artigo 6º, '
+      + 'inciso III, da Lei nº 8.935/1994, passo a reproduzir, com fidelidade, o seu conteúdo.</p>'
+      + '<p>Para fins de identificação e de aferição da integridade do conteúdo apresentado, faço constar que sobre o '
+      + 'arquivo exportado foi calculado o respectivo resumo criptográfico (função hash SHA-256), a seguir transcrito, o '
+      + 'qual permite verificar, a qualquer tempo, se o arquivo examinado é idêntico ao que me foi apresentado:</p>'
+      + '<div class="hashbox"><b>Arquivo:</b> ' + escapar(c.pacoteNome) + '<br><b>Hash SHA-256:</b> ' + escapar(c.pacoteHash || '[não calculado]') + '</div>'
+      + (hashes ? '<p>Foram igualmente calculados os resumos criptográficos de cada arquivo de mídia contido na exportação:</p>'
+        + '<table class="h"><tr><td><b>Arquivo</b></td><td><b>Hash SHA-256</b></td></tr>' + hashes + '</table>' : '')
+      + '<p>A conversa contém ' + nTxt + ' mensagem(ns) de texto, ' + nAud + ' mensagem(ns) de áudio, ' + nVid + ' vídeo(s) e '
+      + nImg + ' imagem(ns). Passo à sua reprodução, na ordem cronológica em que constam, reproduzindo as mensagens de '
+      + 'texto tal como escritas, transcrevendo o conteúdo sonoro das mensagens de áudio e dos vídeos e descrevendo as imagens:</p>'
+      + '<div class="trans">' + (corpo || '<p>[conteúdo da conversa]</p>') + '</div>'
+      + '<p>NADA MAIS constava da referida conversa. A reprodução acima corresponde fielmente ao conteúdo exibido e '
+      + 'exportado, ressalvando-se, quanto às mensagens de áudio e aos vídeos, eventuais trechos inaudíveis ou de difícil '
+      + 'compreensão, que, quando existentes, foram assim assinalados.</p>'
+      + '<p class="c">ADVERTÊNCIA AO APRESENTANTE</p>'
+      + '<p>Fica o(a) apresentante ciente e advertido(a) de que:</p>'
+      + '<p>a) a presente ata notarial limita-se a documentar, de forma fiel, o conteúdo da conversa exibida e exportada, '
+      + 'não cabendo ao tabelião emitir juízo de valor sobre a veracidade, a licitude ou o mérito das mensagens;</p>'
+      + '<p>b) a responsabilidade pela origem, pela obtenção e pela integridade da conversa e do aparelho apresentados é '
+      + 'exclusiva do(a) apresentante;</p>'
+      + '<p>c) o tabelião não atesta a identidade das pessoas que utilizam as contas, nem a titularidade das linhas '
+      + 'telefônicas, constando os participantes conforme os nomes exibidos no aplicativo;</p>'
+      + '<p>d) a exportação reflete as mensagens existentes no aparelho no momento em que foi realizada, não abrangendo '
+      + 'mensagens apagadas, editadas, de visualização única ou não armazenadas no aparelho;</p>'
+      + '<p>e) a transcrição das mensagens de áudio e dos vídeos reproduz o que foi possível compreender do conteúdo '
+      + 'sonoro, podendo haver trechos inaudíveis, sobrepostos ou de difícil identificação;</p>'
+      + '<p>f) a utilização da conversa deve observar a legislação vigente, notadamente a Lei Geral de Proteção de Dados '
+      + '(Lei nº 13.709/2018) e as normas relativas à privacidade e à intimidade;</p>'
+      + '<p>g) a presente ata não convalida eventual ilicitude na obtenção da prova, cuja apreciação compete '
+      + 'exclusivamente ao Poder Judiciário;</p>'
+      + '<p>h) o valor probatório da presente ata será apreciado pelo juízo competente, nos termos da legislação '
+      + 'processual em vigor;</p>'
+      + '<p>i) esta ata não substitui perícia técnica de autenticidade, quando esta se fizer necessária;</p>'
+      + '<p>j) o(a) apresentante declara estar ciente de todas as advertências acima e assume inteira responsabilidade '
+      + 'pelas informações e pelo material apresentados.</p>'
+      + '<p>Assim o disse, do que dou fé. Lida esta ata ao(à) apresentante, foi por ele(a) achada conforme, aceita e '
+      + 'assinada. Eu, [Nome do Tabelião / Substituto], a lavrei, subscrevo e assino em público e raso.</p>'
+      + '<p class="c">SELO DE FISCALIZAÇÃO Nº [_______________]</p>'
+      + '<p class="assin">_____________________________________________<br>Apresentante / Requerente</p>'
+      + '<p class="assin" style="margin-top:24pt">_____________________________________________<br>[Nome do Tabelião / Escrevente Substituto]</p>'
+      + '</body></html>';
+  }
+  function baixarPreMinutaConversa(c){
+    const nome = 'pre-minuta-conversa-' + (c.nome || 'whatsapp').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') + '.doc';
+    baixarBlob(new Blob(['﻿', montarPreMinutaConversa(c)], { type:'application/msword' }), nome);
+  }
+  function mostrarPreviaConversa(forcar){
+    const fr = document.getElementById('convPrevia'), b = document.getElementById('convPrevBtn');
+    const tl = document.getElementById('convTl');
+    if (!fr.hidden && !forcar){ fr.hidden = true; tl.hidden = false; b.textContent = 'Ver prévia'; return; }
+    fr.srcdoc = montarPreMinutaConversa(convDados()); fr.hidden = false; tl.hidden = true; b.textContent = 'Ver conversa';
+    if (!forcar) fr.scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+  function novaConversa(limparTela){
+    conv.id = 0; conv.itens = [];
+    urlsMidia.forEach(u => URL.revokeObjectURL(u)); urlsMidia.clear(); convMidias.clear();
+    if (limparTela !== false){ convArea.hidden = true; convEntrada.hidden = false; document.getElementById('convTl').innerHTML = ''; }
+  }
+  document.getElementById('convMinuta').onclick = () => baixarPreMinutaConversa(convDados());
+  document.getElementById('convPrevBtn').onclick = () => mostrarPreviaConversa(false);
+  document.getElementById('convWord').onclick = () => baixarWord('conversa-' + conv.nome, textoConversa(convDados()));
+  document.getElementById('convTxt').onclick = () => baixarTxt('conversa-' + conv.nome, textoConversa(convDados()));
+  document.getElementById('convNova').onclick = () => novaConversa(true);
+
+  const dropConv = document.getElementById('dropConversa');
+  const inputConv = document.getElementById('arqConversa');
+  dropConv.addEventListener('click', () => inputConv.click());
+  dropConv.addEventListener('dragover', e => { e.preventDefault(); dropConv.classList.add('over'); });
+  dropConv.addEventListener('dragleave', () => dropConv.classList.remove('over'));
+  dropConv.addEventListener('drop', e => { e.preventDefault(); dropConv.classList.remove('over'); importarConversa(e.dataTransfer.files); });
+  inputConv.addEventListener('change', () => { const f = Array.from(inputConv.files); inputConv.value = ''; importarConversa(f); });
+
+  // ---- Receber arquivos COMPARTILHADOS pelo celular (WhatsApp → Serventia Voz) ----
   (async function(){
     if (!new URLSearchParams(location.search).get('compartilhado')) return;
+    history.replaceState({}, '', location.pathname + location.hash);
     try {
       const cache = await caches.open('compartilhado');
-      const resp = await cache.match('/__ultimo_audio');
-      if (!resp) return;
-      const blob = await resp.blob();
-      const nome = decodeURIComponent(resp.headers.get('X-Nome') || 'audio_whatsapp.ogg');
-      const file = new File([blob], nome, { type: blob.type || 'audio/ogg' });
-      adicionarArquivos([file]);
-      await cache.delete('/__ultimo_audio');
-      history.replaceState({}, '', location.pathname);
-      if (emailEl()) { btn.click(); }  // já transcreve se o e-mail estiver salvo
-      else { alert('Recebi seu áudio! Digite seu e-mail e toque em Transcrever agora.'); }
+      const files = [];
+      const lista = await cache.match('/__compartilhado/lista');
+      const n = lista ? ((await lista.json()).n || 0) : 0;
+      for (let i = 0; i < n; i++){
+        const r = await cache.match('/__compartilhado/' + i);
+        if (!r) continue;
+        const blob = await r.blob();
+        const nome = decodeURIComponent(r.headers.get('X-Nome') || ('arquivo-' + (i + 1)));
+        files.push(new File([blob], nome, { type: blob.type || tipoPorNome(nome) }));
+        await cache.delete('/__compartilhado/' + i);
+      }
+      await cache.delete('/__compartilhado/lista');
+      const antigo = await cache.match('/__ultimo_audio');   // versão anterior do aplicativo
+      if (antigo){
+        const nome = decodeURIComponent(antigo.headers.get('X-Nome') || 'audio_whatsapp.ogg');
+        const blob = await antigo.blob();
+        files.push(new File([blob], nome, { type: blob.type || 'audio/ogg' }));
+        await cache.delete('/__ultimo_audio');
+      }
+      if (!files.length) return;
+      const ehConversa = files.some(f => /\.(zip|txt)$/i.test(f.name) || /zip|text\/plain/i.test(f.type));
+      if (ehConversa){ importarConversa(files); return; }
+      const midia = files.filter(f => ['audio','video'].includes(catDe(f.name)) || /^(audio|video)\//.test(f.type));
+      if (!midia.length) return;
+      location.hash = '#transcrever';
+      adicionarArquivos(midia);
+      if (emailEl() && midia.length === 1) btn.click();   // já transcreve se o e-mail estiver salvo
     } catch(e){}
   })();
 </script>
 </body>
 </html>"""
 
-HTML = HTML.replace("__LOGO__", LOGO_POSITIVO).replace("__AVATAR__", AVATAR_BRANCO)
+HTML = (HTML.replace("__LOGO__", LOGO_POSITIVO).replace("__AVATAR_ROXO__", AVATAR_ROXO)
+        .replace("__AVATAR_ROSA__", AVATAR_ROSA).replace("__AVATAR__", AVATAR_BRANCO))
 
 import os
 # Gera na raiz e também na pasta "site/" (a que é publicada no Cloudflare Pages),
