@@ -17,6 +17,12 @@
   // Tarefa agendada: roda de hora em hora para apagar arquivos com mais de 24h
   "triggers": {
     "crons": ["0 * * * *"]
+  },
+
+  // Exige o código por e-mail para usar o saldo (ligado em 02/12/2026).
+  // Fica aqui para que um novo "wrangler deploy" não desligue a proteção.
+  "vars": {
+    "EXIGIR_LOGIN": "1"
   }
 
   // Os segredos NÃO ficam aqui. Configure com:

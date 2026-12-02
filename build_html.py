@@ -616,6 +616,53 @@ HTML = r"""<!DOCTYPE html>
   const SERVENTIA_API = "https://serventia-voz-worker.serventias-ia.workers.dev";
   const emailEl = () => document.getElementById('email').value.trim();
 
+  // ---- Login por código no e-mail (protege o saldo) ----
+  // O servidor só pede o código quando o login está ligado (responde 401 com login:true).
+  // A "chave de sessão" fica guardada neste aparelho, junto com o e-mail a que pertence.
+  function sessaoSalva(){
+    try { const s = JSON.parse(localStorage.getItem('serventia_sessao') || 'null');
+          return (s && s.token && s.email && s.email.toLowerCase() === emailEl().toLowerCase()) ? s.token : null;
+    } catch(e){ return null; }
+  }
+  function esquecerSessao(){ try { localStorage.removeItem('serventia_sessao'); } catch(e){} }
+  async function fazerLogin(){
+    const email = emailEl();
+    if (!email){ alert('Informe seu e-mail.'); return false; }
+    const r1 = await fetch(SERVENTIA_API + '/api/entrar', { method:'POST',
+      headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email }) });
+    const d1 = await r1.json().catch(() => ({}));
+    if (!r1.ok){ alert(d1.error || 'Não consegui enviar o código.'); return false; }
+    for (let tent = 0; tent < 3; tent++){
+      const codigo = prompt('Para proteger seu saldo, enviamos um código de 6 dígitos para ' + email
+        + '.\nDigite o código abaixo (confira também a caixa de spam):');
+      if (codigo === null) return false;
+      const r2 = await fetch(SERVENTIA_API + '/api/confirmar', { method:'POST',
+        headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email, codigo }) });
+      const d2 = await r2.json().catch(() => ({}));
+      if (r2.ok && d2.token){
+        try { localStorage.setItem('serventia_sessao', JSON.stringify({ email, token: d2.token })); } catch(e){}
+        return true;
+      }
+      alert(d2.error || 'Código incorreto.');
+      if (/vencido/i.test(d2.error || '')) return false;
+    }
+    return false;
+  }
+  // fetch para o servidor com a chave de sessão; se o servidor pedir login, faz e tenta de novo
+  async function apiFetch(caminho, opcoes = {}, podeLogar = true){
+    const montar = () => {
+      const o = Object.assign({}, opcoes, { headers: Object.assign({}, opcoes.headers || {}) });
+      const t = sessaoSalva(); if (t) o.headers['Authorization'] = 'Bearer ' + t;
+      return o;
+    };
+    let r = await fetch(SERVENTIA_API + caminho, montar());
+    if (r.status === 401 && podeLogar){
+      const d = await r.clone().json().catch(() => ({}));
+      if (d.login){ esquecerSessao(); if (await fazerLogin()) r = await fetch(SERVENTIA_API + caminho, montar()); }
+    }
+    return r;
+  }
+
   // ---- WhatsApp (suporte + comercial) ----
   const WHATSAPP = "5531998250077"; // +55 31 99825-0077
   const waLink = (msg) => "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg);
@@ -905,7 +952,7 @@ HTML = r"""<!DOCTYPE html>
         if (ids.length && SERVENTIA_API) {
           for (const oid of ids){
             try {
-              await fetch(SERVENTIA_API + '/api/apagar', {
+              await apiFetch('/api/apagar', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ order_id: oid })
               });
@@ -1209,7 +1256,7 @@ HTML = r"""<!DOCTYPE html>
         if (!arq && url) fd.append('url', url);
         fd.append('timestamps', document.getElementById('ts').checked);
         fd.append('melhorar', querMelhorar);
-        const r = await fetch(SERVENTIA_API + '/api/transcrever', { method:'POST', body: fd });
+        const r = await apiFetch('/api/transcrever', { method:'POST', body: fd });
         const dados = await r.json();
         if (r.status === 402){ alert(dados.error || 'Sem saldo.'); transcVazio(); mostrarPacotes(); return; }
         if (dados.error) throw new Error(dados.error);
@@ -1242,7 +1289,7 @@ HTML = r"""<!DOCTYPE html>
         fd.append('arquivo', a.file);
         fd.append('timestamps', document.getElementById('ts').checked);
         fd.append('melhorar', querMelhorar);
-        const r = await fetch(SERVENTIA_API + '/api/transcrever', { method:'POST', body: fd });
+        const r = await apiFetch('/api/transcrever', { method:'POST', body: fd });
         const dados = await r.json();
         if (r.status === 402){ faltouSaldo = true; break; }
         if (dados.error) throw new Error(dados.error);
@@ -1295,8 +1342,9 @@ HTML = r"""<!DOCTYPE html>
   async function buscarSaldo(){
     if (!SERVENTIA_API || !emailEl()) return;
     try{
-      const r = await fetch(SERVENTIA_API + '/api/saldo?email=' + encodeURIComponent(emailEl()));
+      const r = await apiFetch('/api/saldo?email=' + encodeURIComponent(emailEl()), {}, false);
       const d = await r.json();
+      if (r.status === 401){ saldoEl.textContent = 'Saldo: entre para ver'; return; }
       if (typeof d.minutos === 'number') pintarSaldo(d.minutos, d.expira_em, d.plano);
     }catch(e){}
   }
