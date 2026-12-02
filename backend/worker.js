@@ -59,9 +59,11 @@ const DESC_ANUAL = 0.30; // 30% (plano anual, pagamento único)
 const MESES_ANO = 12;
 
 // Auphonic — melhoria OPCIONAL de áudio (redução de ruído + nivelamento).
-// UUID do preset "Serventia-voz" criado no painel do Auphonic.
+// Usa o preset padrão do próprio Auphonic "Voice Cleaner" (remove ruído e nivela a voz).
+// O preset pessoal antigo ("2GL9VB...") não existe mais na conta, e toda melhoria
+// falhava em silêncio. Para usar outro preset, defina a variável AUPHONIC_PRESET.
 // A chave fica no segredo AUPHONIC_API_KEY (wrangler secret put AUPHONIC_API_KEY).
-const AUPHONIC_PRESET = "2GL9VBsCzJafYbGANzWJXg";
+const AUPHONIC_PRESET_PADRAO = "auphonic_cleaner";
 
 function cnsNormalizado(cns) {
   return String(cns || "").replace(/\D/g, "");
@@ -467,7 +469,7 @@ async function auphonicMelhorar(env, arquivoBlob, arquivoNome) {
 
   // 1) Inicia a produção com o preset (upload do arquivo original)
   const fd = new FormData();
-  fd.append("preset", AUPHONIC_PRESET);
+  fd.append("preset", env.AUPHONIC_PRESET || AUPHONIC_PRESET_PADRAO);
   fd.append("title", arquivoNome || "audio");
   fd.append("action", "start");
   fd.append("input_file", arquivoBlob, arquivoNome || "audio");
@@ -808,6 +810,7 @@ export default {
             fatorCobranca = 2;
             melhorado = true;
           } catch (e) {
+            console.error("Melhoria de áudio falhou:", e && e.message);
             // Plano B: transcreve o original e cobra simples — o cliente não paga pela falha.
             blobParaTranscrever = arquivoBlob;
             fatorCobranca = 1;
