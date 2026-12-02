@@ -1,18 +1,33 @@
 {
-  "name": "Serventia Áudio e Vídeo",
+  "name": "Serventia Voz",
   "short_name": "Serventia Voz",
-  "description": "Transcreva áudios do WhatsApp, YouTube e qualquer áudio — com tempos e locutores.",
+  "description": "Transcreva áudios, vídeos e conversas inteiras do WhatsApp, com pré-minuta de ata notarial.",
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F7F2F8",
-  "theme_color": "#833178",
+  "background_color": "#140c16",
+  "theme_color": "#2b1029",
   "lang": "pt-BR",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "share_target": {
     "action": "compartilhar",
@@ -20,7 +35,27 @@
     "enctype": "multipart/form-data",
     "params": {
       "files": [
-        { "name": "arquivo", "accept": ["audio/*", "video/*"] }
+        {
+          "name": "arquivo",
+          "accept": [
+            "audio/*",
+            "video/*",
+            "image/*",
+            "text/plain",
+            "application/zip",
+            "application/x-zip-compressed",
+            "application/octet-stream",
+            ".zip",
+            ".txt",
+            ".opus",
+            ".ogg",
+            ".m4a",
+            ".mp4",
+            ".jpg",
+            ".jpeg",
+            ".png"
+          ]
+        }
       ]
     }
   }
