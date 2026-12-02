@@ -11,14 +11,14 @@ HTML = r"""<!DOCTYPE html>
 <title>Serventia Voz — Transcrição de áudio, vídeo e conversas do WhatsApp</title>
 <link rel="icon" href="data:image/png;base64,__AVATAR_ROXO__">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#5B1A3A">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Serventia Voz">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <script>
   // Tema claro (padrão) ou escuro — aplicado antes de desenhar a página, para não piscar
   try { if (localStorage.getItem('serventia_tema') === 'escuro') document.documentElement.setAttribute('data-tema','escuro'); } catch(e){}
@@ -26,19 +26,24 @@ HTML = r"""<!DOCTYPE html>
 <style>
   /* ===================== CORES (claro = padrão; escuro via data-tema) ===================== */
   :root{
-    --bg:#ffffff; --side:#f8f8f9; --panel:#ffffff; --sub:#f4f4f5; --line:#e7e7ea;
-    --ink:#18181b; --mut:#6b6b74; --faint:#a1a1aa;
-    --ac:#833178; --acbg:#f7eef6; --acink:#ffffff;
-    --ok:#15803d; --okbg:#ecfdf3; --warn:#a16207; --warnbg:#fefce8; --erro:#b91c1c;
-    --sh:0 1px 2px rgba(0,0,0,.04),0 8px 24px -12px rgba(0,0,0,.12);
+    --bg:#F6F1EA; --side:#FBF6EE; --panel:#FFFDF9; --sub:#F1E8DC; --line:#E6D8C4;
+    --ink:#2A1E22; --mut:#5F4E52; --faint:#7E6B6F;
+    --ac:#5B1A3A; --acbg:#F5ECE6; --acink:#FFF7EC;
+    --ouro:#C9A86A; --ouro-cl:#E2C68E;
+    --lat:#5B1A3A; --lat-ink:#FFF7EC; --lat-mut:#E3D2C2; --lat-hover:rgba(226,198,142,.14); --lat-line:rgba(226,198,142,.32);
+    --ok:#2F6B3F; --okbg:#EAF3EA; --warn:#8A5A12; --warnbg:#FBF3E2; --erro:#A3271F;
+    --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+    --sh:0 1px 2px rgba(91,26,58,.05),0 20px 40px -24px rgba(91,26,58,.28);
     color-scheme:light;
   }
   :root[data-tema="escuro"]{
-    --bg:#0c0c0d; --side:#111113; --panel:#151517; --sub:#1c1c1f; --line:#26262a;
-    --ink:#ededef; --mut:#9b9ba3; --faint:#6b6b74;
-    --ac:#d58bc8; --acbg:#2a1a28; --acink:#1a0d18;
-    --ok:#4ade80; --okbg:#0f2a1a; --warn:#facc15; --warnbg:#2a240c; --erro:#f87171;
-    --sh:0 1px 2px rgba(0,0,0,.3),0 8px 24px -12px rgba(0,0,0,.6);
+    --bg:#1A0D14; --side:#21101A; --panel:#26131D; --sub:#2F1824; --line:#40242F;
+    --ink:#F6EDE2; --mut:#CDB9A8; --faint:#A88F80;
+    --ac:#D4B47A; --acbg:#33202A; --acink:#1A0D14;
+    --ouro:#C9A86A; --ouro-cl:#E2C68E;
+    --lat:#22101A; --lat-ink:#F6EDE2; --lat-mut:#CDB9A8; --lat-hover:rgba(226,198,142,.12); --lat-line:rgba(226,198,142,.28);
+    --ok:#7FC79A; --okbg:#16291E; --warn:#E8C27A; --warnbg:#2E2414; --erro:#F08C84;
+    --sh:0 1px 2px rgba(0,0,0,.3),0 20px 40px -20px rgba(0,0,0,.7);
     color-scheme:dark;
   }
   *{ margin:0; padding:0; box-sizing:border-box; min-width:0; }
@@ -374,6 +379,68 @@ HTML = r"""<!DOCTYPE html>
   .login-msg.err{ color:var(--erro); } .login-msg.ok{ color:var(--ok); }
   .login-caixa .btn{ margin-top:10px; }
 
+  /* ===================== ESTILO CARTÓRIO (vinho e dourado) ===================== */
+  .cab h1, .dtitle, .co-head h2, .dados-caixa h2, .login-caixa h2, .sech h3{ font-family:var(--serif); font-weight:600; letter-spacing:0; }
+  .cab h1{ font-size:40px; line-height:1.05; color:var(--ac); }
+  :root[data-tema="escuro"] .cab h1{ color:var(--ink); }
+  .dtitle{ font-size:30px; } .co-head h2{ font-size:28px; } .dados-caixa h2, .login-caixa h2{ font-size:27px; } .sech h3{ font-size:22px; }
+  .hero{ padding:10px 0 4px; }
+  .hero h1{ font-size:64px; line-height:.98; margin-top:14px; }
+  .hero h1 em{ font-style:italic; color:var(--ouro); }
+  :root:not([data-tema="escuro"]) .hero h1 em{ color:#9A7638; }
+  .hero p{ font-size:16.5px; line-height:1.6; margin-top:14px; max-width:62ch; }
+  .selo-topo{ display:inline-flex; align-items:center; gap:8px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; font-weight:500;
+    color:var(--mut); border:1px solid var(--line); background:var(--panel); border-radius:999px; padding:5px 12px; }
+  .selo-topo i{ width:7px; height:7px; border-radius:50%; background:var(--ok); }
+  .card{ border-radius:20px; box-shadow:var(--sh); }
+  .envio{ padding:26px; margin-top:26px; }
+  .drop{ border:1.5px dashed var(--ouro); background:color-mix(in srgb,var(--ouro) 7%,var(--panel)); border-radius:16px; padding:34px 18px; gap:8px; }
+  .drop:hover, .drop.over{ border-color:var(--ac); background:var(--acbg); }
+  .drop .ico{ width:60px; height:60px; border-radius:50%; background:var(--lat); color:var(--ouro-cl); }
+  :root[data-tema="escuro"] .drop .ico{ background:#5B1A3A; }
+  .drop .ico svg{ width:26px; height:26px; }
+  .drop b{ font-family:var(--serif); font-size:25px; font-weight:600; line-height:1.15; }
+  .formatos{ font-size:13px; color:var(--mut); }
+  .btn{ height:52px; border-radius:12px; font-size:16px; box-shadow:inset 0 -2px 0 var(--ouro); }
+  .bx-minuta, .pacote.destaque button, .pixcopia button, .boleto-abrir, .novo-btn{ box-shadow:inset 0 -2px 0 var(--ouro); }
+  .garantias{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; margin-top:26px; }
+  .gar{ display:flex; gap:14px; align-items:flex-start; }
+  .gar-ic{ width:40px; height:40px; border-radius:50%; border:1px solid var(--ouro); color:var(--ac); display:grid; place-items:center; flex:none; }
+  .gar-ic svg{ width:18px; height:18px; }
+  .gar b{ display:block; font-weight:600; font-size:14.5px; }
+  .gar span{ display:block; font-size:13px; line-height:1.45; color:var(--mut); margin-top:2px; }
+  .pkg-badge{ background:var(--ouro); color:#2A1E22; }
+  .pacote .min{ font-family:var(--serif); font-size:30px; }
+  .saldo-num{ font-family:var(--serif); font-size:30px; font-weight:600; }
+  .saldo-num small{ font-family:'Inter',sans-serif; }
+  /* menu lateral vinho (computador) */
+  @media(min-width:861px){
+    .side{ background:var(--lat); color:var(--lat-ink); border-right:1px solid var(--lat-line); padding:22px 16px; gap:6px; }
+    .brand{ padding:4px 6px 20px; gap:12px; }
+    .brand-selo{ width:42px; height:42px; border-radius:50%; border:1.5px solid var(--ouro); display:grid; place-items:center; flex:none; }
+    .brand-selo img{ width:26px; height:26px; }
+    .brand b{ font-family:var(--serif); font-size:22px; font-weight:600; }
+    .brand small{ color:var(--lat-mut); font-size:10px; letter-spacing:.06em; text-transform:uppercase; margin-top:3px; }
+    .novo-btn{ background:var(--ouro-cl); color:#2A1E22; height:42px; border-radius:10px; margin-bottom:14px; box-shadow:none; }
+    .nv{ color:var(--lat-mut); height:42px; border-radius:10px; font-size:14.5px; }
+    .nv:hover, .nv.ativo{ background:var(--lat-hover); color:var(--lat-ink); }
+    .nv.ativo svg{ color:var(--ouro-cl); }
+    .nv .cnt{ color:var(--lat-mut); }
+    .conta{ background:transparent; border:1px solid var(--lat-line); border-radius:14px; padding:16px; }
+    .conta label, .saldo{ color:var(--lat-mut); }
+    .conta label{ font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; }
+    .conta input{ background:rgba(255,255,255,.08); border-color:var(--lat-line); color:var(--lat-ink); }
+    .conta input::placeholder{ color:var(--lat-mut); opacity:.75; }
+    .saldo-num{ color:var(--lat-ink); }
+    .saldo-num small{ color:var(--lat-mut); font-family:'Inter',sans-serif; }
+    .btn-planos{ background:transparent; color:var(--ouro-cl); border-color:var(--lat-line); }
+    .btn-planos:hover{ border-color:var(--ouro-cl); color:var(--lat-ink); }
+    .conta .link-btn{ color:var(--ouro-cl); }
+    .tema{ color:var(--lat-mut); }
+    .tema:hover{ background:var(--lat-hover); color:var(--lat-ink); }
+    .page{ padding-top:40px; }
+  }
+
   /* ===================== CELULAR E TABLET ===================== */
   @media(max-width:1100px){
     .docwrap{ grid-template-columns:minmax(0,1fr); }
@@ -402,6 +469,12 @@ HTML = r"""<!DOCTYPE html>
     .marca-m img{ width:26px; height:26px; }
     .crumb{ display:none; }
     .page{ padding:20px 16px 24px; }
+    .hero h1{ font-size:44px; }
+    .hero p{ font-size:15px; }
+    .garantias{ grid-template-columns:minmax(0,1fr); gap:14px; }
+    .envio{ padding:16px; }
+    .drop b{ font-size:21px; }
+    .marca-m{ font-family:var(--serif); font-size:20px; }
     .doc{ padding:18px 16px 24px; }
     .rp{ padding:18px 16px; }
     .docwrap{ margin-top:20px; }
@@ -429,7 +502,7 @@ HTML = r"""<!DOCTYPE html>
 <body>
 <div class="app">
   <aside class="side">
-    <a class="brand" href="#transcrever"><img class="ic-claro" src="data:image/png;base64,__AVATAR_ROXO__" alt=""><img class="ic-escuro" src="data:image/png;base64,__AVATAR_ROSA__" alt=""><span><b>Serventia Voz</b><small id="nomeServentiaMenu">Transcrição para cartórios</small></span></a>
+    <a class="brand" href="#transcrever"><span class="brand-selo"><img src="data:image/png;base64,__AVATAR__" alt=""></span><span><b>Serventia Voz</b><small id="nomeServentiaMenu">Transcrição para cartórios</small></span></a>
     <a class="novo-btn" href="#transcrever" id="novoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nova transcrição</a>
     <nav class="menu" aria-label="Menu">
       <a class="nv" href="#transcrever" data-view="transcrever">
@@ -466,8 +539,9 @@ HTML = r"""<!DOCTYPE html>
     <!-- ===================== TRANSCREVER ===================== -->
     <section class="view" id="v-transcrever">
       <div class="page">
-        <div class="cab"><h1>O que vamos transcrever hoje?</h1>
-          <p>Áudio, vídeo ou link do YouTube. Você recebe o texto com o tempo de cada fala e a pré-minuta da ata notarial.</p></div>
+        <div class="cab hero"><span class="selo-topo"><i></i>Transcrição com cadeia de custódia</span>
+          <h1>Voz vira texto.<br>Texto vira <em>ata.</em></h1>
+          <p>Áudio, vídeo, link do YouTube ou a conversa inteira do WhatsApp. Você recebe o texto com o tempo de cada fala, o hash de integridade e a pré-minuta da ata notarial.</p></div>
         <div class="card envio">
           <div class="drop" id="drop">
             <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></div>
@@ -486,6 +560,11 @@ HTML = r"""<!DOCTYPE html>
             <label class="op"><input type="checkbox" id="melhorar"> Melhorar o áudio (reduz ruídos) <span class="op-dobro">gasta o dobro</span></label>
           </div>
           <button class="btn" id="btn">Transcrever agora</button>
+        </div>
+        <div class="garantias">
+          <div class="gar"><span class="gar-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><div><b>Hash SHA-256</b><span>Cada arquivo recebe sua impressão digital antes de sair do computador.</span></div></div>
+          <div class="gar"><span class="gar-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>Tempo de cada fala</b><span>Marcação minuto a minuto, pronta para citar na ata.</span></div></div>
+          <div class="gar"><span class="gar-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><div><b>Pré-minuta da ata</b><span>Com os dados da serventia já preenchidos, em Word.</span></div></div>
         </div>
         <div id="recentesBox" hidden>
           <div class="sech"><h3>Recentes</h3><a class="link-btn" href="#arquivos">Ver todos</a></div>
@@ -1867,7 +1946,7 @@ HTML = r"""<!DOCTYPE html>
   function pintarTemaBtn(){
     const escuro = document.documentElement.getAttribute('data-tema') === 'escuro';
     temaBtn.querySelector('span').textContent = escuro ? 'Modo claro' : 'Modo escuro';
-    document.querySelector('meta[name=theme-color]').setAttribute('content', escuro ? '#0c0c0d' : '#ffffff');
+    document.querySelector('meta[name=theme-color]').setAttribute('content', escuro ? '#1A0D14' : '#5B1A3A');
   }
   function trocarTema(){
     const escuro = document.documentElement.getAttribute('data-tema') !== 'escuro';

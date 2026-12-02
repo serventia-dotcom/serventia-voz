@@ -2,7 +2,7 @@
 // Recebe os arquivos compartilhados pelo celular (um áudio, ou a conversa inteira exportada do WhatsApp)
 // e guarda para o app pegar.
 
-const CACHE = 'serventia-voz-v3';
+const CACHE = 'serventia-voz-v4';
 const ATIVOS = ['index.html', 'manifest.json', 'jszip.min.js', 'icon-192.png', 'icon-512.png', 'icon-maskable.png'];
 
 self.addEventListener('install', (e) => {
