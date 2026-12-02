@@ -344,6 +344,24 @@ HTML = r"""<!DOCTYPE html>
   #pixsucesso .ok-sub{ color:var(--mut); font-size:13.5px; margin-top:6px; }
   .co-trust{ margin-top:16px; padding-top:12px; border-top:1px solid var(--line); font-size:12px; color:var(--faint); text-align:center; }
 
+  /* dados da serventia, recentes */
+  .dados-caixa{ max-width:560px; margin-top:6vh; }
+  .dados-caixa h2{ font-size:19px; font-weight:600; }
+  .dados-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .dados-grid label{ display:flex; flex-direction:column; gap:5px; font-size:12.5px; font-weight:500; color:var(--mut); }
+  .dados-2{ grid-column:1/-1; }
+  .dados-acoes{ display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+  .dados-acoes .bx{ min-width:110px; }
+  .note-dados{ font-size:12.5px; color:var(--mut); background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:9px 11px; }
+  .note-dados .link-btn{ font-size:12.5px; }
+  .dados-m{ display:none; }
+  .sech{ display:flex; align-items:center; justify-content:space-between; margin:30px 0 10px; }
+  .sech h3{ font-size:15px; font-weight:600; }
+  .drop-tudo{ position:fixed; inset:0; z-index:150; display:none; place-items:center; background:color-mix(in srgb,var(--ac) 12%,transparent);
+    border:3px dashed var(--ac); pointer-events:none; font-size:18px; font-weight:600; color:var(--ac); }
+  .drop-tudo.on{ display:grid; }
+  @media(max-width:560px){ .dados-grid{ grid-template-columns:minmax(0,1fr); } }
+
   /* login por código */
   .login-caixa{ max-width:400px; margin-top:8vh; text-align:center; }
   .login-ic{ width:44px; height:44px; border-radius:12px; display:grid; place-items:center; background:var(--acbg); color:var(--ac); margin:4px auto 12px; }
@@ -372,6 +390,8 @@ HTML = r"""<!DOCTYPE html>
     .nv.ativo{ color:var(--ac); }
     .nv svg{ width:20px; height:20px; }
     .nv .cnt{ display:none; }
+    .nv-dados{ display:none; }
+    .dados-m{ display:inline; margin-left:auto; font-size:13px; }
     .conta{ margin:12px 16px 0; flex-direction:row; flex-wrap:wrap; align-items:center; }
     .conta input{ flex:1 1 170px; }
     .conta > div{ flex:0 0 auto; }
@@ -409,7 +429,7 @@ HTML = r"""<!DOCTYPE html>
 <body>
 <div class="app">
   <aside class="side">
-    <a class="brand" href="#transcrever"><img class="ic-claro" src="data:image/png;base64,__AVATAR_ROXO__" alt=""><img class="ic-escuro" src="data:image/png;base64,__AVATAR_ROSA__" alt=""><span><b>Serventia Voz</b><small>Transcrição para cartórios</small></span></a>
+    <a class="brand" href="#transcrever"><img class="ic-claro" src="data:image/png;base64,__AVATAR_ROXO__" alt=""><img class="ic-escuro" src="data:image/png;base64,__AVATAR_ROSA__" alt=""><span><b>Serventia Voz</b><small id="nomeServentiaMenu">Transcrição para cartórios</small></span></a>
     <a class="novo-btn" href="#transcrever" id="novoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nova transcrição</a>
     <nav class="menu" aria-label="Menu">
       <a class="nv" href="#transcrever" data-view="transcrever">
@@ -420,12 +440,15 @@ HTML = r"""<!DOCTYPE html>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h6l2 2h8v11H4z"/></svg>Meus arquivos<span class="cnt" id="contaArquivos"></span></a>
       <button class="nv" type="button" onclick="abrirPlanos()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>Planos e saldo</button>
+      <button class="nv nv-dados" type="button" onclick="abrirDados()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6M3 21h18"/></svg>Dados da serventia</button>
     </nav>
     <div class="conta">
       <label for="email">Seu e-mail</label>
       <input type="email" id="email" placeholder="seu@email.com.br" autocomplete="email">
       <div><div class="saldo-num" id="saldoMin">— <small>min</small></div><div class="saldo" id="saldo">para ver o seu saldo</div></div>
       <button class="btn-planos" type="button" onclick="abrirPlanos()">Comprar minutos</button>
+      <button class="link-btn dados-m" type="button" onclick="abrirDados()">Dados da serventia</button>
     </div>
     <button class="tema" id="temaBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>Modo escuro</span></button>
   </aside>
@@ -464,6 +487,10 @@ HTML = r"""<!DOCTYPE html>
           </div>
           <button class="btn" id="btn">Transcrever agora</button>
         </div>
+        <div id="recentesBox" hidden>
+          <div class="sech"><h3>Recentes</h3><a class="link-btn" href="#arquivos">Ver todos</a></div>
+          <div class="tbl" id="listaRecentes"></div>
+        </div>
       </div>
 
       <div class="docwrap" id="resultado" hidden>
@@ -487,6 +514,7 @@ HTML = r"""<!DOCTYPE html>
             </div>
             <button class="bx bx-audio" id="bxAudio" style="display:none">Baixar áudio melhorado</button>
           </div>
+          <div class="note-dados" id="avisoDados" hidden>Para a ata sair com cidade, serventia e tabelião preenchidos, <button type="button" class="link-btn" onclick="abrirDados()">preencha os dados da serventia</button>.</div>
           <div id="painelAta" hidden>
             <div id="painelLocutores"></div>
             <div style="margin-top:20px">
@@ -668,6 +696,25 @@ HTML = r"""<!DOCTYPE html>
   </div>
 </div>
 
+<div class="modal-planos" id="modalDados" aria-hidden="true">
+  <div class="modal-fundo" data-fechar-dados></div>
+  <div class="modal-caixa dados-caixa" role="dialog" aria-modal="true" aria-labelledby="dadosTit">
+    <button class="modal-x" type="button" data-fechar-dados aria-label="Fechar">✕</button>
+    <h2 id="dadosTit">Dados da serventia</h2>
+    <p class="login-sub" style="text-align:left">Preencha uma vez. Eles entram sozinhos em todas as pré-minutas de ata. Ficam só neste aparelho.</p>
+    <div class="dados-grid">
+      <label class="dados-2">Nome da serventia<input type="text" id="dServentia" placeholder="2º Tabelionato de Notas de Belo Horizonte" maxlength="120"></label>
+      <label>Cidade<input type="text" id="dCidade" placeholder="Belo Horizonte" maxlength="60"></label>
+      <label>Estado<input type="text" id="dEstado" placeholder="Minas Gerais" maxlength="40"></label>
+      <label>Quem assina a ata<input type="text" id="dNome" placeholder="Nome completo" maxlength="100"></label>
+      <label>Cargo<input type="text" id="dCargo" placeholder="Tabelião de Notas" maxlength="60" list="cargos"></label>
+    </div>
+    <datalist id="cargos"><option value="Tabelião de Notas"><option value="Tabeliã de Notas"><option value="Tabelião Substituto"><option value="Tabeliã Substituta"><option value="Escrevente Autorizado"><option value="Escrevente Autorizada"></datalist>
+    <p class="nota">A data e os dados do requerente continuam em branco na pré-minuta, para você completar em cada ata.</p>
+    <div class="dados-acoes"><button type="button" class="bx" data-fechar-dados>Cancelar</button><button type="button" class="bx bx-minuta" id="dSalvar">Salvar</button></div>
+  </div>
+</div>
+
 <div class="modal-planos" id="modalLogin" aria-hidden="true">
   <div class="modal-fundo" data-fechar-login></div>
   <div class="modal-caixa login-caixa" role="dialog" aria-modal="true" aria-labelledby="loginTit">
@@ -681,6 +728,8 @@ HTML = r"""<!DOCTYPE html>
     <div class="links" style="justify-content:center"><button type="button" class="link-btn" id="loginReenviar">Reenviar código</button><button type="button" class="link-btn" data-fechar-login>Agora não</button></div>
   </div>
 </div>
+
+<div class="drop-tudo" id="dropTudo">Solte os arquivos para transcrever</div>
 
 <a class="whats-flut" id="whatsSuporte" target="_blank" rel="noopener" aria-label="Falar com o suporte no WhatsApp">
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>
@@ -1011,7 +1060,7 @@ HTML = r"""<!DOCTYPE html>
 
       + '</body></html>';
 
-    return html;
+    return comServentia(html);
   }
 
   function escapar(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -1044,7 +1093,16 @@ HTML = r"""<!DOCTYPE html>
         : 'Nenhum arquivo transcrito ainda. Comece em Transcrever ou em Conversa do WhatsApp.';
       listaArquivos.appendChild(vazio); return;
     }
-    lista.forEach((f) => {
+    lista.forEach(f => listaArquivos.appendChild(criarLinha(f)));
+    const rec = document.getElementById('listaRecentes');
+    if (rec){
+      rec.innerHTML = '';
+      arquivos.slice(0, 5).forEach(f => rec.appendChild(criarLinha(f)));
+      document.getElementById('recentesBox').hidden = !arquivos.length;
+    }
+  }
+  function criarLinha(f){
+    {
       const linha = document.createElement('div'); linha.className = 'linha';
       const ref = f.referencia
         ? '<span class="ref-cliente" title="Referência do cliente">👤 '+escapar(f.referencia)+'</span>' : '';
@@ -1088,8 +1146,8 @@ HTML = r"""<!DOCTYPE html>
         const idx = arquivos.indexOf(f); if (idx >= 0) arquivos.splice(idx, 1);
         salvarHistorico(); renderLista();
       };
-      listaArquivos.appendChild(linha);
-    });
+      return linha;
+    }
   }
   document.getElementById('buscaArquivos').addEventListener('input', renderLista);
 
@@ -1137,7 +1195,7 @@ HTML = r"""<!DOCTYPE html>
                        orderId: orderId, referencia: (referencia || ''), hash: hash,
                        audioUuid: (audioUuid || null), ata: ataAtual.opc });
     ataAtual.reg = arquivos[0];
-    pintarPainelAta(true);
+    pintarPainelAta(true); pintarDados();
     salvarHistorico();
     renderLista();
   }
@@ -1320,7 +1378,7 @@ HTML = r"""<!DOCTYPE html>
 
       + '</body></html>';
 
-    return html;
+    return comServentia(html);
   }
 
   // ---- utilitários de progresso (usados no envio de 1 ou vários áudios) ----
@@ -1733,6 +1791,63 @@ HTML = r"""<!DOCTYPE html>
   // =====================================================================
   //  NOVO LAYOUT: telas, tema, player sincronizado e prévia da pré-minuta
   // =====================================================================
+
+  // ---- Dados da serventia: preenchidos uma vez, entram em todas as pré-minutas ----
+  const CAMPOS_DADOS = { serventia:'dServentia', cidade:'dCidade', estado:'dEstado', nome:'dNome', cargo:'dCargo' };
+  function lerDados(){ try { return JSON.parse(localStorage.getItem('serventia_dados') || '{}') || {}; } catch(e){ return {}; } }
+  function temDados(){ const d = lerDados(); return !!(d.serventia || d.cidade || d.nome); }
+  function comServentia(html){
+    const d = lerDados(), v = k => (d[k] || '').trim();
+    const troca = (txt, k) => { if (v(k)) html = html.split(txt).join(escapar(v(k))); };
+    troca('[Cidade]', 'cidade');
+    troca('[Estado]', 'estado');
+    troca('[Nome da Serventia / Ofício de Notas]', 'serventia');
+    troca('[Nome do Tabelião / Substituto]', 'nome');
+    troca('[Nome do Tabelião / Escrevente Substituto]', 'nome');
+    troca('[Tabelião de Notas / Escrevente Substituto]', 'cargo');
+    return html;
+  }
+  function pintarDados(){
+    const d = lerDados();
+    document.getElementById('nomeServentiaMenu').textContent = (d.serventia || '').trim() || 'Transcrição para cartórios';
+    const av = document.getElementById('avisoDados'); if (av) av.hidden = temDados();
+  }
+  function abrirDados(){
+    const d = lerDados(), m = document.getElementById('modalDados');
+    Object.entries(CAMPOS_DADOS).forEach(([k, id]) => document.getElementById(id).value = d[k] || '');
+    m.classList.add('aberto'); m.setAttribute('aria-hidden', 'false');
+    setTimeout(() => document.getElementById('dServentia').focus(), 50);
+  }
+  function fecharDados(){ const m = document.getElementById('modalDados'); m.classList.remove('aberto'); m.setAttribute('aria-hidden', 'true'); }
+  document.querySelectorAll('[data-fechar-dados]').forEach(b => b.onclick = fecharDados);
+  document.getElementById('dSalvar').onclick = () => {
+    const d = {}; Object.entries(CAMPOS_DADOS).forEach(([k, id]) => d[k] = document.getElementById(id).value.trim());
+    try { localStorage.setItem('serventia_dados', JSON.stringify(d)); } catch(e){}
+    fecharDados(); pintarDados();
+    if (ataAtual) mostrarPrevia(montarPreMinuta(ataAtual.nome, ataAtual.texto, ataAtual.hash, ataAtual.opc));
+    const cp = document.getElementById('convPrevia'); if (cp && !cp.hidden) mostrarPreviaConversa(true);
+  };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('modalDados').classList.contains('aberto')) fecharDados(); });
+  pintarDados();
+
+  // ---- Arrastar arquivos para qualquer lugar da página ----
+  (function(){
+    const capa = document.getElementById('dropTudo'); let n = 0;
+    const tela = () => (location.hash || '#transcrever').replace('#', '');
+    const temArq = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+    const pode = () => tela() === 'transcrever' || tela() === 'conversa' || tela() === 'arquivos';
+    document.addEventListener('dragenter', e => { if (!temArq(e) || !pode()) return; n++;
+      capa.textContent = tela() === 'conversa' ? 'Solte a conversa do WhatsApp' : 'Solte os arquivos para transcrever'; capa.classList.add('on'); });
+    document.addEventListener('dragleave', () => { if (n > 0 && --n === 0) capa.classList.remove('on'); });
+    document.addEventListener('dragover', e => { if (temArq(e) && pode()) e.preventDefault(); });
+    document.addEventListener('drop', e => {
+      n = 0; capa.classList.remove('on');
+      if (!temArq(e) || !pode() || e.defaultPrevented) return;
+      e.preventDefault();
+      if (tela() === 'conversa') importarConversa(e.dataTransfer.files);
+      else { if (tela() !== 'transcrever') location.hash = '#transcrever'; adicionarArquivos(e.dataTransfer.files); }
+    });
+  })();
 
   // ---- Telas (Transcrever / Conversa do WhatsApp / Meus arquivos) ----
   const TELAS = ['transcrever', 'conversa', 'arquivos'];
@@ -2273,7 +2388,8 @@ HTML = r"""<!DOCTYPE html>
   }
 
   // ---- Pré-minuta da Ata Notarial de conversa do WhatsApp ----
-  function montarPreMinutaConversa(c){
+  function montarPreMinutaConversa(c){ return comServentia(montarPreMinutaConversaBase(c)); }
+  function montarPreMinutaConversaBase(c){
     const d = c.datas || [];
     const per = !d.length ? '' : (d[0] === d[d.length - 1] ? 'no dia ' + d[0] : 'no período de ' + d[0] + ' a ' + d[d.length - 1]);
     const partes = (c.participantes || []).map(p => '<b>' + escapar(p) + '</b>').join(', ');
