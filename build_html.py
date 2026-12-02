@@ -1,7 +1,7 @@
 # Gera o index.html do Serventia Voz (logos embutidos).
 # Telas: Transcrever (áudio/vídeo/YouTube), Conversa do WhatsApp (exportação inteira) e Meus arquivos.
 # Tema escuro (padrão) e claro. Não edite o index.html à mão: edite aqui e rode  python build_html.py
-from brand import LOGO_POSITIVO, AVATAR_BRANCO
+from brand import LOGO_POSITIVO, AVATAR_BRANCO, AVATAR_ROXO, AVATAR_ROSA
 
 HTML = r"""<!DOCTYPE html>
 <html lang="pt-BR">
@@ -9,7 +9,7 @@ HTML = r"""<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Serventia Voz — Transcrição de áudio, vídeo e conversas do WhatsApp</title>
-<link rel="icon" href="data:image/png;base64,__AVATAR__">
+<link rel="icon" href="data:image/png;base64,__AVATAR_ROXO__">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
@@ -55,7 +55,10 @@ HTML = r"""<!DOCTYPE html>
   .side{ background:var(--side); border-right:1px solid var(--line); padding:12px; display:flex; flex-direction:column; gap:4px;
     position:sticky; top:0; height:100vh; overflow:auto; }
   .brand{ display:flex; align-items:center; gap:10px; padding:6px 8px 14px; }
-  .brand img{ width:28px; height:28px; border-radius:8px; background:var(--ac); }
+  .brand img{ width:30px; height:30px; }
+  .ic-escuro{ display:none; }
+  :root[data-tema="escuro"] .ic-claro{ display:none; }
+  :root[data-tema="escuro"] .ic-escuro{ display:block; }
   .brand b{ font-weight:600; font-size:14px; display:block; line-height:1.2; }
   .brand small{ color:var(--mut); font-size:12px; display:block; }
   .novo-btn{ display:flex; align-items:center; justify-content:center; gap:8px; background:var(--ac); color:var(--acink);
@@ -364,7 +367,7 @@ HTML = r"""<!DOCTYPE html>
     .btn-planos{ padding:0 12px; }
     .top{ padding:0 16px; }
     .marca-m{ display:flex; align-items:center; gap:8px; font-weight:600; }
-    .marca-m img{ width:24px; height:24px; border-radius:7px; background:var(--ac); }
+    .marca-m img{ width:26px; height:26px; }
     .crumb{ display:none; }
     .page{ padding:20px 16px 24px; }
     .doc{ padding:18px 16px 24px; }
@@ -394,7 +397,7 @@ HTML = r"""<!DOCTYPE html>
 <body>
 <div class="app">
   <aside class="side">
-    <a class="brand" href="#transcrever"><img src="data:image/png;base64,__AVATAR__" alt=""><span><b>Serventia Voz</b><small>Transcrição para cartórios</small></span></a>
+    <a class="brand" href="#transcrever"><img class="ic-claro" src="data:image/png;base64,__AVATAR_ROXO__" alt=""><img class="ic-escuro" src="data:image/png;base64,__AVATAR_ROSA__" alt=""><span><b>Serventia Voz</b><small>Transcrição para cartórios</small></span></a>
     <a class="novo-btn" href="#transcrever" id="novoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nova transcrição</a>
     <nav class="menu" aria-label="Menu">
       <a class="nv" href="#transcrever" data-view="transcrever">
@@ -417,7 +420,7 @@ HTML = r"""<!DOCTYPE html>
 
   <main class="main">
     <div class="top">
-      <a class="marca-m" href="#transcrever"><img src="data:image/png;base64,__AVATAR__" alt="">Serventia Voz</a>
+      <a class="marca-m" href="#transcrever"><img class="ic-claro" src="data:image/png;base64,__AVATAR_ROXO__" alt=""><img class="ic-escuro" src="data:image/png;base64,__AVATAR_ROSA__" alt="">Serventia Voz</a>
       <div class="crumb" id="crumb"></div>
       <div class="top-acoes">
         <button class="ib" type="button" id="temaBtnTopo" aria-label="Trocar tema claro ou escuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
@@ -2369,7 +2372,8 @@ HTML = r"""<!DOCTYPE html>
 </body>
 </html>"""
 
-HTML = HTML.replace("__LOGO__", LOGO_POSITIVO).replace("__AVATAR__", AVATAR_BRANCO)
+HTML = (HTML.replace("__LOGO__", LOGO_POSITIVO).replace("__AVATAR_ROXO__", AVATAR_ROXO)
+        .replace("__AVATAR_ROSA__", AVATAR_ROSA).replace("__AVATAR__", AVATAR_BRANCO))
 
 import os
 # Gera na raiz e também na pasta "site/" (a que é publicada no Cloudflare Pages),
