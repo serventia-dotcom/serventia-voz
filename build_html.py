@@ -11,354 +11,382 @@ HTML = r"""<!DOCTYPE html>
 <title>Serventia Voz — Transcrição de áudio, vídeo e conversas do WhatsApp</title>
 <link rel="icon" href="data:image/png;base64,__AVATAR__">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#2b1029">
+<meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Serventia Voz">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <script>
-  // Tema escuro (padrão) ou claro — aplicado antes de desenhar a página, para não piscar
-  try { if (localStorage.getItem('serventia_tema') === 'claro') document.documentElement.setAttribute('data-tema','claro'); } catch(e){}
+  // Tema claro (padrão) ou escuro — aplicado antes de desenhar a página, para não piscar
+  try { if (localStorage.getItem('serventia_tema') === 'escuro') document.documentElement.setAttribute('data-tema','escuro'); } catch(e){}
 </script>
 <style>
-  /* ===================== CORES (escuro = padrão; claro via data-tema) ===================== */
+  /* ===================== CORES (claro = padrão; escuro via data-tema) ===================== */
   :root{
-    --g:#140c16; --s:#1e1222; --s2:#26172b; --ln:#3a2340; --campo:#170e1a;
-    --tx:#eee3ec; --mu:#b3a2b0; --mu2:#8f7e8c;
-    --ac:#e7a6d9; --acx:#2b1029; --hl:#3a1f3c; --sd:#0f0911;
-    --ok:#6fd3a0; --okbg:rgba(111,211,160,.12); --erro:#ff9b9b; --aviso:#f2c46b;
-    --sombra:0 18px 40px -28px rgba(0,0,0,.8);
-    --r:16px;
-    color-scheme:dark;
-  }
-  :root[data-tema="claro"]{
-    --g:#f6f5f7; --s:#ffffff; --s2:#faf8fb; --ln:#e4e0e6; --campo:#ffffff;
-    --tx:#1d1a1f; --mu:#6a646d; --mu2:#8d8790;
-    --ac:#833178; --acx:#ffffff; --hl:#f6e6f2; --sd:#2b1029;
-    --ok:#1f8a55; --okbg:rgba(31,138,85,.10); --erro:#b23b3b; --aviso:#9a6a10;
-    --sombra:0 14px 34px -24px rgba(74,26,67,.35);
+    --bg:#ffffff; --side:#f8f8f9; --panel:#ffffff; --sub:#f4f4f5; --line:#e7e7ea;
+    --ink:#18181b; --mut:#6b6b74; --faint:#a1a1aa;
+    --ac:#833178; --acbg:#f7eef6; --acink:#ffffff;
+    --ok:#15803d; --okbg:#ecfdf3; --warn:#a16207; --warnbg:#fefce8; --erro:#b91c1c;
+    --sh:0 1px 2px rgba(0,0,0,.04),0 8px 24px -12px rgba(0,0,0,.12);
     color-scheme:light;
   }
-  *{ margin:0; padding:0; box-sizing:border-box; }
-  html{ scroll-behavior:smooth; }
-  body{ background:var(--g); color:var(--tx); font-family:'Inter',system-ui,-apple-system,sans-serif;
-    font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  :root[data-tema="escuro"]{
+    --bg:#0c0c0d; --side:#111113; --panel:#151517; --sub:#1c1c1f; --line:#26262a;
+    --ink:#ededef; --mut:#9b9ba3; --faint:#6b6b74;
+    --ac:#d58bc8; --acbg:#2a1a28; --acink:#1a0d18;
+    --ok:#4ade80; --okbg:#0f2a1a; --warn:#facc15; --warnbg:#2a240c; --erro:#f87171;
+    --sh:0 1px 2px rgba(0,0,0,.3),0 8px 24px -12px rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; min-width:0; }
+  body{ background:var(--bg); color:var(--ink); font:14px/1.5 'Inter',system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased; overflow-x:clip; }
   a{ color:inherit; text-decoration:none; }
-  button{ font-family:inherit; }
+  button{ font:inherit; color:inherit; cursor:pointer; }
+  svg{ flex:none; }
   [hidden]{ display:none !important; }
+  :focus-visible{ outline:2px solid var(--ac); outline-offset:2px; }
 
   /* ===================== ESTRUTURA: menu lateral + conteúdo ===================== */
-  .app{ display:grid; grid-template-columns:248px minmax(0,1fr); min-height:100vh; }
-  .side{ background:var(--sd); color:#e9dbe6; padding:20px 16px; display:flex; flex-direction:column; gap:6px;
+  .app{ display:grid; grid-template-columns:240px minmax(0,1fr); min-height:100vh; }
+  .side{ background:var(--side); border-right:1px solid var(--line); padding:12px; display:flex; flex-direction:column; gap:4px;
     position:sticky; top:0; height:100vh; overflow:auto; }
-  .brand{ display:flex; align-items:center; gap:10px; color:#fff; font-weight:800; font-size:17px; margin:0 4px 18px; }
-  .brand img{ width:32px; height:32px; border-radius:50%; }
-  .menu{ display:flex; flex-direction:column; gap:4px; }
-  .nv{ display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; color:#d5c2d1;
-    font-weight:600; font-size:14.5px; cursor:pointer; border:0; background:transparent; text-align:left; width:100%; }
-  .nv svg{ width:19px; height:19px; flex:none; }
-  .nv:hover{ background:rgba(255,255,255,.06); color:#fff; }
-  .nv.ativo{ background:#833178; color:#fff; }
-  .novo{ font-size:10.5px; font-weight:800; background:#e7a6d9; color:#2b1029; border-radius:999px; padding:1px 7px; margin-left:auto; }
-  .conta{ margin-top:auto; border-top:1px solid rgba(255,255,255,.1); padding:16px 4px 4px; display:flex; flex-direction:column; gap:8px; }
-  .conta label{ font-size:12.5px; color:#cdb8c9; font-weight:600; }
-  .conta input{ background:rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.14); color:#fff; }
-  .conta input::placeholder{ color:#9d8a99; }
-  .saldo-num{ font-size:26px; font-weight:800; color:#fff; letter-spacing:-.02em; line-height:1.1; }
-  .saldo-num small{ font-size:14px; font-weight:600; color:#cdb8c9; }
-  .saldo{ font-size:12.5px; color:#cdb8c9; }
-  .btn-planos{ font-weight:700; font-size:14px; cursor:pointer; color:#2b1029; background:#e7a6d9; border:0;
-    border-radius:10px; padding:10px 12px; transition:.15s; }
-  .btn-planos:hover{ filter:brightness(1.06); }
-  .tema{ margin-top:6px; font-size:13px; font-weight:500; color:#a8949f; background:transparent;
-    border:0; padding:6px 4px; cursor:pointer; text-align:left; }
-  .tema:hover{ color:#fff; border-color:rgba(255,255,255,.3); }
+  .brand{ display:flex; align-items:center; gap:10px; padding:6px 8px 14px; }
+  .brand img{ width:28px; height:28px; border-radius:8px; background:var(--ac); }
+  .brand b{ font-weight:600; font-size:14px; display:block; line-height:1.2; }
+  .brand small{ color:var(--mut); font-size:12px; display:block; }
+  .novo-btn{ display:flex; align-items:center; justify-content:center; gap:8px; background:var(--ac); color:var(--acink);
+    border-radius:8px; height:36px; font-weight:600; margin-bottom:10px; }
+  .novo-btn svg{ width:16px; height:16px; }
+  .menu{ display:flex; flex-direction:column; gap:2px; }
+  .nv{ display:flex; align-items:center; gap:10px; height:34px; padding:0 10px; border:0; background:none; border-radius:7px;
+    color:var(--mut); font-weight:500; text-align:left; width:100%; }
+  .nv svg{ width:17px; height:17px; }
+  .nv:hover, .nv.ativo{ background:var(--sub); color:var(--ink); }
+  .nv .cnt{ margin-left:auto; font-size:12px; color:var(--faint); }
+  .conta{ margin-top:auto; border:1px solid var(--line); background:var(--panel); border-radius:10px; padding:12px;
+    display:flex; flex-direction:column; gap:8px; }
+  .conta label{ font-size:12px; color:var(--mut); font-weight:500; }
+  .conta input{ height:32px; font-size:13px; padding:0 9px; }
+  .saldo-linha{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+  .saldo-num{ font-size:20px; font-weight:600; letter-spacing:-.02em; line-height:1.1; }
+  .saldo-num small{ font-size:12.5px; font-weight:500; color:var(--mut); }
+  .saldo{ font-size:12px; color:var(--mut); }
+  .btn-planos{ height:32px; border:1px solid var(--line); background:var(--panel); border-radius:7px; font-weight:600; font-size:13px; }
+  .btn-planos:hover{ border-color:var(--ac); color:var(--ac); }
+  .tema{ display:flex; align-items:center; gap:8px; margin-top:6px; font-size:12.5px; color:var(--mut); background:none; border:0; padding:6px 8px; border-radius:7px; }
+  .tema:hover{ background:var(--sub); color:var(--ink); }
+  .tema svg{ width:15px; height:15px; }
 
-  .main{ min-width:0; padding:28px clamp(16px,3vw,40px) 60px; }
-  .view{ max-width:1180px; margin:0 auto; }
-  .cab{ display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
-  .cab h1{ font-size:clamp(24px,3vw,30px); letter-spacing:-.02em; line-height:1.12; font-weight:700; }
-  .cab p{ color:var(--mu); margin-top:4px; max-width:70ch; }
-  .selos{ display:flex; gap:6px; flex-wrap:wrap; }
-  .selo{ font-size:12px; font-weight:600; color:var(--mu); border:1px solid var(--ln); border-radius:999px; padding:4px 10px; white-space:nowrap; }
+  .main{ min-width:0; display:flex; flex-direction:column; }
+  .top{ position:sticky; top:0; z-index:20; height:52px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:12px;
+    padding:0 24px; background:color-mix(in srgb,var(--bg) 90%,transparent); backdrop-filter:blur(10px); }
+  .crumb{ color:var(--mut); font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .crumb b{ color:var(--ink); font-weight:500; }
+  .top-acoes{ margin-left:auto; display:flex; gap:8px; align-items:center; }
+  .ib{ width:32px; height:32px; border:1px solid var(--line); border-radius:8px; background:var(--panel); display:grid; place-items:center; color:var(--mut); }
+  .ib:hover{ color:var(--ink); }
+  .ib svg{ width:16px; height:16px; }
+  .marca-m{ display:none; }
+  .view{ flex:1; }
+  .page{ max-width:980px; margin:0 auto; padding:28px 28px 40px; }
+  .cab h1{ font-size:24px; font-weight:600; letter-spacing:-.02em; line-height:1.2; }
+  .cab p{ color:var(--mut); margin-top:4px; max-width:70ch; }
 
-  /* ===================== CARTÕES E CAMPOS ===================== */
-  .grid{ display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:18px; align-items:start; }
-  .card{ background:var(--s); border:1px solid var(--ln); border-radius:var(--r); padding:24px; min-width:0; }
-  .titulo{ font-weight:700; color:var(--tx); font-size:15px; margin-bottom:12px; display:flex; align-items:center; gap:9px; }
-  .num{ background:var(--ac); color:var(--acx); width:23px; height:23px; border-radius:50%; display:inline-flex;
-    align-items:center; justify-content:center; font-size:12px; font-weight:800; flex-shrink:0; }
-  input[type=email], input[type=text]{ font-family:inherit; font-size:15px; color:var(--tx); background:var(--campo);
-    border:1px solid var(--ln); border-radius:10px; padding:11px 13px; width:100%; transition:.15s; }
-  input::placeholder{ color:var(--mu2); }
-  input[type=email]:focus, input[type=text]:focus{ outline:0; border-color:var(--ac); box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent); }
+  /* ===================== CAMPOS E BOTÕES ===================== */
+  input[type=email], input[type=text]{ font:inherit; font-size:14px; color:var(--ink); background:var(--panel);
+    border:1px solid var(--line); border-radius:8px; padding:0 12px; height:38px; width:100%; transition:border-color .15s; }
+  input::placeholder{ color:var(--faint); }
+  input[type=email]:focus, input[type=text]:focus{ outline:0; border-color:var(--ac); box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent); }
+  .card{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:20px; min-width:0; }
+  .envio{ margin-top:20px; }
+  .btn{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:16px; height:42px; padding:0 18px;
+    border-radius:8px; border:1px solid var(--ac); background:var(--ac); color:var(--acink); font-weight:600; font-size:15px; transition:filter .15s; }
+  .btn:hover{ filter:brightness(1.08); }
+  .btn:disabled{ opacity:.55; cursor:default; filter:none; }
+  .link-btn{ background:none; border:0; color:var(--ac); font-weight:500; font-size:13.5px; padding:0; }
+  .link-btn:hover{ text-decoration:underline; }
+  .links{ display:flex; gap:16px; flex-wrap:wrap; margin-top:12px; }
+  .campo-link{ margin-top:12px; }
+  .opcoes{ margin:14px 0 0; display:flex; flex-wrap:wrap; gap:8px 22px; }
+  .op{ display:flex; align-items:center; gap:8px; font-size:13.5px; cursor:pointer; flex-wrap:wrap; }
+  .op input{ width:16px; height:16px; accent-color:var(--ac); flex-shrink:0; }
+  .op-dobro{ font-size:12.5px; color:var(--faint); }
+  .nota{ color:var(--faint); font-size:12.5px; margin-top:12px; }
 
-  .drop{ border:2px dashed var(--ln); border-radius:14px; padding:26px 16px; text-align:center; color:var(--mu);
-    cursor:pointer; transition:.15s; background:transparent; }
-  .drop:hover, .drop.over{ border-color:var(--ac); color:var(--tx); }
-  .drop .ico svg{ width:30px; height:30px; color:var(--ac); }
-  .drop b{ color:var(--ac); }
-  .formatos{ font-size:11.5px; color:var(--mu2); margin-top:8px; line-height:1.5; }
-  .arq{ font-weight:700; font-size:13px; color:var(--ac); margin-top:8px; }
+  .drop{ border:1.5px dashed var(--line); border-radius:12px; padding:26px 16px; text-align:center; color:var(--mut);
+    cursor:pointer; transition:.15s; display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .drop:hover, .drop.over{ border-color:var(--ac); background:var(--acbg); }
+  .drop .ico{ width:40px; height:40px; border-radius:10px; display:grid; place-items:center; background:var(--acbg); color:var(--ac); margin-bottom:4px; }
+  .drop .ico svg{ width:20px; height:20px; }
+  .drop b{ color:var(--ink); font-weight:600; }
+  .formatos{ font-size:12px; color:var(--faint); }
+  .arq{ font-weight:600; font-size:13px; color:var(--ac); }
 
-  .fila-audios{ list-style:none; margin:12px 0 0; padding:0; display:none; }
-  .fila-item{ display:flex; align-items:center; gap:8px; background:var(--s2); border:1px solid var(--ln);
-    border-radius:10px; padding:8px 10px; margin:6px 0; }
-  .fila-num{ flex:0 0 24px; height:24px; border-radius:50%; background:var(--ac); color:var(--acx);
-    font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; }
-  .fila-nome{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13.5px; font-weight:600; }
+  .fila-audios{ list-style:none; margin:12px 0 0; padding:0; display:none; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .fila-item{ display:flex; align-items:center; gap:10px; padding:8px 10px; border-top:1px solid var(--line); }
+  .fila-item:first-child{ border-top:0; }
+  .fila-num{ flex:0 0 22px; height:22px; border-radius:6px; background:var(--sub); color:var(--mut);
+    font-size:12px; font-weight:600; display:flex; align-items:center; justify-content:center; }
+  .fila-nome{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13.5px; font-weight:500; }
   .fila-acoes{ display:flex; gap:4px; }
-  .fila-mini{ border:1px solid var(--ln); background:var(--s); color:var(--tx); border-radius:8px;
-    width:32px; height:30px; cursor:pointer; font-size:12px; }
-  .fila-mini:hover{ border-color:var(--ac); }
+  .fila-mini{ border:1px solid var(--line); background:var(--panel); border-radius:6px; width:28px; height:26px; font-size:11px; color:var(--mut); }
+  .fila-mini:hover{ color:var(--ink); }
   .fila-mini:disabled{ opacity:.35; cursor:default; }
   .fila-mini.fila-rem{ color:var(--erro); }
-  .fila-dica{ display:none; font-size:12.5px; color:var(--mu); margin:8px 2px 0; }
+  .fila-dica{ display:none; font-size:12.5px; color:var(--mut); margin:8px 2px 0; }
 
-  .link-btn{ background:none; border:0; color:var(--ac); font-weight:600; font-size:14px; cursor:pointer; padding:0; }
-  .link-btn:hover{ text-decoration:underline; }
-  .links{ display:flex; gap:16px; flex-wrap:wrap; margin-top:12px; font-size:14px; }
-  .campo-link{ margin-top:14px; }
-  .passos-linha{ list-style:none; display:flex; flex-wrap:wrap; gap:6px 22px; margin-top:16px; color:var(--mu); font-size:13.5px; counter-reset:p; justify-content:center; }
-  .passos-linha li{ counter-increment:p; }
-  .passos-linha li::before{ content:counter(p) '. '; color:var(--ac); font-weight:700; }
-  .resumo-linha{ color:var(--mu); font-size:14px; margin-bottom:14px; }
-  .resumo-linha span{ color:var(--tx); font-weight:700; }
-  .nota{ color:var(--mu2); font-size:12.5px; margin-top:12px; }
-  .ou{ text-align:center; color:var(--mu2); font-weight:700; font-size:12px; letter-spacing:.06em; margin:16px 0 8px; }
-  .opcoes{ margin:14px 0 4px; display:flex; flex-direction:column; gap:10px; }
-  .op{ display:flex; align-items:center; gap:9px; font-size:14px; color:var(--tx); cursor:pointer; flex-wrap:wrap; }
-  .op input{ width:17px; height:17px; accent-color:var(--ac); flex-shrink:0; }
-  .op-dobro{ font-size:13px; color:var(--mu2); }
-
-  .btn{ width:100%; margin-top:16px; font-weight:800; font-size:16px; cursor:pointer; color:var(--acx); border:0;
-    border-radius:12px; padding:14px 20px; background:var(--ac); transition:.15s; }
-  .btn:hover{ filter:brightness(1.06); transform:translateY(-1px); }
-  .btn:disabled{ opacity:.6; cursor:default; transform:none; }
-  .btn.sec{ background:transparent; color:var(--tx); border:1px solid var(--ln); }
-
-  /* ===================== RESULTADO (transcrição + prévia) ===================== */
-  .abas{ display:inline-flex; background:var(--s2); border:1px solid var(--ln); border-radius:10px; padding:3px; gap:3px; margin-bottom:12px; }
-  .aba{ font-weight:600; font-size:13.5px; cursor:pointer; border:0; background:transparent; color:var(--mu); padding:7px 14px; border-radius:8px; }
-  .aba.ativo{ background:var(--ac); color:var(--acx); }
+  /* ===================== RESULTADO: documento + painel ===================== */
+  .docwrap{ display:grid; grid-template-columns:minmax(0,1fr) 300px; border-top:1px solid var(--line); margin-top:28px; scroll-margin-top:52px; }
+  .doc{ padding:24px 40px 40px; max-width:780px; width:100%; margin:0 auto; position:relative; }
+  .dtitle{ font-size:22px; font-weight:600; letter-spacing:-.02em; }
+  .abas{ display:flex; gap:2px; border-bottom:1px solid var(--line); margin:14px 0 8px; }
+  .aba{ border:0; background:none; padding:8px 12px; color:var(--mut); font-weight:500; border-bottom:2px solid transparent; margin-bottom:-1px; }
+  .aba.ativo{ color:var(--ink); border-bottom-color:var(--ink); }
   .aba:disabled{ opacity:.45; cursor:default; }
-  .player{ display:flex; align-items:center; gap:10px; background:var(--sd); border-radius:12px; padding:8px 10px; margin-bottom:10px; }
+  .player{ position:sticky; top:60px; z-index:5; display:flex; align-items:center; gap:10px; margin:8px 0;
+    background:color-mix(in srgb,var(--bg) 90%,transparent); backdrop-filter:blur(10px); border:1px solid var(--line); border-radius:10px; padding:6px 10px; }
   .player audio{ width:100%; height:36px; }
-  .player span{ font-size:12px; color:#e7c9e0; white-space:nowrap; }
-  .saida{ background:transparent; border:1px solid var(--ln); border-radius:12px; padding:14px 16px;
-    min-height:260px; max-height:560px; overflow:auto; font-size:14.5px; line-height:1.6; color:var(--tx); }
-  .saida.vazio{ color:var(--mu); display:flex; align-items:center; justify-content:center; text-align:center; flex-direction:column; gap:8px; }
-  .saida.vazio svg{ width:34px; height:34px; color:var(--ac); opacity:.7; }
-  .tl-linha{ display:block; padding:4px 8px; border-radius:8px; margin:0 -8px; }
+  .player span{ font-size:12px; color:var(--faint); white-space:nowrap; }
+  .saida{ min-height:200px; font-size:15px; line-height:1.65; }
+  .saida.vazio{ color:var(--faint); display:flex; align-items:center; justify-content:center; text-align:center; border:1.5px dashed var(--line); border-radius:12px; padding:20px; }
+  .tl-linha{ display:grid; grid-template-columns:32px minmax(0,1fr); gap:12px; padding:10px; margin:2px -10px; border-radius:10px; }
   .tl-linha[data-t]{ cursor:pointer; }
-  .tl-linha[data-t]:hover{ background:color-mix(in srgb,var(--hl) 60%,transparent); }
-  .tl-linha.agora{ background:var(--hl); box-shadow:inset 3px 0 var(--ac); }
-  .tempo{ font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600; color:var(--ac); margin-right:4px; }
-  .hash-linha{ margin-top:14px; padding-top:10px; border-top:1px solid var(--ln);
-    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--mu2); word-break:break-all; }
-  .hash-linha span{ color:var(--ac); }
-  .bloco-audio{ margin:0 0 14px; padding:0 0 12px; border-bottom:1px dashed var(--ln); }
+  .tl-linha[data-t]:hover{ background:var(--side); }
+  .tl-linha.agora{ background:var(--acbg); }
+  .tl-linha.sel{ box-shadow:inset 3px 0 0 var(--ac); }
+  .tl-linha .h{ display:flex; gap:10px; align-items:baseline; min-height:20px; }
+  .tl-linha .h b{ font-weight:600; font-size:13.5px; }
+  .tl-linha time{ color:var(--faint); font-size:12.5px; font-variant-numeric:tabular-nums; }
+  .tl-linha p{ margin-top:1px; overflow-wrap:anywhere; }
+  .av{ width:28px; height:28px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:600; font-size:11.5px; flex:none; }
+  .av.vazio{ background:var(--sub); }
+  .mk{ margin-left:auto; border:1px solid transparent; background:none; color:var(--faint); border-radius:6px; padding:1px 8px;
+    font-size:12px; font-weight:500; white-space:nowrap; opacity:0; transition:opacity .15s; }
+  .tl-linha:hover .mk, .tl-linha.agora .mk, .mk.on, .mk:focus-visible{ opacity:1; }
+  .mk:hover{ border-color:var(--line); color:var(--ink); }
+  .mk.on{ color:var(--ac); background:var(--acbg); }
+  @media (hover:none){ .mk{ opacity:1; } }
+  .hash-linha{ margin-top:16px; padding-top:10px; border-top:1px solid var(--line);
+    font:500 11px 'JetBrains Mono',ui-monospace,monospace; color:var(--faint); word-break:break-all; }
+  .hash-linha span{ color:var(--mut); }
+  .bloco-audio{ margin:0 0 18px; padding:0 0 14px; border-bottom:1px solid var(--line); }
   .bloco-audio:last-child{ border-bottom:0; }
-  .bloco-tit{ font-weight:700; color:var(--ac); font-size:13.5px; margin-bottom:6px; }
-  .bloco-hash{ font-weight:500; font-size:11px; color:var(--mu2); font-family:'JetBrains Mono',monospace; }
-  .bloco-audio audio{ width:100%; height:32px; margin:4px 0 6px; }
-  .previa{ width:100%; height:560px; border:1px solid var(--ln); border-radius:12px; background:#fff; }
+  .bloco-tit{ font-weight:600; font-size:14px; margin:6px 0; }
+  .bloco-hash{ font:500 11px 'JetBrains Mono',ui-monospace,monospace; color:var(--faint); }
+  .bloco-audio audio{ width:100%; height:34px; margin:4px 0 6px; }
+  .previa{ width:100%; height:640px; border:1px solid var(--line); border-radius:6px; background:#fff; box-shadow:var(--sh); margin-top:8px; }
 
-  .carregando{ display:flex; align-items:center; gap:12px; color:var(--mu); font-weight:600; font-size:14px; }
-  .spin{ width:22px; height:22px; border:3px solid var(--ln); border-top-color:var(--ac); border-radius:50%; animation:spin .8s linear infinite; flex-shrink:0; }
+  .rp{ border-left:1px solid var(--line); padding:22px 18px; background:var(--side); display:flex; flex-direction:column; gap:20px; }
+  @media(min-width:1101px){ .rp{ position:sticky; top:52px; align-self:start; max-height:calc(100vh - 52px); overflow:auto; } .rp:empty{ display:none; } }
+  .rp h4{ font-size:12.5px; font-weight:600; color:var(--faint); margin-bottom:8px; }
+  .baixar{ display:flex; flex-direction:column; gap:8px; }
+  .bx{ display:flex; align-items:center; justify-content:center; gap:8px; height:36px; padding:0 14px; border-radius:8px;
+    border:1px solid var(--line); background:var(--panel); font-weight:500; white-space:nowrap; }
+  .bx:hover:not(:disabled){ border-color:var(--ac); }
+  .bx:disabled{ opacity:.45; cursor:default; }
+  .bx-minuta{ background:var(--ac); color:var(--acink); border-color:var(--ac); font-weight:600; }
+  .bx-linha{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .bx-audio{ color:var(--ok); }
+  .bloco-baixar{ margin-top:8px; font-size:12.5px; font-weight:500; color:var(--ok); background:var(--okbg); border:0; border-radius:7px; padding:5px 10px; }
+  .spk{ display:flex; flex-direction:column; gap:8px; font-size:13px; }
+  .spk label{ display:grid; grid-template-columns:28px minmax(0,1fr) auto; align-items:center; gap:8px; }
+  .spk input{ height:32px; font-size:13px; padding:0 9px; }
+  .spk small{ color:var(--faint); font-size:12px; }
+  .opt{ display:flex; flex-direction:column; gap:8px; font-size:13px; }
+  .opt label{ display:flex; gap:8px; align-items:flex-start; cursor:pointer; }
+  .opt input{ accent-color:var(--ac); margin-top:3px; }
+  .opt small{ display:block; color:var(--faint); font-size:12px; }
+  .note{ color:var(--warn); background:var(--warnbg); border-radius:8px; padding:8px 10px; font-size:12.5px; margin-top:10px; }
+  .note b{ font-weight:600; }
+  .hint{ color:var(--faint); font-size:12px; margin-top:6px; }
+
+  .carregando{ display:flex; align-items:center; gap:12px; color:var(--mut); font-weight:500; }
+  .spin{ width:20px; height:20px; border:2.5px solid var(--line); border-top-color:var(--ac); border-radius:50%; animation:spin .8s linear infinite; flex-shrink:0; }
   @keyframes spin{ to{ transform:rotate(360deg); } }
-  .barra{ margin-top:14px; height:6px; background:var(--ln); border-radius:999px; overflow:hidden; }
+  .barra{ margin-top:14px; height:4px; background:var(--sub); border-radius:999px; overflow:hidden; }
   .barra i{ display:block; height:100%; width:40%; border-radius:999px; background:var(--ac); animation:slide 1.4s ease-in-out infinite; }
   @keyframes slide{ 0%{ margin-left:-40% } 100%{ margin-left:100% } }
 
-  .baixar{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
-  .bx{ font-weight:600; font-size:13.5px; cursor:pointer; padding:9px 13px; border-radius:9px;
-    border:1px solid var(--ln); background:var(--s); color:var(--tx); transition:.15s; }
-  .bx:hover:not(:disabled){ border-color:var(--ac); }
-  .bx:disabled{ opacity:.4; cursor:default; }
-  .bx-minuta{ background:var(--ac); color:var(--acx); border-color:var(--ac); }
-  .bx.sec{ background:transparent; }
-  .bx-audio{ color:var(--ok); border-color:var(--ok); }
-  .bloco-baixar{ display:inline-flex; align-items:center; gap:6px; margin-top:8px; font-size:12px; font-weight:700;
-    color:var(--ok); background:var(--okbg); border:1px solid var(--ok); border-radius:8px; padding:5px 10px; cursor:pointer; }
-
-  .aviso{ border:1px dashed var(--ln); border-radius:14px; padding:14px 18px; margin:18px 0 0;
-    font-size:13.5px; color:var(--mu); line-height:1.6; }
-  .aviso b{ color:var(--tx); }
-
-  .qualifica-card{ background:linear-gradient(135deg,#4a1a43,#833178); color:#fff; border-radius:16px; padding:18px 20px;
-    margin:18px 0 0; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
-  .qualifica-txt{ flex:1 1 260px; }
-  .qualifica-tit{ font-weight:800; font-size:17px; }
-  .qualifica-sub{ font-size:14px; opacity:.9; margin-top:4px; }
-  .qualifica-btn{ background:#fff; color:#833178; font-weight:800; font-size:14.5px; padding:12px 18px; border-radius:11px; white-space:nowrap; cursor:pointer; }
-
   /* ===================== CONVERSA DO WHATSAPP ===================== */
-  .como{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
-  .como div{ background:var(--s); border:1px solid var(--ln); border-radius:14px; padding:14px; }
-  .como > div > b{ display:flex; gap:8px; align-items:center; font-size:14.5px; }
-  .como > div > b i{ font-style:normal; width:24px; height:24px; border-radius:50%; background:var(--ac); color:var(--acx);
-    display:inline-grid; place-items:center; font-size:12.5px; flex:none; }
-  .como p{ color:var(--mu); font-size:13.5px; margin-top:6px; }
-  .conv-grid{ display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:18px; align-items:start; }
-  .conv-tl{ display:flex; flex-direction:column; gap:7px; max-height:640px; overflow:auto; padding:2px 4px 2px 0; }
-  .dia{ align-self:center; font-size:12px; color:var(--mu); background:var(--s2); border:1px solid var(--ln); border-radius:7px; padding:1px 10px; margin:4px 0; }
-  .sis{ align-self:center; font-size:12px; color:var(--mu2); text-align:center; max-width:90%; }
-  .bb{ max-width:86%; border-radius:12px; padding:8px 11px; background:var(--s2); border:0; font-size:14px; overflow-wrap:anywhere; }
-  .bb.eu{ align-self:flex-end; background:var(--hl); }
-  .bb small{ display:block; font-size:11.5px; color:var(--mu); margin-bottom:2px; }
-  .bb small b{ color:var(--ac); }
-  .bb .txt{ white-space:pre-wrap; }
-  .bb q{ display:block; font-style:italic; quotes:none; border-left:2px solid var(--ac); padding-left:8px; margin-top:6px; white-space:pre-wrap; }
-  .bb audio, .bb video{ width:100%; max-width:320px; margin-top:4px; display:block; }
-  .bb video{ border-radius:8px; max-height:220px; }
-  .bb img{ display:block; max-width:220px; max-height:220px; border-radius:8px; margin-top:4px; }
-  .midia-st{ display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; margin-top:6px; color:var(--mu); }
-  .midia-st.ok{ color:var(--ok); } .midia-st.erro{ color:var(--erro); } .midia-st.aviso{ color:var(--aviso); }
-  .midia-st .spin{ width:14px; height:14px; border-width:2px; }
-  .stat{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-bottom:12px; }
-  .stat div{ background:var(--s2); border:1px solid var(--ln); border-radius:10px; padding:8px 6px; text-align:center; font-size:12px; color:var(--mu); }
-  .stat b{ display:block; font-size:19px; color:var(--tx); }
-  .conv-info{ font-size:13px; color:var(--mu); margin-top:10px; }
-  .conv-info b{ color:var(--tx); }
-  .alerta{ border:1px solid var(--aviso); color:var(--aviso); background:color-mix(in srgb,var(--aviso) 10%,transparent);
-    border-radius:10px; padding:10px 12px; font-size:13.5px; margin-bottom:12px; }
-
-  /* ===================== MODAL DE PLANOS (checkout) ===================== */
-  .modal-planos{ position:fixed; inset:0; z-index:100; display:none; align-items:flex-start; justify-content:center; padding:4vh 14px 14px; }
-  .modal-planos.aberto{ display:flex; }
-  .modal-fundo{ position:absolute; inset:0; background:rgba(10,5,12,.6); backdrop-filter:blur(6px); }
-  .modal-caixa{ position:relative; width:100%; max-width:980px; background:var(--g); color:var(--tx); border:1px solid var(--ln);
-    border-radius:20px; padding:22px; max-height:92vh; overflow:auto; box-shadow:0 40px 90px -30px rgba(0,0,0,.6); animation:pop .18s ease; }
-  @keyframes pop{ from{ transform:translateY(-8px) scale(.985); opacity:0 } }
-  .modal-x{ position:absolute; top:14px; right:14px; width:36px; height:36px; border-radius:10px; border:1px solid var(--ln);
-    background:var(--s); color:var(--tx); cursor:pointer; font-size:15px; }
-  .co-head h2{ font-size:22px; letter-spacing:-.02em; }
-  .co-sub{ font-size:13.5px; color:var(--mu); margin:4px 44px 16px 0; }
-  .co-seguro{ display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:var(--ok);
-    background:var(--okbg); border:1px solid var(--ok); border-radius:999px; padding:3px 10px; margin-right:6px; }
-  .co-grid{ display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,.9fr); gap:16px; align-items:start; }
-  .co-pane{ background:var(--s); border:1px solid var(--ln); border-radius:14px; padding:16px; }
-  .co-step{ font-weight:700; margin:0 0 10px; display:flex; gap:8px; align-items:center; font-size:15px; }
-  .co-step i{ font-style:normal; width:23px; height:23px; border-radius:50%; background:var(--ac); color:var(--acx); display:inline-grid; place-items:center; font-size:12px; }
-  .co-step.dois{ margin-top:18px; }
-  .cupons{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0 4px; }
-  .cupom-info{ font-size:12.5px; font-weight:700; color:var(--ok); min-height:16px; margin:2px 2px 4px; }
-  .cupom-info.err{ color:var(--erro); }
-  .periodo-toggle, .metodo-toggle{ display:inline-flex; background:var(--s2); border:1px solid var(--ln); border-radius:10px; padding:3px; gap:3px; margin-bottom:12px; flex-wrap:wrap; }
-  .per-op, .met-op{ font-weight:600; font-size:13.5px; cursor:pointer; border:0; background:transparent; color:var(--mu); padding:8px 14px; border-radius:8px; }
-  .per-op.ativo, .met-op.ativo{ background:var(--ac); color:var(--acx); }
-  .per-op span{ color:var(--ok); font-weight:800; font-size:11.5px; }
-  .per-op.ativo span{ color:inherit; }
-  .pacotes{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
-  .pacote{ position:relative; border:1.5px solid var(--ln); border-radius:14px; padding:20px 10px 12px; text-align:center; background:var(--s2); transition:.15s; }
-  .pacote:hover{ border-color:var(--ac); }
-  .pacote.destaque{ border-color:var(--ac); background:var(--hl); }
-  .pkg-badge{ position:absolute; top:-10px; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:11px; font-weight:800;
-    color:var(--acx); background:var(--ac); padding:2px 10px; border-radius:999px; }
-  .pkg-badge.verde{ background:var(--ok); color:#0e2419; }
-  .pacote .min{ font-weight:800; font-size:24px; letter-spacing:-.02em; line-height:1.1; }
-  .pacote .min small{ font-size:14px; font-weight:600; color:var(--mu); }
-  .pacote .preco-cheio{ font-size:12.5px; color:var(--mu2); text-decoration:line-through; margin-top:6px; }
-  .pacote .preco{ font-weight:800; font-size:17px; color:var(--ac); margin-top:4px; }
-  .pacote .preco-min{ font-size:12px; color:var(--mu); margin-top:2px; }
-  .pacote .preco-obs{ font-size:11.5px; color:var(--mu2); margin-top:2px; }
-  .tag-cnb{ font-size:10.5px; font-weight:800; color:var(--ok); background:var(--okbg); border-radius:6px; padding:1px 5px; margin-left:3px; }
-  .pacote button{ width:100%; margin-top:10px; font-weight:800; font-size:14px; cursor:pointer; color:var(--acx); border:0;
-    border-radius:10px; padding:10px; background:var(--ac); }
-  .pacote:not(.destaque) button{ background:transparent; color:var(--ac); border:1px solid var(--ac); }
-  .pacote button:hover{ filter:brightness(1.06); }
-  .notas-planos{ font-size:12.5px; color:var(--mu); line-height:1.7; margin-top:12px; }
-  .notas-planos b{ color:var(--tx); }
-  .boleto-form{ display:none; margin-top:4px; }
-  .boleto-form.aberto{ display:block; }
-  .bf-aviso{ font-size:12.5px; color:var(--mu); margin-bottom:8px; }
-  .bf-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .bf-2col{ grid-column:1/-1; }
-  .resumo-vazio{ color:var(--mu); font-size:14px; }
-  .resumo-vazio ol{ margin:8px 0 0 18px; }
-  .pixbox{ text-align:center; display:none; }
-  #pixvalor{ font-weight:800; color:var(--tx); margin:2px 0 10px; font-size:16px; }
-  #pixqr{ width:200px; max-width:80%; border-radius:12px; background:#fff; padding:6px; }
-  .pixcopia{ display:flex; gap:8px; margin-top:10px; }
-  .pixcopia input{ flex:1; font-size:12.5px; }
-  .pixcopia button{ font-weight:700; font-size:13px; cursor:pointer; border:0; color:var(--acx); background:var(--ac); border-radius:10px; padding:0 14px; }
-  .boleto-abrir{ display:inline-block; font-weight:800; color:var(--acx); background:var(--ac); border-radius:11px; padding:11px 16px; }
-  #pixespera{ font-size:13px; color:var(--mu); margin-top:14px; display:flex; align-items:center; justify-content:center; gap:9px; }
-  .pixspin{ width:15px; height:15px; border:2px solid var(--ln); border-top-color:var(--ok); border-radius:50%; display:inline-block; animation:spin .8s linear infinite; }
-  .pixatualizar{ margin-top:14px; font-weight:800; font-size:14px; cursor:pointer; color:#0e2419; border:0; border-radius:11px; padding:11px 18px; background:var(--ok); }
-  #pixsucesso{ text-align:center; padding:10px; }
-  #pixsucesso .ok-ic{ font-size:40px; }
-  #pixsucesso .ok-tit{ font-weight:800; font-size:20px; margin-top:6px; }
-  #pixsucesso .ok-sub{ color:var(--mu); font-size:14px; margin-top:6px; }
-  .co-trust{ display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:14px; padding-top:12px; border-top:1px solid var(--ln); font-size:12px; color:var(--mu); }
-  .co-trust b{ color:var(--tx); }
+  .passos-linha{ list-style:none; display:flex; flex-wrap:wrap; gap:6px 22px; margin-top:14px; color:var(--mut); font-size:13px; counter-reset:p; justify-content:center; }
+  .passos-linha li{ counter-increment:p; }
+  .passos-linha li::before{ content:counter(p) '. '; color:var(--ac); font-weight:600; }
+  .conv-info{ font-size:13px; color:var(--mut); margin-top:10px; }
+  .conv-info b{ color:var(--ink); }
+  .resumo-linha{ color:var(--mut); font-size:13px; margin-bottom:12px; }
+  .resumo-linha span{ color:var(--ink); font-weight:600; }
+  .conv-tl{ display:flex; flex-direction:column; }
+  .dia{ display:flex; align-items:center; gap:12px; color:var(--faint); font-size:12.5px; font-weight:500; margin:14px 0 4px; }
+  .dia::before, .dia::after{ content:""; flex:1; height:1px; background:var(--line); }
+  .sis{ align-self:center; font-size:12px; color:var(--faint); text-align:center; max-width:90%; margin:4px 0; }
+  .msg{ display:grid; grid-template-columns:32px minmax(0,1fr); gap:12px; padding:9px 0; }
+  .msg .h{ display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+  .msg .h b{ font-weight:600; font-size:13.5px; }
+  .msg .h time{ color:var(--faint); font-size:12.5px; }
+  .msg .txt{ font-size:15px; white-space:pre-wrap; overflow-wrap:anywhere; margin-top:1px; }
+  .msg .anexo{ margin-top:6px; border:1px solid var(--line); border-radius:10px; background:var(--panel); overflow:hidden; max-width:520px; }
+  .msg .anexo audio, .msg .anexo video{ display:block; width:100%; }
+  .msg .anexo audio{ height:40px; }
+  .msg .anexo video{ max-height:260px; background:#000; }
+  .msg .anexo img{ display:block; max-width:100%; max-height:260px; }
+  .msg .anexo .pe{ padding:8px 12px; border-top:1px solid var(--line); }
+  .msg q{ display:block; quotes:none; font-size:14.5px; line-height:1.6; margin-top:6px; white-space:pre-wrap; }
+  .midia-st{ display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--faint); }
+  .midia-st.ok{ color:var(--ok); } .midia-st.erro{ color:var(--erro); } .midia-st.aviso{ color:var(--warn); }
+  .midia-st .spin{ width:13px; height:13px; border-width:2px; }
+  .alerta{ color:var(--warn); background:var(--warnbg); border-radius:8px; padding:9px 11px; font-size:13px; margin-bottom:12px; }
+  .rp .btn{ margin-top:12px; height:38px; font-size:14px; }
+  .rp .opcoes{ flex-direction:column; gap:8px; }
+  .rp .op{ flex-wrap:nowrap; align-items:flex-start; }
+  .rp .op input{ margin-top:2px; }
+  .rp input[type=text]{ height:34px; font-size:13px; }
+  .rp .hash-linha{ border:1px solid var(--line); background:var(--panel); border-radius:8px; padding:8px 10px; margin-top:0; }
+  .rp .previa-btns{ margin-top:12px; }
 
   /* ===================== MEUS ARQUIVOS ===================== */
-  .vazia-lista{ text-align:center; color:var(--mu); padding:26px 16px; }
-  .linha{ display:grid; grid-template-columns:minmax(0,1fr) 60px 92px auto; align-items:center; column-gap:14px; padding:11px 4px; border-bottom:1px solid var(--ln); }
-  .linha:last-child{ border-bottom:0; }
+  .busca{ margin:18px 0 12px; }
+  .tbl{ border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--panel); }
+  .vazia-lista{ text-align:center; color:var(--faint); padding:30px 16px; }
+  .linha{ display:grid; grid-template-columns:minmax(0,1fr) 64px 90px auto; align-items:center; column-gap:14px; padding:10px 14px; border-top:1px solid var(--line); }
+  .linha:first-child{ border-top:0; }
+  .linha:hover{ background:var(--side); }
   .play{ display:none; }
   .linha-nome{ display:flex; align-items:center; gap:8px; min-width:0; }
-  .linha .nome{ font-weight:600; font-size:14px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .ref-cliente{ flex:0 0 auto; font-size:11.5px; font-weight:600; color:var(--ac); border:1px solid var(--ln); border-radius:999px; padding:1px 8px; white-space:nowrap; }
-  .min-usado, .linha .data{ font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--mu); text-align:right; white-space:nowrap; }
+  .linha .nome{ font-weight:500; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ref-cliente{ flex:0 0 auto; font-size:12px; color:var(--mut); background:var(--sub); border-radius:999px; padding:1px 8px; white-space:nowrap; max-width:45%; overflow:hidden; text-overflow:ellipsis; }
+  .min-usado, .linha .data{ font-size:12.5px; color:var(--mut); text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .acoes{ display:flex; gap:6px; align-items:center; }
-  .mini{ font-weight:600; font-size:12.5px; cursor:pointer; border:1px solid var(--ln); background:var(--s2); color:var(--tx);
-    border-radius:8px; height:32px; padding:0 10px; display:inline-flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap; }
+  .mini{ font-weight:500; font-size:12.5px; border:1px solid var(--line); background:var(--panel); border-radius:7px; height:30px; padding:0 10px;
+    display:inline-flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap; }
   .mini:hover{ border-color:var(--ac); }
   .mini-vazio{ display:none; }
-  .mini-minuta{ background:var(--ac); color:var(--acx); border-color:var(--ac); }
-  .mini-audio{ color:var(--ok); border-color:var(--ok); }
-  .mini-del{ color:var(--erro); width:32px; padding:0; }
-  .busca{ margin-bottom:12px; }
-  .nota-24h{ font-size:12.5px; color:var(--mu); margin:10px 4px 0; }
+  .mini-minuta{ color:var(--ac); border-color:color-mix(in srgb,var(--ac) 40%,var(--line)); }
+  .mini-audio{ color:var(--ok); }
+  .mini-del{ color:var(--erro); width:30px; padding:0; }
+  .nota-24h{ font-size:12.5px; color:var(--faint); margin:10px 4px 0; }
 
-  footer{ color:var(--mu2); font-size:12.5px; line-height:1.8; margin:40px auto 0; max-width:1180px; padding-top:18px; border-top:1px solid var(--ln); }
-  footer a{ color:var(--ac); font-weight:600; }
+  footer{ color:var(--faint); font-size:12.5px; line-height:1.8; margin:20px auto 0; width:100%; max-width:980px; padding:16px 28px 28px; border-top:1px solid var(--line); }
+  footer a{ color:var(--mut); font-weight:500; text-decoration:underline; text-underline-offset:2px; }
 
   .whats-flut{ position:fixed; right:20px; bottom:20px; z-index:80; display:flex; align-items:center; gap:8px;
-    background:#1e9d55; color:#fff; font-weight:700; font-size:14px; padding:11px 16px; border-radius:999px; box-shadow:0 14px 30px -12px rgba(0,0,0,.6); }
-  .whats-flut svg{ width:22px; height:22px; }
+    background:var(--panel); color:var(--ink); border:1px solid var(--line); font-weight:500; font-size:13px; padding:10px; border-radius:999px; box-shadow:var(--sh); }
+  .whats-flut span{ display:none; }
+  .whats-flut svg{ width:20px; height:20px; color:#16a34a; }
+
+  /* ===================== COMPRA (modal) ===================== */
+  .modal-planos{ position:fixed; inset:0; z-index:100; display:none; align-items:flex-start; justify-content:center; padding:5vh 14px 14px; }
+  .modal-planos.aberto{ display:flex; }
+  .modal-fundo{ position:absolute; inset:0; background:rgba(10,10,12,.45); backdrop-filter:blur(3px); }
+  .modal-caixa{ position:relative; width:100%; max-width:920px; background:var(--bg); border:1px solid var(--line); border-radius:14px;
+    padding:24px; max-height:90vh; overflow:auto; box-shadow:0 30px 80px -20px rgba(0,0,0,.45); animation:pop .16s ease; }
+  @keyframes pop{ from{ transform:translateY(-6px); opacity:0 } }
+  .modal-x{ position:absolute; top:14px; right:14px; width:32px; height:32px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--mut); }
+  .co-head h2{ font-size:20px; font-weight:600; letter-spacing:-.02em; }
+  .co-sub{ font-size:13px; color:var(--mut); margin:4px 44px 18px 0; }
+  .co-seguro{ font-size:12px; font-weight:500; color:var(--ok); background:var(--okbg); border-radius:999px; padding:2px 9px; margin-right:6px; }
+  .co-grid{ display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .co-pane{ padding:20px; }
+  .co-pane + .co-pane{ background:var(--side); border-left:1px solid var(--line); }
+  .co-step{ font-weight:600; font-size:13.5px; margin:0 0 10px; display:flex; gap:8px; align-items:center; }
+  .co-step i{ font-style:normal; width:20px; height:20px; border-radius:50%; background:var(--sub); color:var(--mut); display:inline-grid; place-items:center; font-size:11.5px; }
+  .co-step.dois{ margin-top:20px; }
+  .periodo-toggle, .metodo-toggle{ display:inline-flex; background:var(--sub); border-radius:8px; padding:3px; gap:2px; margin-bottom:12px; flex-wrap:wrap; }
+  .per-op, .met-op{ font-weight:500; font-size:13px; border:0; background:transparent; color:var(--mut); padding:6px 12px; border-radius:6px; }
+  .per-op.ativo, .met-op.ativo{ background:var(--panel); color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.1); }
+  .per-op span{ color:var(--ok); font-weight:600; font-size:11.5px; }
+  .pacotes{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+  .pacote{ position:relative; border:1px solid var(--line); border-radius:10px; padding:18px 10px 12px; text-align:center; background:var(--panel); transition:.15s; }
+  .pacote:hover{ border-color:var(--ac); }
+  .pacote.destaque{ box-shadow:inset 0 0 0 1.5px var(--ac); border-color:var(--ac); background:var(--acbg); }
+  .pkg-badge{ position:absolute; top:-9px; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:11px; font-weight:600;
+    color:var(--acink); background:var(--ac); padding:1px 8px; border-radius:999px; }
+  .pkg-badge.verde{ background:var(--ok); color:#fff; }
+  .pacote .min{ font-weight:600; font-size:22px; letter-spacing:-.02em; line-height:1.1; }
+  .pacote .min small{ font-size:13px; font-weight:500; color:var(--mut); }
+  .pacote .preco-cheio{ font-size:12px; color:var(--faint); text-decoration:line-through; margin-top:6px; }
+  .pacote .preco{ font-weight:600; font-size:16px; margin-top:4px; }
+  .pacote .preco-min{ font-size:12px; color:var(--mut); margin-top:2px; }
+  .pacote .preco-obs{ font-size:11.5px; color:var(--faint); margin-top:2px; }
+  .tag-cnb{ font-size:10.5px; font-weight:600; color:var(--ok); background:var(--okbg); border-radius:6px; padding:1px 5px; margin-left:3px; }
+  .pacote button{ width:100%; margin-top:10px; font-weight:600; font-size:13.5px; border:1px solid var(--line); border-radius:8px; height:34px; background:var(--panel); }
+  .pacote.destaque button{ background:var(--ac); color:var(--acink); border-color:var(--ac); }
+  .pacote button:hover{ border-color:var(--ac); }
+  .cupons{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0 4px; }
+  .cupom-info{ font-size:12.5px; font-weight:500; color:var(--ok); min-height:16px; margin:2px 2px 4px; }
+  .cupom-info.err{ color:var(--erro); }
+  .notas-planos{ font-size:12px; color:var(--faint); line-height:1.7; margin-top:12px; }
+  .boleto-form{ display:none; margin-top:4px; }
+  .boleto-form.aberto{ display:block; }
+  .bf-aviso{ font-size:12.5px; color:var(--mut); margin-bottom:8px; }
+  .bf-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .bf-2col{ grid-column:1/-1; }
+  .resumo-vazio{ color:var(--mut); font-size:13.5px; }
+  .pixbox{ text-align:center; display:none; }
+  #pixvalor{ font-weight:600; margin:2px 0 10px; font-size:16px; }
+  #pixqr{ width:190px; max-width:80%; border-radius:10px; background:#fff; padding:6px; border:1px solid var(--line); }
+  .pixcopia{ display:flex; gap:8px; margin-top:10px; }
+  .pixcopia input{ flex:1; font-size:12.5px; }
+  .pixcopia button{ font-weight:600; font-size:13px; border:0; color:var(--acink); background:var(--ac); border-radius:8px; padding:0 14px; }
+  .boleto-abrir{ display:inline-block; font-weight:600; color:var(--acink); background:var(--ac); border-radius:8px; padding:10px 16px; }
+  #pixespera{ font-size:13px; color:var(--mut); margin-top:14px; display:flex; align-items:center; justify-content:center; gap:9px; }
+  .pixspin{ width:14px; height:14px; border:2px solid var(--line); border-top-color:var(--ok); border-radius:50%; display:inline-block; animation:spin .8s linear infinite; }
+  .pixatualizar{ margin-top:14px; font-weight:600; font-size:13.5px; border:1px solid var(--line); border-radius:8px; padding:9px 16px; background:var(--panel); }
+  #pixsucesso{ text-align:center; padding:10px; }
+  #pixsucesso .ok-ic{ font-size:36px; }
+  #pixsucesso .ok-tit{ font-weight:600; font-size:18px; margin-top:6px; }
+  #pixsucesso .ok-sub{ color:var(--mut); font-size:13.5px; margin-top:6px; }
+  .co-trust{ margin-top:16px; padding-top:12px; border-top:1px solid var(--line); font-size:12px; color:var(--faint); text-align:center; }
 
   /* ===================== CELULAR E TABLET ===================== */
-  @media(max-width:1020px){
-    .grid, .conv-grid, .co-grid{ grid-template-columns:minmax(0,1fr); }
-    .conv-grid > div:last-child{ order:-1; }
-    .conv-tl{ max-height:70vh; }
-    .como{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  @media(max-width:1100px){
+    .docwrap{ grid-template-columns:minmax(0,1fr); }
+    .rp{ border-left:0; border-top:1px solid var(--line); }
+    .conv .rp{ order:-1; border-top:0; border-bottom:1px solid var(--line); }
   }
   @media(max-width:860px){
     .app{ grid-template-columns:minmax(0,1fr); }
-    .side{ position:static; height:auto; padding:12px 14px; flex-direction:row; flex-wrap:wrap; align-items:center; gap:8px; }
-    .brand{ margin:0 auto 0 0; }
+    .side{ position:static; height:auto; padding:0; border:0; background:none; }
+    .side .brand, .novo-btn, .tema, .conta label{ display:none; }
     .menu{ position:fixed; left:0; right:0; bottom:0; z-index:90; flex-direction:row; justify-content:space-around; gap:0;
-      background:var(--sd); border-top:1px solid rgba(255,255,255,.1); padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px)); }
-    .nv{ flex-direction:column; gap:2px; font-size:11px; padding:6px 4px; width:auto; flex:1; text-align:center; }
-    .nv .novo{ display:none; }
-    .conta{ order:3; width:100%; margin:0; flex-direction:row; flex-wrap:wrap; align-items:center; padding:4px 0 0; border:0; }
-    .conta label{ display:none; }
-    .conta input{ flex:1 1 180px; }
-    .saldo-num{ font-size:18px; }
+      background:var(--bg); border-top:1px solid var(--line); padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px)); }
+    .nv{ flex-direction:column; gap:2px; height:auto; font-size:11px; padding:6px 2px; flex:1; justify-content:center; text-align:center; background:none !important; }
+    .nv.ativo{ color:var(--ac); }
+    .nv svg{ width:20px; height:20px; }
+    .nv .cnt{ display:none; }
+    .conta{ margin:12px 16px 0; flex-direction:row; flex-wrap:wrap; align-items:center; }
+    .conta input{ flex:1 1 170px; }
+    .conta > div{ flex:0 0 auto; }
     .saldo{ display:none; }
-    .tema{ margin:0; order:2; }
-    .main{ padding:20px 14px 110px; }
-    .whats-flut{ bottom:84px; padding:12px; }
+    .btn-planos{ padding:0 12px; }
+    .top{ padding:0 16px; }
+    .marca-m{ display:flex; align-items:center; gap:8px; font-weight:600; }
+    .marca-m img{ width:24px; height:24px; border-radius:7px; background:var(--ac); }
+    .crumb{ display:none; }
+    .page{ padding:20px 16px 24px; }
+    .doc{ padding:18px 16px 24px; }
+    .rp{ padding:18px 16px; }
+    .docwrap{ margin-top:20px; }
+    .player{ top:56px; }
+    .player span{ display:none; }
+    #contaSlotM .conta{ margin:12px 16px 0; }
+    footer{ padding:16px 16px 100px; }
+    .whats-flut{ bottom:76px; padding:10px; }
     .whats-flut span{ display:none; }
     .linha{ grid-template-columns:minmax(0,1fr) auto; row-gap:6px; }
-    .linha .data{ text-align:right; }
     .min-usado{ text-align:left; }
     .acoes{ grid-column:1/-1; flex-wrap:wrap; }
+    .co-grid{ grid-template-columns:minmax(0,1fr); }
+    .co-pane + .co-pane{ border-left:0; border-top:1px solid var(--line); }
+    .previa{ height:480px; }
   }
   @media(max-width:560px){
-    .como, .pacotes, .cupons, .bf-grid{ grid-template-columns:minmax(0,1fr); }
-    .stat{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .pacotes, .cupons, .bf-grid{ grid-template-columns:minmax(0,1fr); }
     .bf-2col{ grid-column:auto; }
-    .bb{ max-width:94%; }
-    .previa{ height:440px; }
+    .modal-caixa{ padding:18px 14px; }
   }
   @media (prefers-reduced-motion: reduce){ *{ animation:none!important; transition:none!important; } }
 </style>
@@ -366,16 +394,17 @@ HTML = r"""<!DOCTYPE html>
 <body>
 <div class="app">
   <aside class="side">
-    <a class="brand" href="#transcrever"><img src="data:image/png;base64,__AVATAR__" alt="">Serventia Voz</a>
+    <a class="brand" href="#transcrever"><img src="data:image/png;base64,__AVATAR__" alt=""><span><b>Serventia Voz</b><small>Transcrição para cartórios</small></span></a>
+    <a class="novo-btn" href="#transcrever" id="novoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nova transcrição</a>
     <nav class="menu" aria-label="Menu">
       <a class="nv" href="#transcrever" data-view="transcrever">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Transcrever</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Transcrever</a>
       <a class="nv" href="#conversa" data-view="conversa">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>Conversa do WhatsApp</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>WhatsApp</a>
       <a class="nv" href="#arquivos" data-view="arquivos">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h6l2 2h10v10H3z"/></svg>Meus arquivos</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h6l2 2h8v11H4z"/></svg>Meus arquivos<span class="cnt" id="contaArquivos"></span></a>
       <button class="nv" type="button" onclick="abrirPlanos()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Planos e saldo</button>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>Planos e saldo</button>
     </nav>
     <div class="conta">
       <label for="email">Seu e-mail</label>
@@ -383,113 +412,149 @@ HTML = r"""<!DOCTYPE html>
       <div><div class="saldo-num" id="saldoMin">— <small>min</small></div><div class="saldo" id="saldo">para ver o seu saldo</div></div>
       <button class="btn-planos" type="button" onclick="abrirPlanos()">Comprar minutos</button>
     </div>
-    <button class="tema" id="temaBtn" type="button">Tema claro</button>
+    <button class="tema" id="temaBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>Modo escuro</span></button>
   </aside>
 
   <main class="main">
+    <div class="top">
+      <a class="marca-m" href="#transcrever"><img src="data:image/png;base64,__AVATAR__" alt="">Serventia Voz</a>
+      <div class="crumb" id="crumb"></div>
+      <div class="top-acoes">
+        <button class="ib" type="button" id="temaBtnTopo" aria-label="Trocar tema claro ou escuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+      </div>
+    </div>
+
+    <div id="contaSlotM"></div>
     <!-- ===================== TRANSCREVER ===================== -->
     <section class="view" id="v-transcrever">
-      <div class="cab">
-        <div><h1>Transcrever</h1>
-          <p>Áudio, vídeo ou link do YouTube. Você recebe o texto com o tempo de cada fala e a pré-minuta da ata.</p></div>
-      </div>
-      <div class="grid">
-        <div class="card">
+      <div class="page">
+        <div class="cab"><h1>O que vamos transcrever hoje?</h1>
+          <p>Áudio, vídeo ou link do YouTube. Você recebe o texto com o tempo de cada fala e a pré-minuta da ata notarial.</p></div>
+        <div class="card envio">
           <div class="drop" id="drop">
             <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></div>
-            <div>Arraste os arquivos aqui<br>ou <b>toque para escolher</b> (pode escolher vários)</div>
-            <div class="formatos">MP3, OPUS e OGG (WhatsApp), M4A, WAV, MP4, MOV, MKV e outros</div>
+            <div><b>Arraste os arquivos aqui ou toque para escolher</b></div>
+            <div class="formatos">Pode escolher vários para uma ata só. MP3, OPUS e OGG do WhatsApp, M4A, WAV, MP4, MOV e outros.</div>
             <div class="arq" id="nomeArq"></div>
             <input type="file" id="arquivo" hidden multiple accept="audio/*,video/*,.mp3,.mp4,.wav,.aac,.m4a,.webm,.flac,.opus,.avi,.m4v,.mpeg,.mov,.ogv,.mpg,.wmv,.ogm,.ogg,.au,.wma,.aiff,.oga,.amr,.mkv">
           </div>
           <ul class="fila-audios" id="filaAudios"></ul>
           <div class="fila-dica" id="filaDica">Vários áudios viram <b>uma única ata notarial</b>, na ordem acima (use ▲▼ para mudar).</div>
-          <div class="links"><button type="button" class="link-btn" id="mostrarLink">Colar um link do YouTube</button></div>
+          <div class="links"><button type="button" class="link-btn" id="mostrarLink">Colar um link do YouTube</button><a class="link-btn" href="#conversa">Transcrever uma conversa inteira do WhatsApp</a></div>
           <input type="text" id="url" class="campo-link" placeholder="https://www.youtube.com/watch?v=..." hidden>
           <input type="text" id="referencia" style="margin-top:14px" placeholder="Referência do cliente (opcional): CPF, telefone ou nome">
           <div class="opcoes">
             <label class="op"><input type="checkbox" id="ts" checked> Marcar o tempo de cada fala</label>
-            <label class="op"><input type="checkbox" id="melhorar"> Melhorar o áudio (reduz ruídos) <span class="op-dobro">(gasta o dobro)</span></label>
+            <label class="op"><input type="checkbox" id="melhorar"> Melhorar o áudio (reduz ruídos) <span class="op-dobro">gasta o dobro</span></label>
           </div>
           <button class="btn" id="btn">Transcrever agora</button>
         </div>
+      </div>
 
-        <div class="card">
+      <div class="docwrap" id="resultado" hidden>
+        <div class="doc">
+          <h2 class="dtitle" id="docTitulo">Transcrição</h2>
           <div class="abas" role="tablist">
             <button class="aba ativo" type="button" id="abaTexto">Transcrição</button>
-            <button class="aba" type="button" id="abaPrevia" disabled>Prévia da pré-minuta</button>
+            <button class="aba" type="button" id="abaPrevia" disabled>Pré-minuta da ata</button>
           </div>
           <div class="player" id="player" hidden><audio id="audioPlayer" controls preload="metadata"></audio><span>Toque numa fala para ouvir</span></div>
           <div class="saida vazio" id="transc">A transcrição aparece aqui.</div>
           <iframe class="previa" id="previa" title="Prévia da pré-minuta" sandbox="" hidden></iframe>
+        </div>
+        <aside class="rp">
           <div class="baixar">
-            <button class="bx bx-minuta" id="bxMinuta" disabled>Baixar pré-minuta</button>
-            <button class="bx sec bx-word" id="bxWord" disabled>Word</button>
-            <button class="bx sec bx-txt" id="bxTxt" disabled>TXT</button>
-            <button class="bx sec bx-copiar" id="bxCopiar" disabled>Copiar</button>
+            <button class="bx bx-minuta" id="bxMinuta" disabled>Baixar pré-minuta (Word)</button>
+            <div class="bx-linha">
+              <button class="bx bx-word" id="bxWord" disabled>Word</button>
+              <button class="bx bx-txt" id="bxTxt" disabled>TXT</button>
+              <button class="bx bx-copiar" id="bxCopiar" disabled>Copiar</button>
+            </div>
             <button class="bx bx-audio" id="bxAudio" style="display:none">Baixar áudio melhorado</button>
           </div>
-        </div>
+          <div id="painelAta" hidden>
+            <div id="painelLocutores"></div>
+            <div style="margin-top:20px">
+              <h4>O que vai para a ata</h4>
+              <div class="opt">
+                <label><input type="radio" name="modoAta" value="todo" checked><span>Conversa inteira<small>Recomendado para prova</small></span></label>
+                <label><input type="radio" name="modoAta" value="trechos"><span>Só os trechos marcados (<span id="nMarcados">0</span>)<small>Use “Marcar para a ata” em cada fala</small></span></label>
+              </div>
+              <div class="note" id="avisoTrechos" hidden><b>Atenção:</b> ata só com trechos pode ser questionada por tirar falas do contexto e prejudicar a prova. A ata vai indicar o que foi omitido e que a íntegra fica arquivada.</div>
+            </div>
+          </div>
+        </aside>
       </div>
-
     </section>
 
     <!-- ===================== CONVERSA DO WHATSAPP ===================== -->
     <section class="view" id="v-conversa" hidden>
-      <div class="cab">
-        <div><h1>Conversa do WhatsApp</h1>
+      <div class="page" id="convEntrada">
+        <div class="cab"><h1>Conversa do WhatsApp</h1>
           <p>Envie a conversa exportada do WhatsApp. Textos, áudios, vídeos e fotos ficam na ordem, prontos para a ata.</p></div>
-      </div>
-
-      <div class="card" id="convEntrada">
-        <div class="drop" id="dropConversa">
-          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 7v6M9 10l3 3 3-3"/></svg></div>
-          <div>Arraste aqui a conversa exportada<br>ou <b>toque para escolher o arquivo</b></div>
-          <input type="file" id="arqConversa" hidden multiple accept=".zip,.txt,application/zip,text/plain,audio/*,video/*,image/*">
+        <div class="card envio">
+          <div class="drop" id="dropConversa">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 7v6M9 10l3 3 3-3"/></svg></div>
+            <div><b>Arraste aqui a conversa exportada ou toque para escolher</b></div>
+            <div class="formatos">O arquivo .zip que o WhatsApp cria (ou o .txt com os áudios)</div>
+            <input type="file" id="arqConversa" hidden multiple accept=".zip,.txt,application/zip,text/plain,audio/*,video/*,image/*">
+          </div>
+          <ol class="passos-linha" id="convComo"><li>Abra a conversa no WhatsApp</li><li>Mais › Exportar conversa › Incluir mídia</li><li>Escolha Serventia Voz (no iPhone, Salvar em Arquivos e envie aqui)</li></ol>
+          <div class="conv-info" id="convLendo" hidden><span class="spin" style="display:inline-block;vertical-align:middle;margin-right:8px;width:16px;height:16px;border-width:2px"></span>Lendo a conversa…</div>
         </div>
-        <ol class="passos-linha" id="convComo"><li>Abra a conversa no WhatsApp</li><li>Mais › Exportar conversa › Incluir mídia</li><li>Escolha Serventia Voz (no iPhone, Salvar em Arquivos e envie aqui)</li></ol>
-        <div class="conv-info" id="convLendo" hidden><span class="spin" style="display:inline-block;vertical-align:middle;margin-right:8px;width:16px;height:16px;border-width:2px"></span>Lendo a conversa…</div>
       </div>
 
-      <div class="conv-grid" id="convArea" hidden>
-        <div class="card">
-          <div class="titulo" id="convTitulo">Conversa</div>
+      <div class="docwrap conv" id="convArea" hidden style="margin-top:0;border-top:0">
+        <div class="doc">
+          <h2 class="dtitle" id="convTitulo">Conversa</h2>
+          <p class="resumo-linha" style="margin-top:6px"><span id="cMsgs">0</span> mensagens · <span id="cAud">0</span> áudios · <span id="cVid">0</span> vídeos · <span id="cImg">0</span> fotos</p>
           <div class="conv-tl" id="convTl"></div>
+          <iframe class="previa" id="convPrevia" title="Prévia da pré-minuta da conversa" sandbox="" hidden></iframe>
         </div>
-        <div>
-          <div class="card">
+        <aside class="rp">
+          <div>
             <div id="convAlertas"></div>
-            <p class="resumo-linha"><span id="cMsgs">0</span> mensagens · <span id="cAud">0</span> áudios · <span id="cVid">0</span> vídeos · <span id="cImg">0</span> fotos</p>
-            <input type="text" id="convRef" placeholder="Referência do cliente (opcional): CPF, telefone ou nome">
+            <div class="baixar">
+              <button class="bx bx-minuta" id="convMinuta">Baixar pré-minuta (Word)</button>
+              <div class="bx-linha">
+                <button class="bx" id="convPrevBtn">Ver prévia</button>
+                <button class="bx" id="convWord">Word</button>
+                <button class="bx" id="convTxt">TXT</button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h4>Transcrever áudios e vídeos</h4>
+            <input type="text" id="convRef" placeholder="Referência do cliente (opcional)">
             <div class="opcoes">
               <label class="op"><input type="checkbox" id="convTs"> Marcar o tempo dentro de cada áudio</label>
-              <label class="op"><input type="checkbox" id="convMelhorar"> Melhorar os áudios <span class="op-dobro">(gasta o dobro)</span></label>
+              <label class="op"><input type="checkbox" id="convMelhorar"> Melhorar os áudios <span class="op-dobro">gasta o dobro</span></label>
             </div>
             <button class="btn" id="convBtn">Transcrever áudios e vídeos</button>
             <div class="conv-info" id="convEstimativa"></div>
-            <div class="baixar">
-              <button class="bx bx-minuta" id="convMinuta">Baixar pré-minuta</button>
-              <button class="bx sec" id="convPrevBtn">Ver prévia</button>
-            </div>
-            <div class="links"><button type="button" class="link-btn" id="convWord">Word</button><button type="button" class="link-btn" id="convTxt">TXT</button><button type="button" class="link-btn" id="convNova">Outra conversa</button></div>
-            <p class="nota">As fotos entram com nome e hash; a descrição fica com você. Textos e fotos não saem do seu aparelho.</p>
-            <div class="hash-linha" id="convHash" hidden></div>
           </div>
-          <iframe class="previa" id="convPrevia" title="Prévia da pré-minuta da conversa" sandbox="" hidden style="margin-top:14px"></iframe>
-        </div>
+          <div>
+            <h4>Integridade (SHA-256)</h4>
+            <div class="hash-linha" id="convHash" hidden></div>
+            <p class="nota">As fotos entram com nome e hash; a descrição fica com você. Textos e fotos não saem do seu aparelho.</p>
+            <div class="links"><button type="button" class="link-btn" id="convNova">Abrir outra conversa</button></div>
+          </div>
+        </aside>
       </div>
     </section>
 
     <!-- ===================== MEUS ARQUIVOS ===================== -->
     <section class="view" id="v-arquivos" hidden>
-      <div class="cab"><div><h1>Meus arquivos</h1><p>Transcrições feitas neste aparelho.</p></div></div>
-      <div class="busca"><input type="text" id="buscaArquivos" placeholder="Buscar por referência (CPF, telefone, nome) ou nome do arquivo"></div>
-      <div class="card">
-        <div id="listaArquivos">
-          <div class="vazia-lista" id="listaVazia">Nenhum arquivo transcrito ainda.</div>
+      <div class="page">
+        <div class="cab"><h1>Meus arquivos</h1><p>Transcrições feitas neste aparelho.</p></div>
+        <div class="busca"><input type="text" id="buscaArquivos" placeholder="Buscar por referência (CPF, telefone, nome) ou nome do arquivo"></div>
+        <div class="tbl">
+          <div id="listaArquivos">
+            <div class="vazia-lista" id="listaVazia">Nenhum arquivo transcrito ainda.</div>
+          </div>
         </div>
+        <div class="nota-24h">Por segurança, os arquivos são apagados do servidor em <b>24 horas</b>. Você pode apagar antes no ✕.</div>
       </div>
-      <div class="nota-24h">Por segurança, os arquivos são apagados do servidor em <b>24 horas</b>. Você pode apagar antes no ✕.</div>
     </section>
 
     <footer>
@@ -765,18 +830,14 @@ HTML = r"""<!DOCTYPE html>
   }
 
   // ---- pr\u00e9-minuta: encaixa a transcri\u00e7\u00e3o dentro de um modelo de Ata Notarial ----
-  function baixarPreMinuta(nome, texto, hash){
-    baixarBlob(new Blob(['\ufeff', montarPreMinuta(nome, texto, hash)], {type:'application/msword'}),
+  function baixarPreMinuta(nome, texto, hash, opc){
+    baixarBlob(new Blob(['\ufeff', montarPreMinuta(nome, texto, hash, opc)], {type:'application/msword'}),
       'pre-minuta-' + nome.replace(/\.[^.]+$/,'') + '.doc');
   }
-  function montarPreMinuta(nome, texto, hash){
-    // transcri\u00e7\u00e3o em par\u00e1grafos (com destaque no tempo)
-    const trans = texto.split('\n').map(l => {
-      const m = l.match(/^\[(\d\d:\d\d)\]\s*(.*)$/);
-      if (m) return '<p style="margin:4px 0"><b>['+m[1]+']</b> '+escapar(m[2])+'</p>';
-      const t = escapar(l);
-      return t ? '<p style="margin:4px 0">'+t+'</p>' : '';
-    }).join('');
+  function montarPreMinuta(nome, texto, hash, opc){
+    // transcri\u00e7\u00e3o em par\u00e1grafos, com nomes dos locutores e trechos escolhidos (se houver)
+    const ta = transAta(texto, opc);
+    const trans = ta.html;
 
     const temHash = hash && hash.length === 64;
     const hashTxt = temHash ? hash
@@ -828,9 +889,21 @@ HTML = r"""<!DOCTYPE html>
       + '<div class="hashbox"><b>Arquivo:</b> ' + escapar(nome) + '<br>'
       +   '<b>Hash SHA-256:</b> ' + escapar(hashTxt) + '</div>'
 
-      + '<p>Passo, ent\u00e3o, \u00e0 transcri\u00e7\u00e3o do conte\u00fado sonoro:</p>'
+      + (ta.parcial
+          ? '<p>Passo, ent\u00e3o, \u00e0 transcri\u00e7\u00e3o do conte\u00fado sonoro, <b>restrita aos trechos indicados pelo(a) requerente</b>, '
+            + 'assinalando-se os trechos n\u00e3o reproduzidos:</p>'
+          : '<p>Passo, ent\u00e3o, \u00e0 transcri\u00e7\u00e3o integral do conte\u00fado sonoro:</p>')
 
       + '<div class="trans">' + (trans || '<p>[transcri\u00e7\u00e3o]</p>') + '</div>'
+
+      + (ta.parcial
+          ? '<p>Os trechos n\u00e3o reproduzidos foram omitidos a pedido do(a) requerente, que declarou estar ciente de que a '
+            + 'reprodu\u00e7\u00e3o parcial pode retirar falas do seu contexto e comprometer o valor probat\u00f3rio desta ata. '
+            + 'O arquivo original permanece \u00edntegro, podendo ser conferido pelo resumo criptogr\u00e1fico acima, '
+            + 'e a transcri\u00e7\u00e3o integral fica arquivada nesta serventia.</p>' : '')
+      + (ta.temNome
+          ? '<p>A identifica\u00e7\u00e3o dos locutores por nome foi declarada pelo(a) requerente, sob sua exclusiva '
+            + 'responsabilidade, n\u00e3o tendo sido feita por mim nem por meio t\u00e9cnico de reconhecimento de voz.</p>' : '')
 
       + '<p>NADA MAIS havia a transcrever do(s) referido(s) \u00e1udio(s). A transcri\u00e7\u00e3o '
       + 'acima reproduz fielmente o conte\u00fado sonoro apresentado, tal como por mim ouvido, '
@@ -900,6 +973,7 @@ HTML = r"""<!DOCTYPE html>
       ? arquivos.filter(f => ((f.referencia||'') + ' ' + (f.nome||'')).toLowerCase().includes(termo))
       : arquivos;
     listaArquivos.innerHTML = '';
+    const cnt = document.getElementById('contaArquivos'); if (cnt) cnt.textContent = arquivos.length || '';
     if (!lista.length){
       const vazio = document.createElement('div'); vazio.className = 'vazia-lista';
       vazio.textContent = arquivos.length
@@ -926,10 +1000,11 @@ HTML = r"""<!DOCTYPE html>
         +   (audioUuids.length ? '<button class="mini mini-audio" title="Baixar o áudio tratado (redução de ruído)">🎧 Áudio' + (audioUuids.length > 1 ? ' (' + audioUuids.length + ')' : '') + '</button>' : '<span class="mini-vazio"></span>')
         +   '<button class="mini mini-del">✕</button>'
         + '</span>';
-      linha.querySelector('.mini-word').onclick = () => baixarWord(f.nome, f.texto);
-      linha.querySelector('.mini-txt').onclick  = () => baixarTxt(f.nome, f.texto);
+      const nomesF = (f.ata && f.ata.nomes) || {};
+      linha.querySelector('.mini-word').onclick = () => baixarWord(f.nome, textoComNomes(f.texto, nomesF));
+      linha.querySelector('.mini-txt').onclick  = () => baixarTxt(f.nome, textoComNomes(f.texto, nomesF));
       linha.querySelector('.mini-minuta').onclick = () =>
-        (f.conversa ? baixarPreMinutaConversa(f.conversa) : f.partes ? baixarPreMinutaMulti(f.partes) : baixarPreMinuta(f.nome, f.texto, f.hash));
+        (f.conversa ? baixarPreMinutaConversa(f.conversa) : f.partes ? baixarPreMinutaMulti(f.partes) : baixarPreMinuta(f.nome, f.texto, f.hash, f.ata));
       const bAudio = linha.querySelector('.mini-audio');
       if (bAudio) bAudio.onclick = () => audioUuids.forEach((u, i) => setTimeout(() => baixarAudioMelhorado(u), i * 500));
       linha.querySelector('.mini-del').onclick  = async () => {
@@ -969,20 +1044,23 @@ HTML = r"""<!DOCTYPE html>
     textoAtual = texto;
     hash = hash || '';
     if (minutos == null) minutos = estimarMinutos(texto);
+    ataAtual = { nome: nome, texto: texto, hash: hash, opc: { nomes: {}, sel: [], modo: 'todo' }, reg: null };
     abrirAba('texto');
-    transc.classList.remove('vazio'); transc.innerHTML = linhasHtml(texto);
+    document.getElementById('docTitulo').textContent = nome;
+    transc.classList.remove('vazio'); transc.innerHTML = linhasHtml(texto, true);
     if (hash){
       transc.innerHTML += '<div class="hash-linha" title="Resumo criptográfico do arquivo lido">'
         + '🔒 SHA-256: <span>' + escapar(hash) + '</span></div>';
     }
     prepararPlayer(arquivoPlayer); ligarLinhas(transc, arquivoPlayer ? audioPlayer : null); arquivoPlayer = null;
-    mostrarPrevia(montarPreMinuta(nome, texto, hash));
+    mostrarPrevia(montarPreMinuta(nome, texto, hash, ataAtual.opc));
     bxWord.disabled = false; bxTxt.disabled = false; bxCopiar.disabled = false; bxMinuta.disabled = false;
-    bxWord.onclick = () => baixarWord(nome, texto);
-    bxTxt.onclick  = () => baixarTxt(nome, texto);
-    bxMinuta.onclick = () => baixarPreMinuta(nome, texto, hash);
+    const opcAtual = ataAtual.opc;
+    bxWord.onclick = () => baixarWord(nome, textoComNomes(texto, opcAtual.nomes));
+    bxTxt.onclick  = () => baixarTxt(nome, textoComNomes(texto, opcAtual.nomes));
+    bxMinuta.onclick = () => baixarPreMinuta(nome, texto, hash, opcAtual);
     bxCopiar.onclick = () => {
-      navigator.clipboard.writeText(texto);
+      navigator.clipboard.writeText(textoComNomes(texto, opcAtual.nomes));
       const antes = bxCopiar.textContent; bxCopiar.textContent = '✓ Copiado!';
       setTimeout(() => bxCopiar.textContent = antes, 1500);
     };
@@ -994,7 +1072,9 @@ HTML = r"""<!DOCTYPE html>
     }
     arquivos.unshift({ nome: nome, data: hoje(), texto: texto, minutos: minutos,
                        orderId: orderId, referencia: (referencia || ''), hash: hash,
-                       audioUuid: (audioUuid || null) });
+                       audioUuid: (audioUuid || null), ata: ataAtual.opc });
+    ataAtual.reg = arquivos[0];
+    pintarPainelAta(true);
     salvarHistorico();
     renderLista();
   }
@@ -1025,6 +1105,8 @@ HTML = r"""<!DOCTYPE html>
       '===== ÁUDIO ' + (i + 1) + ' — ' + p.nome + ' =====\n' + p.texto
     ).join('\n\n');
     textoAtual = combinado;
+    ataAtual = null; pintarPainelAta(true);
+    document.getElementById('docTitulo').textContent = 'Ata com ' + partes.length + ' áudios';
     const somaMin = partes.reduce((s, p) => s + (p.minutos || 0), 0);
 
     abrirAba('texto');
@@ -1187,7 +1269,9 @@ HTML = r"""<!DOCTYPE html>
   }
   function transcMostrarProgresso(msg){
     statusBase = msg;
+    const novo = document.getElementById('resultado').hidden;
     abrirAba('texto');
+    if (novo) setTimeout(() => document.getElementById('resultado').scrollIntoView({ behavior:'smooth', block:'start' }), 50);
     transc.classList.remove('vazio');
     transc.innerHTML = '<div class="carregando"><div class="spin"></div>'
       + '<span id="statusTxt">' + escapar(msg) + '</span></div><div class="barra"><i></i></div>';
@@ -1589,6 +1673,7 @@ HTML = r"""<!DOCTYPE html>
     if (!TELAS.includes(v)) v = 'transcrever';
     TELAS.forEach(x => { document.getElementById('v-' + x).hidden = (x !== v); });
     document.querySelectorAll('.nv[data-view]').forEach(a => a.classList.toggle('ativo', a.dataset.view === v));
+    document.getElementById('crumb').innerHTML = '<b>' + ({ transcrever:'Transcrever', conversa:'Conversa do WhatsApp', arquivos:'Meus arquivos' })[v] + '</b>';
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', mostrarTela);
@@ -1597,29 +1682,151 @@ HTML = r"""<!DOCTYPE html>
   // ---- Tema escuro / claro (fica guardado neste aparelho) ----
   const temaBtn = document.getElementById('temaBtn');
   function pintarTemaBtn(){
-    const claro = document.documentElement.getAttribute('data-tema') === 'claro';
-    temaBtn.textContent = claro ? 'Usar tema escuro' : 'Usar tema claro';
+    const escuro = document.documentElement.getAttribute('data-tema') === 'escuro';
+    temaBtn.querySelector('span').textContent = escuro ? 'Modo claro' : 'Modo escuro';
+    document.querySelector('meta[name=theme-color]').setAttribute('content', escuro ? '#0c0c0d' : '#ffffff');
   }
-  temaBtn.addEventListener('click', () => {
-    const claro = document.documentElement.getAttribute('data-tema') !== 'claro';
-    if (claro) document.documentElement.setAttribute('data-tema', 'claro');
+  function trocarTema(){
+    const escuro = document.documentElement.getAttribute('data-tema') !== 'escuro';
+    if (escuro) document.documentElement.setAttribute('data-tema', 'escuro');
     else document.documentElement.removeAttribute('data-tema');
-    try { localStorage.setItem('serventia_tema', claro ? 'claro' : 'escuro'); } catch(e){}
+    try { localStorage.setItem('serventia_tema', escuro ? 'escuro' : 'claro'); } catch(e){}
     pintarTemaBtn();
-  });
+  }
+  temaBtn.addEventListener('click', trocarTema);
+  // No celular, o e-mail e o saldo ficam logo abaixo do topo
+  (function(){
+    const conta = document.querySelector('.conta'), lugarDesk = conta.parentNode, proximo = conta.nextSibling;
+    const mq = matchMedia('(max-width:860px)');
+    function mover(){ if (mq.matches) document.getElementById('contaSlotM').appendChild(conta); else lugarDesk.insertBefore(conta, proximo); }
+    mq.addEventListener ? mq.addEventListener('change', mover) : mq.addListener(mover); mover();
+  })();
+  document.getElementById('temaBtnTopo').addEventListener('click', trocarTema);
   pintarTemaBtn();
 
   // ---- Linhas da transcrição: clicáveis e destacadas enquanto o áudio toca ----
   function segDe(t){ const p = t.split(':').map(Number);
     return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1]; }
-  function linhasHtml(texto){
-    return (texto || '').split('\n').map(l => {
-      const m = l.match(/^\[(\d{1,3}:\d\d(?::\d\d)?)\]\s*(.*)$/);
-      if (m) return '<span class="tl-linha" data-t="' + segDe(m[1]) + '"><span class="tempo">[' + m[1] + ']</span>'
-        + escapar(m[2]) + '</span>';
-      return l.trim() ? '<span class="tl-linha">' + escapar(l) + '</span>' : '';
+  // Uma fala: [tempo] Locutor N: texto  (tempo e locutor são opcionais)
+  const RE_FALA = /^(?:\[(\d{1,3}:\d\d(?::\d\d)?)\]\s*)?(?:(Locutor \d+):\s*)?([\s\S]*)$/;
+  const CORES_LOC = ['#833178', '#0e7490', '#b45309', '#4d7c0f', '#be123c', '#4338ca'];
+  function corLoc(loc){ const n = +String(loc).replace(/\D/g, '') || 1; return CORES_LOC[(n - 1) % CORES_LOC.length]; }
+  function falasDe(texto){ return (texto || '').split('\n').filter(l => l.trim()).map(l => l.match(RE_FALA)); }
+  function nomeLoc(loc){
+    const n = ataAtual && ataAtual.opc.nomes[loc];
+    return (n && n.trim()) ? n.trim() : loc;
+  }
+  function linhasHtml(texto, comMarcas){
+    return falasDe(texto).map((m, i) => {
+      const t = m[1], loc = m[2];
+      return '<div class="tl-linha"' + (t ? ' data-t="' + segDe(t) + '"' : '') + ' data-i="' + i + '">'
+        + (loc ? '<span class="av" style="background:' + corLoc(loc) + '">L' + escapar(loc.replace(/\D/g, '')) + '</span>'
+               : '<span class="av vazio"></span>')
+        + '<div><div class="h">'
+        + (loc ? '<b class="nm" data-loc="' + escapar(loc) + '">' + escapar(nomeLoc(loc)) + '</b>' : '')
+        + (t ? '<time>' + t + '</time>' : '')
+        + (comMarcas ? '<button type="button" class="mk" data-mk="' + i + '" aria-pressed="false">Marcar para a ata</button>' : '')
+        + '</div><p>' + escapar(m[3]) + '</p></div></div>';
     }).join('');
   }
+  // Troca "Locutor N:" pelo nome dado (para Word, TXT e copiar)
+  function textoComNomes(texto, nomes){
+    nomes = nomes || {};
+    return (texto || '').split('\n').map(l => l.replace(/^((?:\[[\d:]+\]\s*)?)(Locutor \d+):/, (s, a, loc) =>
+      (nomes[loc] && nomes[loc].trim()) ? a + nomes[loc].trim() + ':' : s)).join('\n');
+  }
+  // Transcrição para a ata: nomes declarados e (se escolhido) só os trechos marcados
+  function transAta(texto, opc){
+    opc = opc || {};
+    const nomes = opc.nomes || {}, sel = new Set(opc.sel || []);
+    const falas = falasDe(texto);
+    const parcial = opc.modo === 'trechos' && sel.size > 0;
+    const vistos = new Set();
+    const linha = m => {
+      let quem = '';
+      if (m[2]){
+        const nm = (nomes[m[2]] || '').trim();
+        if (nm && !vistos.has(m[2])){ vistos.add(m[2]); quem = m[2] + ' (identificado pelo(a) requerente como ' + nm + ')'; }
+        else quem = nm || m[2];
+      }
+      return '<p style="margin:4px 0">' + (m[1] ? '<b>[' + m[1] + ']</b> ' : '') + (quem ? escapar(quem) + ': ' : '') + escapar(m[3]) + '</p>';
+    };
+    const omit = (a, b) => {
+      const ta = falas[a][1], tb = b == null ? null : falas[b][1];
+      const qtd = (b == null ? falas.length : b + 1) - a;
+      let onde;
+      if (ta && b == null) onde = 'a partir de ' + ta + ' até o final';
+      else if (ta && a === b) onde = 'em ' + ta;
+      else if (ta && tb) onde = 'de ' + ta + ' a ' + tb;
+      else onde = '(' + qtd + (qtd === 1 ? ' fala' : ' falas') + ')';
+      return '<p style="margin:4px 0;font-style:italic">(…) trecho não reproduzido, ' + onde + ' (…)</p>';
+    };
+    let html = '', pulo = null;
+    falas.forEach((m, i) => {
+      if (!parcial || sel.has(i)){ if (pulo !== null){ html += omit(pulo, i - 1); pulo = null; } html += linha(m); }
+      else if (pulo === null) pulo = i;
+    });
+    if (pulo !== null) html += omit(pulo, null);
+    return { html: html, parcial: parcial, temNome: Object.values(nomes).some(v => v && v.trim()) };
+  }
+
+  // ---- Painel: dar nome aos locutores e escolher o que vai para a ata ----
+  let ataAtual = null;
+  const painelAta = document.getElementById('painelAta');
+  function pintarPainelAta(refazer){
+    if (!ataAtual){ painelAta.hidden = true; return; }
+    painelAta.hidden = false;
+    const o = ataAtual.opc;
+    if (refazer){
+      const falas = falasDe(ataAtual.texto), tam = {};
+      let total = 0;
+      falas.forEach(m => { if (m[2]){ tam[m[2]] = (tam[m[2]] || 0) + m[3].length; total += m[3].length; } });
+      const locs = Object.keys(tam).sort((a, b) => (+a.replace(/\D/g, '')) - (+b.replace(/\D/g, '')));
+      document.getElementById('painelLocutores').innerHTML = locs.length
+        ? '<h4>Locutores</h4><div class="spk">' + locs.map(l =>
+            '<label><span class="av" style="background:' + corLoc(l) + '">L' + escapar(l.replace(/\D/g, '')) + '</span>'
+            + '<input type="text" data-nome="' + escapar(l) + '" value="' + escapar(o.nomes[l] || '') + '" placeholder="' + escapar(l) + ': dar nome" maxlength="80">'
+            + '<small>' + Math.round(tam[l] / Math.max(total, 1) * 100) + '%</small></label>').join('') + '</div>'
+          + '<div class="note" id="avisoNomes" hidden><b>Atenção:</b> o nome é informação do requerente, não do áudio. Se estiver errado, a ata pode ser contestada e a prova prejudicada. A ata vai dizer que o nome foi <i>declarado pelo requerente</i>.</div>'
+          + '<div class="hint" id="dicaNomes">Só dê nome se o requerente confirmar quem fala.</div>'
+        : '';
+      painelAta.querySelectorAll('[data-nome]').forEach(inp => inp.addEventListener('change', () => {
+        o.nomes[inp.dataset.nome] = inp.value.trim(); atualizarAta();
+      }));
+      painelAta.querySelectorAll('input[name=modoAta]').forEach(r => r.checked = (r.value === o.modo));
+    }
+    const temNome = Object.values(o.nomes).some(v => v && v.trim());
+    const av = document.getElementById('avisoNomes'), di = document.getElementById('dicaNomes');
+    if (av){ av.hidden = !temNome; di.hidden = temNome; }
+    document.getElementById('nMarcados').textContent = o.sel.length;
+    document.getElementById('avisoTrechos').hidden = o.modo !== 'trechos';
+  }
+  function atualizarAta(){
+    if (!ataAtual) return;
+    const o = ataAtual.opc, sel = new Set(o.sel);
+    transc.querySelectorAll('.nm[data-loc]').forEach(b => b.textContent = nomeLoc(b.dataset.loc));
+    transc.querySelectorAll('.tl-linha[data-i]').forEach(el => {
+      const on = sel.has(+el.dataset.i), b = el.querySelector('.mk');
+      el.classList.toggle('sel', on);
+      if (b){ b.classList.toggle('on', on); b.textContent = on ? '✓ Na ata' : 'Marcar para a ata'; b.setAttribute('aria-pressed', on); }
+    });
+    painelAta.querySelectorAll('input[name=modoAta]').forEach(r => r.checked = (r.value === o.modo));
+    pintarPainelAta(false);
+    mostrarPrevia(montarPreMinuta(ataAtual.nome, ataAtual.texto, ataAtual.hash, o));
+    if (ataAtual.reg){ ataAtual.reg.ata = o; salvarHistorico(); }
+  }
+  transc.addEventListener('click', e => {
+    const b = e.target.closest('.mk'); if (!b || !ataAtual) return;
+    e.stopPropagation();
+    const o = ataAtual.opc, i = +b.dataset.mk, k = o.sel.indexOf(i);
+    if (k >= 0) o.sel.splice(k, 1); else { o.sel.push(i); o.sel.sort((a, c) => a - c); if (o.modo === 'todo' && o.sel.length === 1) o.modo = 'trechos'; }
+    if (!o.sel.length) o.modo = 'todo';
+    atualizarAta();
+  });
+  painelAta.querySelectorAll('input[name=modoAta]').forEach(r => r.addEventListener('change', () => {
+    if (!ataAtual || !r.checked) return;
+    ataAtual.opc.modo = r.value; atualizarAta();
+  }));
   const playerBox = document.getElementById('player');
   const audioPlayer = document.getElementById('audioPlayer');
   let playerUrl = null, temPlayer = false;
@@ -1633,7 +1840,8 @@ HTML = r"""<!DOCTYPE html>
   function ligarLinhas(container, audio){
     const linhas = Array.from(container.querySelectorAll('.tl-linha[data-t]'));
     if (!audio) return;
-    linhas.forEach(el => el.onclick = () => {
+    linhas.forEach(el => el.onclick = (ev) => {
+      if (ev.target.closest('.mk')) return;
       audio.currentTime = +el.dataset.t; audio.play().catch(() => {});
     });
     audio.ontimeupdate = () => {
@@ -1667,6 +1875,7 @@ HTML = r"""<!DOCTYPE html>
   function mostrarPrevia(html){ previa.srcdoc = html; abaPrevia.disabled = false; }
   function abrirAba(qual){
     const p = qual === 'previa';
+    document.getElementById('resultado').hidden = false;
     abaTexto.classList.toggle('ativo', !p); abaPrevia.classList.toggle('ativo', p);
     previa.hidden = !p; transc.hidden = p; playerBox.hidden = p || !temPlayer;
   }
@@ -1815,23 +2024,26 @@ HTML = r"""<!DOCTYPE html>
     document.getElementById('convTitulo').textContent = 'Conversa com ' + conv.nome + (per ? ' · ' + per : '');
     const dois = conv.participantes.length === 2;
     document.getElementById('convTl').innerHTML = conv.itens.map((x, i) => {
-      if (x.tipo === 'dia') return '<span class="dia">' + escapar(x.data) + '</span>';
+      if (x.tipo === 'dia') return '<div class="dia">' + escapar(x.data) + '</div>';
       if (x.tipo === 'sistema') return '<span class="sis">' + escapar(x.texto) + '</span>';
-      const eu = dois && x.autor === conv.participantes[1];
+      const pi = Math.max(0, conv.participantes.indexOf(x.autor));
       let corpo = '';
       if (x.tipo === 'texto') corpo = '<div class="txt">' + escapar(x.texto) + '</div>';
       else if (x.tipo === 'oculta') corpo = '<div class="midia-st aviso">Mídia não incluída na exportação</div>';
       else {
         const f = fileDe(x);
-        if (f && x.cat === 'audio') corpo += '<audio controls preload="none" src="' + urlDe(f) + '"></audio>';
-        else if (f && x.cat === 'video') corpo += '<video controls preload="metadata" src="' + urlDe(f) + '"></video>';
-        else if (f && x.cat === 'imagem') corpo += '<img loading="lazy" alt="" src="' + urlDe(f) + '">';
-        corpo += '<div class="midia-st" id="mst' + i + '"></div>';
+        let m = '';
+        if (f && x.cat === 'audio') m += '<audio controls preload="none" src="' + urlDe(f) + '"></audio>';
+        else if (f && x.cat === 'video') m += '<video controls preload="metadata" src="' + urlDe(f) + '"></video>';
+        else if (f && x.cat === 'imagem') m += '<img loading="lazy" alt="" src="' + urlDe(f) + '">';
+        m += '<div class="pe"><div class="midia-st" id="mst' + i + '"></div><q id="mtx' + i + '" hidden></q></div>';
+        corpo = '<div class="anexo">' + m + '</div>';
         if (x.legenda) corpo += '<div class="txt">' + escapar(x.legenda) + '</div>';
-        corpo += '<q id="mtx' + i + '" hidden></q>';
       }
-      return '<div class="bb' + (eu ? ' eu' : '') + '"><small><b>' + escapar(x.autor) + '</b> · ' + escapar(x.hora)
-        + (x.tipo === 'midia' ? ' · ' + ROT[x.cat] : '') + '</small>' + corpo + '</div>';
+      const ini = String(x.autor || '?').replace(/[^\p{L}\p{N} ]/gu, '').trim().split(/\s+/).slice(0, 2).map(s => s[0] || '').join('').toUpperCase() || '?';
+      return '<div class="msg"><span class="av" style="background:' + CORES_LOC[pi % CORES_LOC.length] + '">' + escapar(ini) + '</span><div>'
+        + '<div class="h"><b>' + escapar(x.autor) + '</b><time>' + escapar(x.hora)
+        + (x.tipo === 'midia' ? ' · ' + ROT[x.cat] : '') + '</time></div>' + corpo + '</div></div>';
     }).join('');
     conv.itens.forEach((x, i) => { if (x.tipo === 'midia') pintarStatus(i); });
 
@@ -1851,7 +2063,7 @@ HTML = r"""<!DOCTYPE html>
     const h = document.getElementById('convHash');
     h.hidden = !conv.pacoteHash;
     h.innerHTML = 'Arquivo: ' + escapar(conv.pacoteNome) + '<br>SHA-256: <span>' + escapar(conv.pacoteHash) + '</span>';
-    document.getElementById('convPrevia').hidden = true;
+    document.getElementById('convPrevia').hidden = true; document.getElementById('convTl').hidden = false;
     document.getElementById('convPrevBtn').textContent = 'Ver prévia';
     atualizarBotaoConv();
   }
@@ -2094,8 +2306,9 @@ HTML = r"""<!DOCTYPE html>
   }
   function mostrarPreviaConversa(forcar){
     const fr = document.getElementById('convPrevia'), b = document.getElementById('convPrevBtn');
-    if (!fr.hidden && !forcar){ fr.hidden = true; b.textContent = 'Ver prévia'; return; }
-    fr.srcdoc = montarPreMinutaConversa(convDados()); fr.hidden = false; b.textContent = 'Fechar prévia';
+    const tl = document.getElementById('convTl');
+    if (!fr.hidden && !forcar){ fr.hidden = true; tl.hidden = false; b.textContent = 'Ver prévia'; return; }
+    fr.srcdoc = montarPreMinutaConversa(convDados()); fr.hidden = false; tl.hidden = true; b.textContent = 'Ver conversa';
     if (!forcar) fr.scrollIntoView({ behavior:'smooth', block:'start' });
   }
   function novaConversa(limparTela){
