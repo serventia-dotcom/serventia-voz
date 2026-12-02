@@ -344,6 +344,18 @@ HTML = r"""<!DOCTYPE html>
   #pixsucesso .ok-sub{ color:var(--mut); font-size:13.5px; margin-top:6px; }
   .co-trust{ margin-top:16px; padding-top:12px; border-top:1px solid var(--line); font-size:12px; color:var(--faint); text-align:center; }
 
+  /* login por código */
+  .login-caixa{ max-width:400px; margin-top:8vh; text-align:center; }
+  .login-ic{ width:44px; height:44px; border-radius:12px; display:grid; place-items:center; background:var(--acbg); color:var(--ac); margin:4px auto 12px; }
+  .login-ic svg{ width:22px; height:22px; }
+  .login-caixa h2{ font-size:19px; font-weight:600; letter-spacing:-.01em; }
+  .login-sub{ color:var(--mut); font-size:13.5px; margin:6px 0 16px; overflow-wrap:anywhere; }
+  .login-sub b{ color:var(--ink); font-weight:600; }
+  #loginCodigo{ height:52px; text-align:center; font:600 24px/1 'JetBrains Mono',ui-monospace,monospace; letter-spacing:.35em; padding-left:.35em; }
+  .login-msg{ min-height:20px; margin-top:8px; font-size:13px; color:var(--mut); }
+  .login-msg.err{ color:var(--erro); } .login-msg.ok{ color:var(--ok); }
+  .login-caixa .btn{ margin-top:10px; }
+
   /* ===================== CELULAR E TABLET ===================== */
   @media(max-width:1100px){
     .docwrap{ grid-template-columns:minmax(0,1fr); }
@@ -656,6 +668,20 @@ HTML = r"""<!DOCTYPE html>
   </div>
 </div>
 
+<div class="modal-planos" id="modalLogin" aria-hidden="true">
+  <div class="modal-fundo" data-fechar-login></div>
+  <div class="modal-caixa login-caixa" role="dialog" aria-modal="true" aria-labelledby="loginTit">
+    <button class="modal-x" type="button" data-fechar-login aria-label="Fechar">✕</button>
+    <div class="login-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+    <h2 id="loginTit">Confirme seu e-mail</h2>
+    <p class="login-sub">Para proteger o seu saldo, enviamos um código de 6 números para <b id="loginEmail"></b>. Confira também a caixa de spam.</p>
+    <input type="text" id="loginCodigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="Código de 6 números">
+    <div class="login-msg" id="loginErro" role="status"></div>
+    <button class="btn" type="button" id="loginOk">Entrar</button>
+    <div class="links" style="justify-content:center"><button type="button" class="link-btn" id="loginReenviar">Reenviar código</button><button type="button" class="link-btn" data-fechar-login>Agora não</button></div>
+  </div>
+</div>
+
 <a class="whats-flut" id="whatsSuporte" target="_blank" rel="noopener" aria-label="Falar com o suporte no WhatsApp">
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>
   <span>Suporte</span>
@@ -677,28 +703,62 @@ HTML = r"""<!DOCTYPE html>
     } catch(e){ return null; }
   }
   function esquecerSessao(){ try { localStorage.removeItem('serventia_sessao'); } catch(e){} }
-  async function fazerLogin(){
+  // Login por código no e-mail (janela própria, no lugar do prompt do navegador)
+  async function enviarCodigo(email){
+    try {
+      const r = await fetch(SERVENTIA_API + '/api/entrar', { method:'POST',
+        headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email }) });
+      const d = await r.json().catch(() => ({}));
+      return r.ok ? null : (d.error || 'Não consegui enviar o código.');
+    } catch(e){ return 'Sem conexão. Confira a internet e toque em Reenviar código.'; }
+  }
+  let loginAberto = null;
+  function fazerLogin(){
     const email = emailEl();
-    if (!email){ alert('Informe seu e-mail.'); return false; }
-    const r1 = await fetch(SERVENTIA_API + '/api/entrar', { method:'POST',
-      headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email }) });
-    const d1 = await r1.json().catch(() => ({}));
-    if (!r1.ok){ alert(d1.error || 'Não consegui enviar o código.'); return false; }
-    for (let tent = 0; tent < 3; tent++){
-      const codigo = prompt('Para proteger seu saldo, enviamos um código de 6 dígitos para ' + email
-        + '.\nDigite o código abaixo (confira também a caixa de spam):');
-      if (codigo === null) return false;
-      const r2 = await fetch(SERVENTIA_API + '/api/confirmar', { method:'POST',
-        headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email, codigo }) });
-      const d2 = await r2.json().catch(() => ({}));
-      if (r2.ok && d2.token){
-        try { localStorage.setItem('serventia_sessao', JSON.stringify({ email, token: d2.token })); } catch(e){}
-        return true;
-      }
-      alert(d2.error || 'Código incorreto.');
-      if (/vencido/i.test(d2.error || '')) return false;
-    }
-    return false;
+    if (!email){ alert('Informe seu e-mail.'); document.getElementById('email').focus(); return Promise.resolve(false); }
+    if (loginAberto) return loginAberto;
+    loginAberto = new Promise(resolve => {
+      const m = document.getElementById('modalLogin'), inp = document.getElementById('loginCodigo'),
+            erro = document.getElementById('loginErro'), ok = document.getElementById('loginOk'),
+            reenv = document.getElementById('loginReenviar');
+      let fim = false;
+      const terminar = v => { if (fim) return; fim = true; m.classList.remove('aberto'); m.setAttribute('aria-hidden', 'true');
+        document.removeEventListener('keydown', esc); loginAberto = null; resolve(v); };
+      const esc = e => { if (e.key === 'Escape') terminar(false); };
+      document.addEventListener('keydown', esc);
+      document.getElementById('loginEmail').textContent = email;
+      inp.value = ''; erro.className = 'login-msg'; erro.textContent = 'Enviando o código…';
+      m.classList.add('aberto'); m.setAttribute('aria-hidden', 'false');
+      enviarCodigo(email).then(e => { erro.className = 'login-msg' + (e ? ' err' : ''); erro.textContent = e || ''; inp.focus(); });
+      ok.onclick = async () => {
+        const codigo = inp.value.replace(/\D/g, '');
+        if (codigo.length !== 6){ erro.className = 'login-msg err'; erro.textContent = 'Digite os 6 números do código.'; inp.focus(); return; }
+        ok.disabled = true; ok.textContent = 'Conferindo…';
+        let r2, d2 = {};
+        try {
+          r2 = await fetch(SERVENTIA_API + '/api/confirmar', { method:'POST',
+            headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email, codigo }) });
+          d2 = await r2.json().catch(() => ({}));
+        } catch(e){}
+        ok.disabled = false; ok.textContent = 'Entrar';
+        if (r2 && r2.ok && d2.token){
+          try { localStorage.setItem('serventia_sessao', JSON.stringify({ email, token: d2.token })); } catch(e){}
+          terminar(true); return;
+        }
+        erro.className = 'login-msg err';
+        erro.textContent = (d2.error || (r2 ? 'Código incorreto.' : 'Sem conexão. Tente de novo.'))
+          + (/vencido|tentativas/i.test(d2.error || '') ? ' Toque em Reenviar código.' : '');
+        inp.select();
+      };
+      inp.onkeydown = e => { if (e.key === 'Enter') ok.click(); };
+      reenv.onclick = async () => {
+        erro.className = 'login-msg'; erro.textContent = 'Enviando um novo código…';
+        const e = await enviarCodigo(email);
+        erro.className = 'login-msg' + (e ? ' err' : ' ok'); erro.textContent = e || 'Pronto, enviamos um novo código.'; inp.focus();
+      };
+      m.querySelectorAll('[data-fechar-login]').forEach(b => b.onclick = () => terminar(false));
+    });
+    return loginAberto;
   }
   // fetch para o servidor com a chave de sessão; se o servidor pedir login, faz e tenta de novo
   async function apiFetch(caminho, opcoes = {}, podeLogar = true){
@@ -1431,7 +1491,12 @@ HTML = r"""<!DOCTYPE html>
     try{
       const r = await apiFetch('/api/saldo?email=' + encodeURIComponent(emailEl()), {}, false);
       const d = await r.json();
-      if (r.status === 401){ saldoEl.textContent = 'Entre com o código do e-mail para ver o saldo'; return; }
+      if (r.status === 401){
+        document.getElementById('saldoMin').innerHTML = '— <small>min</small>';
+        saldoEl.innerHTML = '<button type="button" class="link-btn" id="btnEntrar">Entrar para ver o saldo</button>';
+        document.getElementById('btnEntrar').onclick = () => fazerLogin().then(ok => { if (ok) buscarSaldo(); });
+        return;
+      }
       if (typeof d.minutos === 'number') pintarSaldo(d.minutos, d.expira_em, d.plano);
     }catch(e){}
   }
