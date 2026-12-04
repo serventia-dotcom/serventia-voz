@@ -272,6 +272,34 @@
   .mini-del{ color:var(--erro); width:30px; padding:0; }
   .nota-24h{ font-size:12.5px; color:var(--faint); margin:10px 4px 0; }
 
+  /* ===================== EQUIPE (painel do cartório) ===================== */
+  .eq-sec{ margin-top:22px; }
+  .eq-sec h2{ font-size:15px; font-weight:600; margin-bottom:10px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .eq-sec h2 .eq-dir{ margin-left:auto; display:flex; gap:8px; align-items:center; font-weight:500; }
+  .eq-resumo{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:18px; }
+  .eq-num{ font-size:22px; font-weight:600; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+  .eq-rot{ font-size:12.5px; color:var(--mut); }
+  .eq-form{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto; gap:8px; padding:12px 14px; border-top:1px solid var(--line); background:var(--side); }
+  .eq-form .mini{ height:38px; padding:0 16px; background:var(--ac); color:var(--acink); border-color:var(--ac); font-weight:600; }
+  .eq-linha{ display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; column-gap:14px; padding:10px 14px; border-top:1px solid var(--line); }
+  .eq-linha:first-child{ border-top:0; }
+  .eq-linha .nome{ font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .eq-linha .sub{ font-size:12.5px; color:var(--mut); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .eq-linha .num{ font-size:12.5px; color:var(--mut); white-space:nowrap; font-variant-numeric:tabular-nums; text-align:right; }
+  .eq-hist{ display:grid; grid-template-columns:118px minmax(0,1fr) minmax(0,1.4fr) 70px; align-items:center; column-gap:14px; padding:9px 14px; border-top:1px solid var(--line); font-size:13px; }
+  .eq-hist:first-child{ border-top:0; }
+  .eq-hist.cab-h{ font-size:12px; color:var(--faint); font-weight:500; background:var(--side); }
+  .eq-hist span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .eq-hist .num{ text-align:right; font-variant-numeric:tabular-nums; }
+  .eq-hist .dt{ color:var(--mut); font-variant-numeric:tabular-nums; }
+  .eq-sel{ font:inherit; font-size:13px; height:32px; border:1px solid var(--line); border-radius:7px; background:var(--panel); color:var(--ink); padding:0 8px; }
+  .eq-nome{ display:flex; gap:8px; margin-top:16px; max-width:520px; }
+  .eq-nome .mini{ height:38px; }
+  .eq-aviso{ margin-top:16px; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:var(--acbg); font-size:13.5px; }
+  .eq-entrar{ text-align:center; padding:36px 20px; }
+  .eq-entrar p{ color:var(--mut); margin:6px auto 0; max-width:46ch; }
+  .eq-entrar .btn{ max-width:260px; margin:18px auto 0; }
+
   footer{ color:var(--faint); font-size:12.5px; line-height:1.8; margin:20px auto 0; width:100%; max-width:980px; padding:16px 28px 28px; border-top:1px solid var(--line); }
   footer a{ color:var(--mut); font-weight:500; text-decoration:underline; text-underline-offset:2px; }
 
@@ -480,6 +508,14 @@
     .whats-flut{ bottom:76px; padding:10px; }
     .whats-flut span{ display:none; }
     .linha{ grid-template-columns:minmax(0,1fr) auto; row-gap:6px; }
+    .eq-resumo{ gap:8px; }
+    .eq-resumo .card{ padding:12px; }
+    .eq-num{ font-size:18px; }
+    .eq-rot{ font-size:12px; }
+    .eq-form{ grid-template-columns:minmax(0,1fr); }
+    .eq-hist{ grid-template-columns:minmax(0,1fr) auto; row-gap:2px; }
+    .eq-hist .eq-arq{ grid-column:1; color:var(--mut); font-size:12.5px; }
+    .eq-hist.cab-h{ display:none; }
     .min-usado{ text-align:left; }
     .acoes{ grid-column:1/-1; flex-wrap:wrap; }
     .co-grid{ grid-template-columns:minmax(0,1fr); }
@@ -506,6 +542,8 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>WhatsApp</a>
       <a class="nv" href="#arquivos" data-view="arquivos">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h6l2 2h8v11H4z"/></svg>Meus arquivos<span class="cnt" id="contaArquivos"></span></a>
+      <a class="nv" href="#equipe" data-view="equipe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.8M21 20a6 6 0 0 0-4-5.6"/></svg>Equipe</a>
       <button class="nv" type="button" onclick="abrirPlanos()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>Planos e saldo</button>
       <button class="nv nv-dados" type="button" onclick="abrirDados()">
@@ -657,6 +695,14 @@
             <div class="links"><button type="button" class="link-btn" id="convNova">Abrir outra conversa</button></div>
           </div>
         </aside>
+      </div>
+    </section>
+
+    <!-- ===================== EQUIPE (painel do cartório) ===================== -->
+    <section class="view" id="v-equipe" hidden>
+      <div class="page">
+        <div class="cab"><h1 id="eqTitulo">Equipe</h1><p id="eqSub">Várias pessoas da serventia usando o mesmo saldo de minutos, com o histórico de quem fez cada transcrição.</p></div>
+        <div id="eqCorpo"></div>
       </div>
     </section>
 
@@ -1630,6 +1676,7 @@
         return;
       }
       if (typeof d.minutos === 'number') pintarSaldo(d.minutos, d.expira_em, d.plano);
+      if (d.equipe) saldoEl.textContent = 'saldo da equipe' + (d.equipe.nome_serventia ? ' · ' + d.equipe.nome_serventia : '');
     }catch(e){}
   }
   document.getElementById('email').addEventListener('change', buscarSaldo);
@@ -1863,6 +1910,157 @@
 
 
   // =====================================================================
+  //  EQUIPE (painel do cartório): saldo único para várias pessoas + histórico
+  // =====================================================================
+  const eqCorpo = document.getElementById('eqCorpo');
+  let eqMes = new Date().toISOString().slice(0, 7);
+  let eqDados = null;
+  const nomeMes = (m) => { const [a, n] = m.split('-').map(Number);
+    return ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][n - 1] + ' de ' + a; };
+  function dataHoraBR(s){
+    const d = new Date(String(s || '').replace(' ', 'T') + 'Z');
+    if (isNaN(d)) return s || '';
+    const p = (n) => String(n).padStart(2, '0');
+    return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function mesesOpcoes(){
+    const out = []; const d = new Date(); d.setDate(1);
+    for (let i = 0; i < 12; i++){ out.push(d.toISOString().slice(0, 7)); d.setMonth(d.getMonth() - 1); }
+    return out.map(m => '<option value="' + m + '"' + (m === eqMes ? ' selected' : '') + '>' + nomeMes(m) + '</option>').join('');
+  }
+  function eqEntrar(msg){
+    eqCorpo.innerHTML = '<div class="card eq-entrar"><b>' + escapar(msg) + '</b>'
+      + '<p>Para ver a equipe, entre com o código que chega no seu e-mail. Ninguém precisa da senha de outra pessoa: cada um usa o próprio e-mail.</p>'
+      + '<button class="btn" type="button" id="eqBtnEntrar">Entrar com código</button></div>';
+    document.getElementById('eqBtnEntrar').onclick = async () => {
+      if (!emailEl()){ alert('Digite o seu e-mail no campo "Seu e-mail" do menu.'); document.getElementById('email').focus(); return; }
+      if (await fazerLogin()){ buscarSaldo(); carregarEquipe(); }
+    };
+  }
+  async function carregarEquipe(){
+    if (!SERVENTIA_API) return;
+    if (!emailEl()){ eqEntrar('Digite o seu e-mail no menu.'); return; }
+    if (!sessaoSalva()){ eqEntrar('Entre para ver a equipe.'); return; }
+    eqCorpo.innerHTML = '<div class="vazia-lista">Carregando…</div>';
+    try {
+      const r = await apiFetch('/api/equipe?mes=' + eqMes, {}, false);
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 401){ esquecerSessao(); eqEntrar('Entre para ver a equipe.'); return; }
+      if (!r.ok) throw new Error(d.error || ('erro ' + r.status));
+      eqDados = d; pintarEquipe();
+    } catch(e){
+      eqCorpo.innerHTML = '<div class="vazia-lista">Não consegui carregar a equipe agora (' + escapar(e.message) + '). Tente de novo em instantes.</div>';
+    }
+  }
+  function nomeDe(email){
+    const d = eqDados || {};
+    if (email === d.eu) return 'Você';
+    if (d.papel === 'titular' && String(email).toLowerCase() === String(d.conta).toLowerCase()) return 'Responsável';
+    const m = (d.membros || []).find(x => x.email === email);
+    return m && m.nome ? m.nome : email;
+  }
+  function pintarEquipe(){
+    const d = eqDados, titular = d.papel === 'titular';
+    const hist = d.historico || [];
+    const total = hist.reduce((s, h) => s + (h.minutos || 0), 0);
+    document.getElementById('eqTitulo').textContent = d.nome_serventia || 'Equipe';
+    document.getElementById('eqSub').textContent = titular
+      ? 'Todos da equipe usam o seu saldo de minutos. Aqui você vê quem fez cada transcrição.'
+      : 'Você usa o saldo de minutos da serventia. Aqui estão as transcrições que você fez.';
+    let h = '';
+    if (!titular){
+      h += '<div class="eq-aviso">Você faz parte da equipe <b>' + escapar(d.nome_serventia || d.conta) + '</b>. '
+        + 'Responsável pelo saldo: ' + escapar(d.conta) + '.</div>';
+    }
+    h += '<div class="eq-resumo">'
+      + '<div class="card"><div class="eq-num">' + (d.minutos != null ? d.minutos : '—') + ' min</div><div class="eq-rot">saldo da serventia</div></div>'
+      + '<div class="card"><div class="eq-num">' + total + ' min</div><div class="eq-rot">' + (titular ? 'usados pela equipe' : 'usados por você') + ' em ' + nomeMes(eqMes).split(' de ')[0] + '</div></div>'
+      + '<div class="card"><div class="eq-num">' + hist.length + '</div><div class="eq-rot">transcrições no mês</div></div>'
+      + '</div>';
+
+    if (titular){
+      h += '<div class="eq-nome"><input type="text" id="eqNomeServ" maxlength="80" placeholder="Nome da serventia (ex.: 2º Tabelionato de Notas de Uberaba)" value="' + escapar(d.nome_serventia || '') + '">'
+        + '<button class="mini" type="button" id="eqSalvarNome">Salvar nome</button></div>';
+      // Pessoas + minutos do mês por pessoa
+      const porPessoa = {};
+      hist.forEach(x => { porPessoa[x.email] = (porPessoa[x.email] || 0) + (x.minutos || 0); });
+      const pessoas = [{ email: d.eu, nome: 'Você (responsável)', resp: true }].concat(d.membros || []);
+      h += '<div class="eq-sec"><h2>Pessoas da equipe <span class="eq-rot">' + (d.membros || []).length + ' além de você</span></h2><div class="tbl">';
+      pessoas.forEach(p => {
+        const min = porPessoa[p.email] || (p.resp ? (porPessoa[String(d.conta)] || 0) : 0);
+        h += '<div class="eq-linha"><div><div class="nome">' + escapar(p.nome || p.email) + '</div>'
+          + '<div class="sub">' + escapar(p.resp ? d.conta : p.email) + '</div></div>'
+          + '<span class="num">' + min + ' min no mês</span>'
+          + (p.resp ? '<span class="mini-vazio"></span><span></span>' : '<button class="mini mini-del" type="button" title="Remover da equipe" data-rem="' + escapar(p.email) + '">✕</button>')
+          + '</div>';
+      });
+      h += '<div class="eq-form"><input type="text" id="eqNovoNome" maxlength="80" placeholder="Nome (ex.: Maria – escrevente)">'
+        + '<input type="email" id="eqNovoEmail" placeholder="e-mail da pessoa">'
+        + '<button class="mini" type="button" id="eqAdd">Adicionar</button></div>';
+      h += '</div><div class="nota-24h">A pessoa recebe um aviso por e-mail e entra no site com o próprio e-mail. Compras feitas por qualquer pessoa da equipe caem no saldo da serventia.</div></div>';
+    }
+
+    // Histórico
+    h += '<div class="eq-sec"><h2>Histórico<span class="eq-dir"><select class="eq-sel" id="eqMesSel" aria-label="Mês">' + mesesOpcoes() + '</select>'
+      + (hist.length ? '<button class="mini" type="button" id="eqCsv">Baixar planilha</button>' : '') + '</span></h2><div class="tbl">';
+    if (!hist.length){
+      h += '<div class="vazia-lista">Nenhuma transcrição em ' + nomeMes(eqMes) + '.</div>';
+    } else {
+      h += '<div class="eq-hist cab-h"><span>Data</span><span>Quem fez</span><span>Arquivo</span><span class="num">Minutos</span></div>';
+      hist.forEach(x => {
+        h += '<div class="eq-hist"><span class="dt">' + dataHoraBR(x.criado_em) + '</span>'
+          + '<span title="' + escapar(x.email) + '">' + escapar(nomeDe(x.email)) + '</span>'
+          + '<span class="eq-arq" title="' + escapar(x.arquivo || '') + '">' + escapar(x.arquivo || '—') + '</span>'
+          + '<span class="num">' + x.minutos + (x.melhorado ? ' ✨' : '') + '</span></div>';
+      });
+    }
+    h += '</div><div class="nota-24h">O histórico guarda só data, pessoa, nome do arquivo e minutos. O áudio e o texto continuam sendo apagados do servidor em 24 horas. ✨ = com melhoria de áudio (conta em dobro).</div></div>';
+
+    if (!titular) h += '<div class="links"><button class="link-btn" type="button" id="eqSair">Sair desta equipe</button></div>';
+    eqCorpo.innerHTML = h;
+
+    document.getElementById('eqMesSel').onchange = (e) => { eqMes = e.target.value; carregarEquipe(); };
+    const bCsv = document.getElementById('eqCsv'); if (bCsv) bCsv.onclick = baixarCsvEquipe;
+    if (titular){
+      document.getElementById('eqSalvarNome').onclick = () => eqPost('/api/equipe/nome', { nome: document.getElementById('eqNomeServ').value }, 'Nome salvo.');
+      document.getElementById('eqAdd').onclick = async () => {
+        const email = document.getElementById('eqNovoEmail').value.trim();
+        const nome = document.getElementById('eqNovoNome').value.trim();
+        if (!email){ alert('Digite o e-mail da pessoa.'); return; }
+        const d2 = await eqPost('/api/equipe/adicionar', { email, nome });
+        if (d2 && d2.saldo_proprio > 0)
+          alert('Pronto. Esta pessoa tinha ' + d2.saldo_proprio + ' min no próprio e-mail. Eles ficam guardados e voltam para ela se um dia sair da equipe.');
+      };
+      eqCorpo.querySelectorAll('[data-rem]').forEach(b => b.onclick = () => {
+        const em = b.getAttribute('data-rem');
+        if (confirm('Remover ' + nomeDe(em) + ' da equipe? A pessoa deixa de usar o saldo da serventia. O histórico dela continua aqui.'))
+          eqPost('/api/equipe/remover', { email: em });
+      });
+    } else {
+      document.getElementById('eqSair').onclick = async () => {
+        if (!confirm('Sair desta equipe? Você deixa de usar o saldo da serventia.')) return;
+        if (await eqPost('/api/equipe/remover', {})) buscarSaldo();
+      };
+    }
+  }
+  document.getElementById('email').addEventListener('change', () => { if (location.hash === '#equipe') carregarEquipe(); });
+  async function eqPost(caminho, corpo, ok){
+    try {
+      const r = await apiFetch(caminho, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(corpo) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || d.error){ alert(d.error || 'Não deu certo. Tente de novo.'); return null; }
+      if (ok) alert(ok);
+      await carregarEquipe(); return d;
+    } catch(e){ alert('Sem conexão com o servidor. Tente de novo.'); return null; }
+  }
+  function baixarCsvEquipe(){
+    const q = (t) => '"' + String(t == null ? '' : t).replace(/"/g, '""') + '"';
+    const linhas = [['Data e hora', 'Quem fez', 'E-mail', 'Arquivo', 'Minutos', 'Melhoria de áudio'].map(q).join(';')];
+    (eqDados.historico || []).forEach(x => linhas.push([dataHoraBR(x.criado_em), nomeDe(x.email), x.email, x.arquivo, x.minutos, x.melhorado ? 'sim' : 'não'].map(q).join(';')));
+    baixarBlob(new Blob(['﻿' + linhas.join('\r\n')], { type:'text/csv;charset=utf-8' }), 'historico-equipe-' + eqMes + '.csv');
+  }
+
+  // =====================================================================
   //  NOVO LAYOUT: telas, tema, player sincronizado e prévia da pré-minuta
   // =====================================================================
 
@@ -1924,13 +2122,14 @@
   })();
 
   // ---- Telas (Transcrever / Conversa do WhatsApp / Meus arquivos) ----
-  const TELAS = ['transcrever', 'conversa', 'arquivos'];
+  const TELAS = ['transcrever', 'conversa', 'arquivos', 'equipe'];
   function mostrarTela(){
     let v = (location.hash || '').replace('#', '');
     if (!TELAS.includes(v)) v = 'transcrever';
     TELAS.forEach(x => { document.getElementById('v-' + x).hidden = (x !== v); });
     document.querySelectorAll('.nv[data-view]').forEach(a => a.classList.toggle('ativo', a.dataset.view === v));
-    document.getElementById('crumb').innerHTML = '<b>' + ({ transcrever:'Transcrever', conversa:'Conversa do WhatsApp', arquivos:'Meus arquivos' })[v] + '</b>';
+    document.getElementById('crumb').innerHTML = '<b>' + ({ transcrever:'Transcrever', conversa:'Conversa do WhatsApp', arquivos:'Meus arquivos', equipe:'Equipe' })[v] + '</b>';
+    if (v === 'equipe') carregarEquipe();
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', mostrarTela);
