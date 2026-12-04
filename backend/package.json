@@ -1,0 +1,11 @@
+{
+  "name": "serventia-voz-worker",
+  "private": true,
+  "description": "Backend do Serventia Voz (Cloudflare Worker)",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0"
+  }
+}

@@ -1,3 +1,5 @@
+import Anthropic from "@anthropic-ai/sdk";
+
 /**
  * Serventia Áudio e Vídeo — Backend (Cloudflare Worker)
  * ----------------------------------------------------------------------------
@@ -20,6 +22,11 @@
  *                             Ligue só DEPOIS de publicar o site novo e ativar o Resend.
  *   ADMIN_TOKEN            -> (opcional) senha para o endpoint de simulação de
  *                             aprovação (/api/simular-pagamento), usado só em teste.
+ *   ANTHROPIC_API_KEY      -> (opcional) chave da API do Claude, usada na "Ata de
+ *                             prints e fotos" (lê o texto das capturas de tela).
+ *                             Sem ela, essa tela avisa que a leitura não está ativa.
+ *   MIN_POR_IMAGEM         -> (opcional) minutos descontados do saldo por imagem
+ *                             lida (padrão: 1).
  *
  * Banco (D1): binding `DB` (ver schema.sql)
  * ----------------------------------------------------------------------------
@@ -507,6 +514,123 @@ async function auphonicMelhorar(env, arquivoBlob, arquivoNome) {
   throw new Error("Auphonic: tempo esgotado no processamento.");
 }
 
+// ---------------------------------------------------------------- ata de prints e fotos (Claude)
+// O navegador manda a imagem (já reduzida) e o Claude devolve, em JSON, o que está na
+// tela: aplicativo, contato, foto de perfil, mensagens com remetente/data/hora e uma
+// narração pronta para a ata. O hash SHA-256 é calculado no navegador, sobre o arquivo
+// ORIGINAL, e não passa por aqui.
+const MODELO_VISAO = "claude-opus-5-5";
+const IMG_TIPOS = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const IMG_MAX_BYTES = 3.5 * 1024 * 1024; // limite da API: 5 MB por imagem depois do base64
+const IMG_MAX_PARTES = 12;               // print comprido cortado em até 12 partes (cobrado como 1 imagem)
+
+const minPorImagem = (env) => {
+  const n = Number(env.MIN_POR_IMAGEM);
+  return Number.isFinite(n) && n >= 0 ? n : 1;
+};
+
+function base64DeBuffer(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+const LEITURA_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["tipo", "aplicativo", "cabecalho", "barra_de_status", "mensagens", "texto_integral",
+             "descricao_visual", "narrativa_ata", "trechos_ilegiveis"],
+  properties: {
+    tipo: { type: "string", enum: ["conversa", "publicacao", "comentarios", "perfil", "email", "outra_tela", "fotografia", "documento"] },
+    aplicativo: { type: "string" },
+    cabecalho: {
+      type: "object",
+      additionalProperties: false,
+      required: ["nome_exibido", "identificador", "foto_perfil", "status"],
+      properties: {
+        nome_exibido: { type: "string" },
+        identificador: { type: "string" },
+        foto_perfil: { type: "string" },
+        status: { type: "string" },
+      },
+    },
+    barra_de_status: { type: "string" },
+    mensagens: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["remetente", "lado", "data", "hora", "tipo", "conteudo", "observacao"],
+        properties: {
+          remetente: { type: "string" },
+          lado: { type: "string", enum: ["recebida", "enviada", "indefinido"] },
+          data: { type: "string" },
+          hora: { type: "string" },
+          tipo: { type: "string", enum: ["texto", "audio", "imagem", "video", "documento", "figurinha", "link", "apagada", "chamada", "outro"] },
+          conteudo: { type: "string" },
+          observacao: { type: "string" },
+        },
+      },
+    },
+    texto_integral: { type: "string" },
+    descricao_visual: { type: "string" },
+    narrativa_ata: { type: "string" },
+    trechos_ilegiveis: { type: "string" },
+  },
+};
+
+const LEITURA_SISTEMA = `Você auxilia um tabelião de notas brasileiro a redigir atas notariais de capturas de tela (prints) e fotografias.
+Você recebe UMA imagem e deve descrever, com fidelidade absoluta, somente o que está visível nela. O tabelião confere tudo antes de lavrar a ata.
+
+Regras de fidelidade:
+- Transcreva os textos exatamente como aparecem: mesma grafia, erros de digitação, abreviações, maiúsculas, pontuação e emojis (descreva o emoji entre colchetes quando não puder reproduzi-lo, ex.: [emoji de polegar para cima]).
+- Nunca invente, complete ou corrija nomes, números, datas, horas ou palavras. O que estiver cortado, borrado ou ilegível deve ser marcado como [ilegível] ou [cortado] e listado em "trechos_ilegiveis".
+- Não identifique pessoas reais pelo rosto. Descreva a foto de perfil apenas pelo que se vê (ex.: "fotografia de pessoa de cabelos escuros sorrindo, fundo azul"; "ícone padrão sem foto").
+- Não faça juízo de valor nem conclusões sobre autenticidade, intenção ou veracidade do conteúdo.
+
+Como preencher:
+- tipo: o tipo de tela. "fotografia" para foto comum (cena, objeto, documento fotografado com câmera).
+- aplicativo: o aplicativo ou site reconhecível (WhatsApp, Instagram, Facebook, Gmail, Outlook, Telegram, SMS etc.). Use "" se não for possível saber.
+- cabecalho: dados do topo da tela. nome_exibido = nome do contato, grupo, perfil ou remetente do e-mail; identificador = número de telefone, @usuário ou endereço de e-mail visível; foto_perfil = descrição objetiva da foto de perfil; status = "online", "visto por último...", "digitando..." ou outra informação visível. Use "" no que não aparecer.
+- barra_de_status: hora do relógio do aparelho, operadora, bateria e sinais visíveis na barra superior do celular, se houver.
+- mensagens: cada mensagem, comentário ou e-mail, na ordem em que aparece, de cima para baixo.
+  * remetente: em conversa individual do WhatsApp/Instagram, as mensagens à ESQUERDA (balões claros) são do contato do cabeçalho, use o nome_exibido; as da DIREITA (balões verdes ou coloridos) são do titular do aparelho, use "Titular do aparelho". Em grupo, use o nome que aparece acima de cada balão. Em e-mail, o remetente indicado.
+  * data: a data como exibida na tela, incluindo separadores como "Hoje", "Ontem" ou "12 de novembro de 2026". Se a mensagem estiver abaixo de um separador de data, use a data desse separador. Se nenhuma data aparecer, use "".
+  * hora: o horário exibido junto da mensagem (ex.: "14:32"). Se não aparecer, "".
+  * tipo e conteudo: para texto, o texto exato; para áudio, a duração e o que mais estiver visível (ex.: "mensagem de voz de 0:42"); para imagem/vídeo/figurinha, descreva o que se vê; para mensagem apagada, o aviso exibido. Mensagens encaminhadas, respondidas (citação) ou editadas: indique em "observacao" (ex.: "Encaminhada"; "Responde à mensagem: ..."; "Editada"). Indique também os sinais de leitura visíveis (ex.: "dois tiques azuis").
+  * Para fotografia ou tela sem mensagens, deixe a lista vazia.
+- texto_integral: todo o texto legível da imagem, na ordem de leitura, linha a linha.
+- descricao_visual: descrição objetiva dos elementos visuais relevantes (layout, imagens, fotos, ícones, cores). Para fotografia, é a descrição principal da cena.
+- narrativa_ata: um ou dois parágrafos em português formal, na terceira pessoa, prontos para a ata notarial, começando por "A imagem reproduz..." (ou "A fotografia mostra..."), dizendo de que aplicativo é a tela, com quem é a conversa (nome e identificador), a descrição da foto de perfil e o período das mensagens. NÃO repita o texto das mensagens na narrativa: elas serão reproduzidas logo depois, uma a uma.`;
+
+// "partes": uma imagem, ou várias quando um print muito comprido foi cortado no navegador.
+async function lerImagemComClaude(env, partes) {
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 2 });
+  const resp = await client.beta.messages.create({
+    model: MODELO_VISAO,
+    max_tokens: 16000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: "medium", format: { type: "json_schema", schema: LEITURA_SCHEMA } },
+    system: LEITURA_SISTEMA,
+    messages: [{
+      role: "user",
+      content: [
+        ...partes.map((p) => ({ type: "image", source: { type: "base64", media_type: p.mediaType, data: base64DeBuffer(p.bytes) } })),
+        { type: "text", text: partes.length > 1
+          ? `As ${partes.length} imagens acima são partes consecutivas de UMA MESMA captura de tela comprida, de cima para baixo, com uma pequena sobreposição entre uma parte e a seguinte. Trate-as como uma única imagem e não repita as mensagens que aparecem na sobreposição. Descreva-a para a ata notarial, seguindo as regras.`
+          : "Descreva esta imagem para a ata notarial, seguindo as regras." },
+      ],
+    }],
+  });
+  if (resp.stop_reason === "refusal") throw new Error("A IA não conseguiu ler esta imagem. Descreva-a à mão.");
+  if (resp.stop_reason === "max_tokens") throw new Error("A imagem tem texto demais para uma leitura só. Recorte-a em partes menores.");
+  const bloco = resp.content.find((b) => b.type === "text");
+  if (!bloco) throw new Error("A IA não devolveu a leitura.");
+  return JSON.parse(bloco.text);
+}
+
 // ---------------------------------------------------------------- login por código no e-mail
 // Sem login, qualquer pessoa que digitasse o e-mail de outra gastaria o saldo dela.
 // Agora: a pessoa pede um código, recebe no e-mail, digita no site e ganha uma
@@ -586,6 +710,8 @@ export default {
           email_ativo: !!env.RESEND_API_KEY,
           login_exigido: exigeLogin(env),
           pagamento_configurado: !!env.MP_ACCESS_TOKEN,
+          leitura_imagem_ativa: !!env.ANTHROPIC_API_KEY,
+          minutos_por_imagem: minPorImagem(env),
         });
       }
 
@@ -764,6 +890,39 @@ export default {
       }
 
       // Transcrever (Transkriptor) e descontar minutos
+      // Ata de prints e fotos: lê UMA imagem com o Claude e cobra MIN_POR_IMAGEM do saldo
+      if (rota === "/api/ler-imagem" && request.method === "POST") {
+        if (!env.ANTHROPIC_API_KEY)
+          return json({ error: "A leitura de imagens ainda não foi ativada no servidor." }, 503);
+        const fd = await request.formData();
+        const aut = await emailAutorizado(request, env, fd.get("email"));
+        if (aut.erro) return aut.erro;
+        const email = aut.email;
+        if (!email) return json({ error: "informe o email" }, 400);
+        const arqs = fd.getAll("imagem").filter((f) => f && typeof f !== "string");
+        if (!arqs.length) return json({ error: "envie a imagem" }, 400);
+        if (arqs.length > IMG_MAX_PARTES) return json({ error: "Imagem comprida demais. Recorte-a em partes menores." }, 413);
+        for (const f of arqs) {
+          if (!IMG_TIPOS.includes(f.type)) return json({ error: "Formato de imagem não aceito. Use JPG, PNG ou WEBP." }, 415);
+          if (f.size > IMG_MAX_BYTES) return json({ error: "Imagem grande demais (máx. 3,5 MB)." }, 413);
+        }
+        const custo = minPorImagem(env);
+        if (custo > 0 && (await saldoDe(env, email)) < custo)
+          return json({ error: "Sem saldo de minutos. Compre um pacote para continuar." }, 402);
+
+        let leitura;
+        try {
+          const partes = [];
+          for (const f of arqs) partes.push({ bytes: await f.arrayBuffer(), mediaType: f.type });
+          leitura = await lerImagemComClaude(env, partes);
+        } catch (e) {
+          // falha na leitura não é cobrada
+          return json({ error: e instanceof Anthropic.APIError ? "O serviço de leitura de imagens está indisponível agora. Tente de novo em instantes." : (e.message || "Falha ao ler a imagem.") }, 502);
+        }
+        if (custo > 0) await debitar(env, email, custo);
+        return json({ leitura, minutos_usados: custo, saldo: await saldoDe(env, email) });
+      }
+
       if (rota === "/api/transcrever" && request.method === "POST") {
         const ct = request.headers.get("content-type") || "";
         let email, comTempo = true, idioma = "pt-BR", servico = "Standard";

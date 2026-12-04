@@ -1,5 +1,5 @@
 # Gera o index.html do Serventia Voz (logos embutidos).
-# Telas: Transcrever (áudio/vídeo/YouTube), Conversa do WhatsApp (exportação inteira) e Meus arquivos.
+# Telas: Transcrever (áudio/vídeo/YouTube), Conversa do WhatsApp (exportação inteira), Prints e fotos e Meus arquivos.
 # Tema escuro (padrão) e claro. Não edite o index.html à mão: edite aqui e rode  python build_html.py
 from brand import LOGO_POSITIVO, AVATAR_BRANCO, AVATAR_ROXO, AVATAR_ROSA
 
@@ -255,6 +255,35 @@ HTML = r"""<!DOCTYPE html>
   .rp .hash-linha{ border:1px solid var(--line); background:var(--panel); border-radius:8px; padding:8px 10px; margin-top:0; }
   .rp .previa-btns{ margin-top:12px; }
 
+  /* ===================== PRINTS E FOTOS ===================== */
+  .pr-lista{ display:flex; flex-direction:column; gap:18px; margin-top:6px; }
+  .pr-item{ display:grid; grid-template-columns:150px minmax(0,1fr); gap:16px; padding:0 0 18px; border-bottom:1px solid var(--line); }
+  .pr-item:last-child{ border-bottom:0; }
+  .pr-mini{ position:relative; }
+  .pr-mini img{ display:block; width:100%; max-height:280px; object-fit:contain; object-position:top; border:1px solid var(--line); border-radius:10px; background:var(--sub); cursor:zoom-in; }
+  .pr-num{ position:absolute; top:6px; left:6px; background:var(--ac); color:var(--acink); font-weight:600; font-size:12px; border-radius:6px; padding:1px 7px; }
+  .pr-ctl{ display:flex; gap:4px; margin-top:6px; }
+  .pr-ctl button{ flex:1; border:1px solid var(--line); background:var(--panel); border-radius:6px; height:26px; font-size:11px; color:var(--mut); }
+  .pr-ctl button:hover:not(:disabled){ border-color:var(--ac); color:var(--ac); }
+  .pr-ctl button:disabled{ opacity:.4; }
+  .pr-cab{ display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+  .pr-cab b{ font-weight:600; font-size:14px; overflow-wrap:anywhere; }
+  .pr-hash{ font:500 11px 'JetBrains Mono',ui-monospace,monospace; color:var(--faint); word-break:break-all; margin-top:2px; }
+  .pr-resumo{ display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 2px; }
+  .pr-resumo:empty{ display:none; }
+  .pr-tag{ font-size:12px; background:var(--sub); color:var(--mut); border-radius:6px; padding:2px 8px; }
+  .pr-tag b{ color:var(--ink); font-weight:600; }
+  .pr-item label.pr-lbl{ display:block; font-size:12.5px; font-weight:600; color:var(--faint); margin:12px 0 4px; }
+  .pr-item textarea{ width:100%; font:inherit; font-size:14px; line-height:1.55; color:var(--ink); background:var(--panel);
+    border:1px solid var(--line); border-radius:8px; padding:9px 11px; resize:vertical; min-height:70px; }
+  .pr-item textarea.pr-msgs{ font-size:13.5px; min-height:110px; }
+  .pr-item textarea:focus{ outline:0; border-color:var(--ac); box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent); }
+  .pr-ileg{ font-size:12.5px; color:var(--warn); margin-top:6px; }
+  .pr-zoom{ position:fixed; inset:0; z-index:200; background:rgba(0,0,0,.82); display:flex; align-items:flex-start; justify-content:center; overflow:auto; padding:24px; cursor:zoom-out; }
+  .pr-zoom img{ max-width:min(100%,900px); height:auto; border-radius:8px; }
+  .pr-aviso-ia{ font-size:12.5px; color:var(--mut); background:var(--sub); border-radius:8px; padding:8px 10px; margin-top:10px; }
+  @media(max-width:560px){ .pr-item{ grid-template-columns:minmax(0,1fr); } .pr-mini img{ max-height:220px; } }
+
   /* ===================== MEUS ARQUIVOS ===================== */
   .busca{ margin:18px 0 12px; }
   .tbl{ border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--panel); }
@@ -509,6 +538,8 @@ HTML = r"""<!DOCTYPE html>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Transcrever</a>
       <a class="nv" href="#conversa" data-view="conversa">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>WhatsApp</a>
+      <a class="nv" href="#prints" data-view="prints">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Prints e fotos</a>
       <a class="nv" href="#arquivos" data-view="arquivos">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h6l2 2h8v11H4z"/></svg>Meus arquivos<span class="cnt" id="contaArquivos"></span></a>
       <button class="nv" type="button" onclick="abrirPlanos()">
@@ -660,6 +691,62 @@ HTML = r"""<!DOCTYPE html>
             <div class="hash-linha" id="convHash" hidden></div>
             <p class="nota">As fotos entram com nome e hash; a descrição fica com você. Textos e fotos não saem do seu aparelho.</p>
             <div class="links"><button type="button" class="link-btn" id="convNova">Abrir outra conversa</button></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================== PRINTS E FOTOS ===================== -->
+    <section class="view" id="v-prints" hidden>
+      <div class="page" id="prEntrada">
+        <div class="cab"><h1>Prints e fotos</h1>
+          <p>Envie capturas de tela (WhatsApp, Instagram, e-mail) ou fotos. A IA lê o texto e descreve remetente, data, hora e foto de perfil, já no formato da ata.</p></div>
+        <div class="card envio">
+          <div class="drop" id="dropPrints">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></div>
+            <div><b>Arraste os prints ou fotos aqui ou toque para escolher</b></div>
+            <div class="formatos">Pode escolher vários para uma ata só. JPG, PNG ou WEBP. Prints compridos também servem.</div>
+            <input type="file" id="arqPrints" hidden multiple accept="image/*">
+          </div>
+          <ol class="passos-linha"><li>Escolha as imagens na ordem da ata</li><li>A IA lê remetente, data, hora e texto</li><li>Confira, corrija e baixe a pré-minuta</li></ol>
+        </div>
+      </div>
+
+      <div class="docwrap conv" id="prArea" hidden style="margin-top:0;border-top:0">
+        <div class="doc">
+          <h2 class="dtitle" id="prTitulo">Imagens</h2>
+          <p class="resumo-linha" style="margin-top:6px">A leitura da IA é um rascunho: confira cada nome, data e hora com a imagem antes de baixar.</p>
+          <div class="pr-lista" id="prLista"></div>
+          <iframe class="previa" id="prPrevia" title="Prévia da pré-minuta dos prints" sandbox="" hidden></iframe>
+        </div>
+        <aside class="rp">
+          <div>
+            <div class="baixar">
+              <button class="bx bx-minuta" id="prMinuta">Baixar pré-minuta (Word)</button>
+              <div class="bx-linha" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+                <button class="bx" id="prPrevBtn">Ver prévia</button>
+                <button class="bx" id="prTxt">TXT</button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h4>Ler as imagens com IA</h4>
+            <input type="text" id="prRef" placeholder="Referência do cliente (opcional)">
+            <button class="btn" id="prBtn">Ler imagens com IA</button>
+            <div class="conv-info" id="prEstimativa"></div>
+            <div class="pr-aviso-ia" id="prAvisoIA" hidden></div>
+          </div>
+          <div>
+            <h4>Como as imagens chegaram</h4>
+            <div class="opt">
+              <label><input type="radio" name="prOrigem" value="arquivos" checked><span>Arquivos entregues pelo requerente<small>Prints já salvos, enviados por e-mail, pen drive etc.</small></span></label>
+              <label><input type="radio" name="prOrigem" value="aparelho"><span>Capturadas por mim no aparelho<small>As telas foram abertas e capturadas na minha presença</small></span></label>
+            </div>
+          </div>
+          <div>
+            <h4>Integridade (SHA-256)</h4>
+            <p class="nota" style="margin-top:0">O hash de cada imagem é calculado aqui no seu aparelho, sobre o arquivo original, e vai para a ata.</p>
+            <div class="links" style="flex-direction:column;align-items:flex-start;gap:8px"><button type="button" class="link-btn" id="prMais">Adicionar mais imagens</button><button type="button" class="link-btn" id="prNova">Começar de novo</button></div>
           </div>
         </aside>
       </div>
@@ -1169,7 +1256,7 @@ HTML = r"""<!DOCTYPE html>
       const vazio = document.createElement('div'); vazio.className = 'vazia-lista';
       vazio.textContent = arquivos.length
         ? 'Nenhum arquivo encontrado para essa busca.'
-        : 'Nenhum arquivo transcrito ainda. Comece em Transcrever ou em Conversa do WhatsApp.';
+        : 'Nenhum arquivo transcrito ainda. Comece em Transcrever, WhatsApp ou Prints e fotos.';
       listaArquivos.appendChild(vazio); return;
     }
     lista.forEach(f => listaArquivos.appendChild(criarLinha(f)));
@@ -1201,10 +1288,10 @@ HTML = r"""<!DOCTYPE html>
         +   '<button class="mini mini-del">✕</button>'
         + '</span>';
       const nomesF = (f.ata && f.ata.nomes) || {};
-      linha.querySelector('.mini-word').onclick = () => baixarWord(f.nome, textoComNomes(f.texto, nomesF));
+      linha.querySelector('.mini-word').onclick = () => f.prints ? baixarPreMinutaPrints(f.prints) : baixarWord(f.nome, textoComNomes(f.texto, nomesF));
       linha.querySelector('.mini-txt').onclick  = () => baixarTxt(f.nome, textoComNomes(f.texto, nomesF));
       linha.querySelector('.mini-minuta').onclick = () =>
-        (f.conversa ? baixarPreMinutaConversa(f.conversa) : f.partes ? baixarPreMinutaMulti(f.partes) : baixarPreMinuta(f.nome, f.texto, f.hash, f.ata));
+        (f.prints ? baixarPreMinutaPrints(f.prints) : f.conversa ? baixarPreMinutaConversa(f.conversa) : f.partes ? baixarPreMinutaMulti(f.partes) : baixarPreMinuta(f.nome, f.texto, f.hash, f.ata));
       const bAudio = linha.querySelector('.mini-audio');
       if (bAudio) bAudio.onclick = () => audioUuids.forEach((u, i) => setTimeout(() => baixarAudioMelhorado(u), i * 500));
       linha.querySelector('.mini-del').onclick  = async () => {
@@ -1929,13 +2016,13 @@ HTML = r"""<!DOCTYPE html>
   })();
 
   // ---- Telas (Transcrever / Conversa do WhatsApp / Meus arquivos) ----
-  const TELAS = ['transcrever', 'conversa', 'arquivos'];
+  const TELAS = ['transcrever', 'conversa', 'prints', 'arquivos'];
   function mostrarTela(){
     let v = (location.hash || '').replace('#', '');
     if (!TELAS.includes(v)) v = 'transcrever';
     TELAS.forEach(x => { document.getElementById('v-' + x).hidden = (x !== v); });
     document.querySelectorAll('.nv[data-view]').forEach(a => a.classList.toggle('ativo', a.dataset.view === v));
-    document.getElementById('crumb').innerHTML = '<b>' + ({ transcrever:'Transcrever', conversa:'Conversa do WhatsApp', arquivos:'Meus arquivos' })[v] + '</b>';
+    document.getElementById('crumb').innerHTML = '<b>' + ({ transcrever:'Transcrever', conversa:'Conversa do WhatsApp', prints:'Prints e fotos', arquivos:'Meus arquivos' })[v] + '</b>';
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', mostrarTela);
@@ -2593,6 +2680,355 @@ HTML = r"""<!DOCTYPE html>
   dropConv.addEventListener('drop', e => { e.preventDefault(); dropConv.classList.remove('over'); importarConversa(e.dataTransfer.files); });
   inputConv.addEventListener('change', () => { const f = Array.from(inputConv.files); inputConv.value = ''; importarConversa(f); });
 
+  // =====================================================================
+  //  PRINTS E FOTOS: a IA lê cada imagem; o hash é calculado aqui, no arquivo original
+  // =====================================================================
+  const pr = { id: 0, itens: [], seq: 0, lendo: false };
+  let prStatus = null;               // resposta de /api/status (leitura ativa? minutos por imagem?)
+  const prEntrada = document.getElementById('prEntrada');
+  const prArea = document.getElementById('prArea');
+  const prLista = document.getElementById('prLista');
+  const prBtn = document.getElementById('prBtn');
+  const inputPr = document.getElementById('arqPrints');
+  const minPorImg = () => (prStatus && Number.isFinite(prStatus.minutos_por_imagem)) ? prStatus.minutos_por_imagem : 1;
+
+  async function carregarStatusPrints(){
+    if (prStatus || !SERVENTIA_API) return;
+    try { const r = await fetch(SERVENTIA_API + '/api/status'); prStatus = await r.json(); } catch(e){ prStatus = null; }
+    atualizarBotaoPrints();
+  }
+
+  async function adicionarPrints(lista){
+    const files = Array.from(lista || []).filter(f => /^image\//.test(f.type) || catDe(f.name) === 'imagem');
+    if (!files.length){ alert('Escolha arquivos de imagem (JPG, PNG, WEBP).'); return; }
+    if (!pr.itens.length) pr.id = Date.now();
+    for (const f of files){
+      const it = { id: ++pr.seq, file: f, nome: f.name || ('imagem-' + pr.seq + '.jpg'), tamanho: f.size,
+        url: URL.createObjectURL(f), hash: '', status: 'pendente', erro: '', leitura: null, narrativa: '', conteudo: '' };
+      pr.itens.push(it);
+      it.hash = await hashArquivo(f);
+    }
+    prEntrada.hidden = true; prArea.hidden = false;
+    document.getElementById('prPrevia').hidden = true; prLista.hidden = false;
+    document.getElementById('prPrevBtn').textContent = 'Ver prévia';
+    renderPrints(); carregarStatusPrints();
+  }
+
+  const ROT_TIPO = { conversa:'Conversa', publicacao:'Publicação', comentarios:'Comentários', perfil:'Perfil',
+    email:'E-mail', outra_tela:'Tela', fotografia:'Fotografia', documento:'Documento' };
+  function resumoLeitura(l){
+    if (!l) return '';
+    const c = l.cabecalho || {}, t = [];
+    if (l.aplicativo) t.push('<span class="pr-tag"><b>' + escapar(l.aplicativo) + '</b></span>');
+    if (l.tipo) t.push('<span class="pr-tag">' + escapar(ROT_TIPO[l.tipo] || l.tipo) + '</span>');
+    if (c.nome_exibido) t.push('<span class="pr-tag">Contato: <b>' + escapar(c.nome_exibido) + '</b></span>');
+    if (c.identificador) t.push('<span class="pr-tag">' + escapar(c.identificador) + '</span>');
+    const n = (l.mensagens || []).length;
+    if (n) t.push('<span class="pr-tag">' + n + ' mensage' + (n > 1 ? 'ns' : 'm') + '</span>');
+    return t.join('');
+  }
+  function stPrint(it){
+    if (it.status === 'lendo') return '<span class="midia-st"><span class="spin"></span>Lendo a imagem…</span>';
+    if (it.status === 'ok') return '<span class="midia-st ok">Lida pela IA. Confira com a imagem.</span>';
+    if (it.status === 'erro') return '<span class="midia-st erro">' + escapar(it.erro || 'Não foi possível ler.') + '</span>';
+    return '<span class="midia-st">Aguardando leitura</span>';
+  }
+  function htmlPrint(it, i){
+    const ult = pr.itens.length - 1;
+    return '<div class="pr-mini"><img alt="Imagem ' + (i + 1) + '" src="' + it.url + '" data-zoom="' + i + '"><span class="pr-num">' + (i + 1) + '</span>'
+      + '<div class="pr-ctl"><button type="button" data-ac="sobe" ' + (i === 0 || pr.lendo ? 'disabled' : '') + ' aria-label="Subir">▲</button>'
+      + '<button type="button" data-ac="desce" ' + (i === ult || pr.lendo ? 'disabled' : '') + ' aria-label="Descer">▼</button>'
+      + '<button type="button" data-ac="tira" ' + (pr.lendo ? 'disabled' : '') + ' aria-label="Remover">✕</button></div></div>'
+      + '<div><div class="pr-cab"><b>' + escapar(it.nome) + '</b>' + stPrint(it) + '</div>'
+      + '<div class="pr-hash">SHA-256: ' + escapar(it.hash || 'calculando…') + '</div>'
+      + '<div class="pr-resumo">' + resumoLeitura(it.leitura) + '</div>'
+      + (it.leitura && it.leitura.trechos_ilegiveis ? '<div class="pr-ileg">Atenção, trechos ilegíveis: ' + escapar(it.leitura.trechos_ilegiveis) + '</div>' : '')
+      + '<label class="pr-lbl" for="prN' + it.id + '">Descrição da imagem para a ata</label>'
+      + '<textarea id="prN' + it.id + '" data-campo="narrativa" placeholder="Ex.: A imagem reproduz captura de tela do aplicativo WhatsApp, de conversa com o contato…">' + escapar(it.narrativa) + '</textarea>'
+      + '<label class="pr-lbl" for="prC' + it.id + '">Mensagens e textos reproduzidos (um por linha)</label>'
+      + '<textarea class="pr-msgs" id="prC' + it.id + '" data-campo="conteudo" placeholder="[12/11/2026 14:32] Nome: texto da mensagem">' + escapar(it.conteudo) + '</textarea></div>';
+  }
+  function renderPrints(){
+    const n = pr.itens.length;
+    if (!n){ novaPrints(); return; }
+    document.getElementById('prTitulo').textContent = n + (n > 1 ? ' imagens' : ' imagem');
+    prLista.innerHTML = '';
+    pr.itens.forEach((it, i) => {
+      const el = document.createElement('div'); el.className = 'pr-item'; el.id = 'pri' + it.id;
+      el.innerHTML = htmlPrint(it, i); prLista.appendChild(el);
+    });
+    prLista.querySelectorAll('textarea').forEach(ajustarAltura);
+    atualizarBotaoPrints();
+  }
+  function renderPrint(it){
+    const el = document.getElementById('pri' + it.id);
+    if (el){ el.innerHTML = htmlPrint(it, pr.itens.indexOf(it)); el.querySelectorAll('textarea').forEach(ajustarAltura); }
+  }
+  function ajustarAltura(ta){ ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 560) + 'px'; }
+  prLista.addEventListener('input', e => {
+    const ta = e.target.closest('textarea[data-campo]'); if (!ta) return;
+    const it = pr.itens.find(x => 'pri' + x.id === ta.closest('.pr-item').id);
+    if (it) it[ta.dataset.campo] = ta.value;
+    ajustarAltura(ta);
+  });
+  prLista.addEventListener('click', e => {
+    const z = e.target.closest('img[data-zoom]');
+    if (z){
+      const ov = document.createElement('div'); ov.className = 'pr-zoom';
+      ov.innerHTML = '<img alt="" src="' + z.src + '">'; ov.onclick = () => ov.remove();
+      document.body.appendChild(ov); return;
+    }
+    const b = e.target.closest('button[data-ac]'); if (!b || pr.lendo) return;
+    const i = pr.itens.findIndex(x => 'pri' + x.id === b.closest('.pr-item').id);
+    if (i < 0) return;
+    if (b.dataset.ac === 'tira'){ URL.revokeObjectURL(pr.itens[i].url); pr.itens.splice(i, 1); }
+    else {
+      const j = b.dataset.ac === 'sobe' ? i - 1 : i + 1;
+      if (j < 0 || j >= pr.itens.length) return;
+      [pr.itens[i], pr.itens[j]] = [pr.itens[j], pr.itens[i]];
+    }
+    renderPrints();
+  });
+
+  function atualizarBotaoPrints(){
+    const falta = pr.itens.filter(x => x.status === 'pendente' || x.status === 'erro').length;
+    prBtn.disabled = pr.lendo || !falta;
+    prBtn.textContent = pr.lendo ? 'Lendo as imagens…'
+      : falta ? 'Ler ' + (falta > 1 ? falta + ' imagens' : 'a imagem') + ' com IA' : 'Todas as imagens foram lidas';
+    const m = minPorImg() * falta;
+    document.getElementById('prEstimativa').innerHTML = falta && m
+      ? 'Usa <b>' + m + ' min</b> do seu saldo (' + minPorImg() + ' por imagem). Se a leitura falhar, nada é cobrado.' : '';
+    const av = document.getElementById('prAvisoIA');
+    const inativa = prStatus && prStatus.leitura_imagem_ativa === false;
+    av.hidden = !inativa;
+    av.textContent = 'A leitura por IA ainda não foi ativada no servidor. Enquanto isso, você pode descrever cada imagem à mão nos campos ao lado e baixar a pré-minuta com os hashes.';
+  }
+
+  // Reduz a imagem para a IA (o hash já foi tirado do original). Prints muito compridos
+  // são cortados em partes, de cima para baixo, para o texto continuar legível.
+  async function partesParaIA(file){
+    let bmp;
+    try { bmp = await createImageBitmap(file); }
+    catch(e){ throw new Error('O navegador não abriu esta imagem. Se for HEIC (iPhone), salve como JPG e envie de novo.'); }
+    const W = bmp.width, H = bmp.height;
+    let larg = Math.min(W, 1000), esc = larg / W;
+    const ALT_PARTE = 1500, SOBRA = 120, MAX_PARTES = 10;
+    let alt = Math.round(H * esc);
+    if (alt > ALT_PARTE){
+      const partes = Math.ceil((alt - SOBRA) / (ALT_PARTE - SOBRA));
+      if (partes > MAX_PARTES){ esc *= MAX_PARTES / partes; larg = Math.round(W * esc); alt = Math.round(H * esc); }
+    } else if (Math.max(larg, alt) > 1568){ esc *= 1568 / Math.max(larg, alt); larg = Math.round(W * esc); alt = Math.round(H * esc); }
+    const blobs = [];
+    const passo = ALT_PARTE - SOBRA;
+    for (let y = 0; y < alt; y += passo){
+      const h = Math.min(ALT_PARTE, alt - y);
+      const cv = document.createElement('canvas'); cv.width = larg; cv.height = h;
+      const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, larg, h);
+      ctx.drawImage(bmp, 0, y / esc, W, h / esc, 0, 0, larg, h);
+      blobs.push(await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.9)));
+      if (y + h >= alt) break;
+    }
+    bmp.close && bmp.close();
+    return blobs;
+  }
+
+  function conteudoDaLeitura(l){
+    const msgs = (l && l.mensagens) || [];
+    if (!msgs.length) return (l && l.tipo !== 'fotografia' && l.texto_integral) ? l.texto_integral : '';
+    const ROTM = { audio:'mensagem de áudio', imagem:'imagem', video:'vídeo', documento:'documento', figurinha:'figurinha',
+      link:'link', apagada:'mensagem apagada', chamada:'chamada', outro:'' };
+    return msgs.map(m => {
+      const quando = [m.data, m.hora].filter(Boolean).join(' ');
+      let s = (quando ? '[' + quando + '] ' : '') + (m.remetente || '[remetente não identificado]') + ': ';
+      const rot = m.tipo && m.tipo !== 'texto' ? ROTM[m.tipo] : '';
+      s += rot ? '(' + rot + (m.conteudo ? ') ' + m.conteudo : ')') : (m.conteudo || '');
+      if (m.observacao) s += ' (' + m.observacao + ')';
+      return s.replace(/\n+/g, ' ');
+    }).join('\n');
+  }
+
+  async function lerPrints(){
+    if (pr.lendo) return;
+    if (!emailEl()){ alert('Informe seu e-mail (no menu, em "Seu e-mail") para usar o seu saldo.'); document.getElementById('email').focus(); return; }
+    const fila = pr.itens.filter(x => x.status === 'pendente' || x.status === 'erro');
+    if (!fila.length) return;
+    pr.lendo = true; renderPrints();
+    let parar = false, usados = 0;
+    for (const it of fila){
+      if (parar || !pr.itens.includes(it)) continue;
+      it.status = 'lendo'; it.erro = ''; renderPrint(it);
+      try {
+        const partes = await partesParaIA(it.file);
+        const fd = new FormData();
+        fd.append('email', emailEl());
+        fd.append('nome', it.nome);
+        partes.forEach((b, k) => fd.append('imagem', b, 'parte-' + (k + 1) + '.jpg'));
+        const r = await apiFetch('/api/ler-imagem', { method:'POST', body: fd });
+        const d = await r.json().catch(() => ({}));
+        if (r.status === 402){ parar = true; it.status = 'erro'; it.erro = 'Sem saldo. Compre minutos para continuar.'; abrirPlanos(); }
+        else if (!r.ok || !d.leitura){ it.status = 'erro'; it.erro = d.error || ('Erro ' + r.status); if (r.status === 503) parar = true; }
+        else {
+          it.leitura = d.leitura; it.status = 'ok'; usados += d.minutos_usados || 0; it.minutos = d.minutos_usados || 0;
+          if (!it.narrativa.trim()) it.narrativa = d.leitura.narrativa_ata || d.leitura.descricao_visual || '';
+          if (!it.conteudo.trim()) it.conteudo = conteudoDaLeitura(d.leitura);
+        }
+      } catch(e){ it.status = 'erro'; it.erro = e.message || 'Falha de conexão.'; }
+      renderPrint(it);
+    }
+    pr.lendo = false; renderPrints();
+    if (usados) buscarSaldo();
+    salvarPrintsNoHistorico();
+  }
+  prBtn.addEventListener('click', lerPrints);
+
+  // ---- Dados, histórico e pré-minuta ----
+  const origemPrints = () => (document.querySelector('input[name=prOrigem]:checked') || {}).value || 'arquivos';
+  function printsDados(){
+    return { id: pr.id, origem: origemPrints(),
+      itens: pr.itens.map(it => ({ nome: it.nome, hash: it.hash, tamanho: it.tamanho, narrativa: it.narrativa, conteudo: it.conteudo,
+        aplicativo: it.leitura ? it.leitura.aplicativo : '', contato: it.leitura && it.leitura.cabecalho ? it.leitura.cabecalho.nome_exibido : '',
+        minutos: it.minutos || 0 })) };
+  }
+  function textoPrints(d){
+    return d.itens.map((x, i) => 'IMAGEM ' + (i + 1) + ': ' + x.nome + '\nSHA-256: ' + x.hash + '\n\n'
+      + (x.narrativa || '[descrição]') + (x.conteudo ? '\n\n' + x.conteudo : '')).join('\n\n----------\n\n');
+  }
+  function salvarPrintsNoHistorico(){
+    const d = printsDados();
+    if (!d.itens.some(x => x.narrativa || x.conteudo)) return;
+    const prim = d.itens.find(x => x.contato || x.aplicativo) || {};
+    const reg = { nome: 'Prints — ' + (prim.contato || prim.aplicativo || (d.itens.length + ' imagem(ns)')), data: hoje(),
+      texto: textoPrints(d), minutos: d.itens.reduce((s, x) => s + (x.minutos || 0), 0), orderId: null,
+      referencia: document.getElementById('prRef').value.trim(), hash: d.itens[0] ? d.itens[0].hash : '', prints: d, idPrints: d.id };
+    const idx = arquivos.findIndex(a => a.idPrints === d.id);
+    if (idx >= 0) arquivos.splice(idx, 1);
+    arquivos.unshift(reg);
+    salvarHistorico(); renderLista();
+  }
+
+  function montarPreMinutaPrints(d){
+    const n = d.itens.length;
+    const plural = n > 1;
+    const quant = n + ' (' + (numExtenso(n) || n) + ')';
+    const brl = s => escapar(s || '').replace(/\n/g, '<br>');
+    const hashes = d.itens.map((x, i) => '<tr><td>' + (i + 1) + '</td><td>' + escapar(x.nome) + '</td><td>' + escapar(x.hash || '[não calculado]') + '</td></tr>').join('');
+    const corpo = d.itens.map((x, i) => {
+      let s = '<p><b>IMAGEM Nº ' + (i + 1) + '</b> (arquivo <b>' + escapar(x.nome) + '</b>). '
+        + (x.narrativa ? brl(x.narrativa) : '[descrever a imagem: aplicativo, contato, número ou perfil, foto de perfil, data e hora]') + '</p>';
+      if (x.conteudo){
+        s += '<p>Nela constam os seguintes textos e mensagens, que reproduzo tal como exibidos, na ordem em que aparecem:</p>'
+          + '<div class="trans">' + x.conteudo.split('\n').filter(l => l.trim()).map(l => {
+              const m = l.match(/^(\[[^\]]*\]\s*)?([^:\n]{1,60}):\s?(.*)$/);
+              return m ? '<p><b>' + escapar((m[1] || '') + m[2]) + ':</b> ' + escapar(m[3]) + '</p>' : '<p>' + escapar(l) + '</p>';
+            }).join('') + '</div>';
+      }
+      return s;
+    }).join('');
+    const apresentacao = d.origem === 'aparelho'
+      ? 'Para tanto, o(a) requerente me exibiu o aparelho celular [marca e modelo], vinculado à linha telefônica nº [(__) _____-____], '
+        + 'no qual, em minha presença, foram abertas as telas adiante descritas e capturadas as respectivas imagens (capturas de tela), '
+        + 'em ' + quant + ' arquivo' + (plural ? 's' : '') + ' digita' + (plural ? 'is' : 'l') + ', que fica' + (plural ? 'm' : '') + ' arquivado' + (plural ? 's' : '') + ' nesta serventia.'
+      : 'Para tanto, o(a) requerente me apresentou ' + quant + ' arquivo' + (plural ? 's' : '') + ' digita' + (plural ? 'is' : 'l') + ' de imagem, '
+        + 'contendo capturas de tela (prints) e/ou fotografias, entregue' + (plural ? 's' : '') + ' por meio de [e-mail / mídia física / aplicativo de mensagens], '
+        + 'que fica' + (plural ? 'm' : '') + ' arquivado' + (plural ? 's' : '') + ' nesta serventia.';
+    const advB = d.origem === 'aparelho'
+      ? 'b) a presente ata reflete o conteúdo exibido no aparelho no momento da verificação, não abrangendo mensagens apagadas, editadas, '
+        + 'de visualização única ou não exibidas na tela, nem atestando a origem ou a integridade do aparelho, que são de responsabilidade do(a) apresentante;'
+      : 'b) o tabelião não presenciou a captura das telas nem a obtenção das fotografias, não podendo atestar que as imagens correspondem a '
+        + 'conversas, publicações ou fatos efetivamente existentes, nem que não sofreram edição ou montagem antes de sua apresentação, '
+        + 'sendo a responsabilidade pela origem e pela integridade dos arquivos exclusiva do(a) apresentante;';
+
+    return '<html xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>'
+      + '@page{size:21cm 29.7cm;margin:2.5cm 2cm 2cm 3cm}'
+      + 'body{font-family:"Times New Roman",serif;font-size:12pt;line-height:1.5;color:#000;background:#fff;padding:12px}'
+      + 'h1{font-size:12pt;text-align:center;font-weight:bold;margin:0 0 14pt 0}'
+      + 'p{margin:0 0 10pt 0;text-align:justify;text-indent:1.25cm}'
+      + '.c{text-align:center;text-indent:0;font-weight:bold;margin:14pt 0}'
+      + '.trans{border:1px solid #999;padding:10pt 12pt;margin:0 0 12pt 0}'
+      + '.trans p{text-indent:0;text-align:left;margin:0 0 6pt 0}'
+      + 'table.h{border-collapse:collapse;width:100%;margin:0 0 12pt 0;font-family:"Courier New",monospace;font-size:9.5pt}'
+      + 'table.h td{border:1px solid #999;padding:3pt 5pt;word-break:break-all;vertical-align:top}'
+      + '.assin{text-align:center;text-indent:0;margin-top:36pt}'
+      + '</style></head><body>'
+      + '<h1>ATA NOTARIAL</h1>'
+      + '<p>SAIBAM quantos esta ata notarial virem que, aos [____] dias do mês de [__________] do ano de [______] '
+      + '([_____________]), nesta cidade de [Cidade], Estado de [Estado], no [Nome da Serventia / Ofício de Notas], '
+      + 'perante mim, [Nome do Tabelião / Substituto], [Tabelião de Notas / Escrevente Substituto], compareceu como '
+      + 'REQUERENTE: [nome completo], [nacionalidade], [estado civil], [profissão], portador(a) da Cédula de Identidade '
+      + 'nº [________], inscrito(a) no CPF sob o nº [___.___.___-__], residente e domiciliado(a) em [endereço completo]; '
+      + 'reconhecido(a) por mim como o(a) próprio(a), do que dou fé.</p>'
+      + '<p>E, por ele(a) REQUERENTE, me foi solicitada a lavratura da presente ATA NOTARIAL, para o fim de fazer constar, '
+      + 'de forma autêntica, o conteúdo de ' + (plural ? 'imagens digitais' : 'imagem digital') + ' (capturas de tela e/ou fotografias). '
+      + apresentacao + ' Nos termos dos artigos 215 e 217 do Código Civil, do artigo 384 do Código de Processo Civil e do artigo 6º, '
+      + 'inciso III, da Lei nº 8.935/1994, passo a descrever, com fidelidade, o seu conteúdo.</p>'
+      + '<p>Para fins de identificação e de aferição da integridade das imagens, faço constar que sobre cada arquivo foi calculado '
+      + 'o respectivo resumo criptográfico (função hash SHA-256), a seguir transcrito, o qual permite verificar, a qualquer tempo, '
+      + 'se o arquivo examinado é idêntico ao que me foi apresentado:</p>'
+      + '<table class="h"><tr><td style="width:6%"><b>Nº</b></td><td style="width:30%"><b>Arquivo</b></td><td><b>Hash SHA-256</b></td></tr>' + hashes + '</table>'
+      + '<p>Passo à descrição de cada imagem, na ordem acima, reproduzindo os textos tal como escritos, com sua grafia original, '
+      + 'e as datas e os horários conforme exibidos na tela:</p>'
+      + corpo
+      + '<p>NADA MAIS constava ' + (plural ? 'das referidas imagens' : 'da referida imagem') + '. A descrição acima corresponde fielmente ao '
+      + 'conteúdo visualizado, ressalvando-se eventuais trechos ilegíveis, cortados ou de difícil leitura, que, quando existentes, '
+      + 'foram assim assinalados.</p>'
+      + '<p class="c">ADVERTÊNCIA AO APRESENTANTE</p>'
+      + '<p>Fica o(a) apresentante ciente e advertido(a) de que:</p>'
+      + '<p>a) a presente ata notarial limita-se a descrever, de forma fiel, o conteúdo das imagens, não cabendo ao tabelião emitir '
+      + 'juízo de valor sobre a veracidade, a licitude ou o mérito do que nelas consta;</p>'
+      + '<p>' + advB + '</p>'
+      + '<p>c) o tabelião não atesta a identidade das pessoas que utilizam as contas ou perfis, nem a titularidade das linhas '
+      + 'telefônicas, constando os nomes, números e perfis conforme exibidos nas imagens;</p>'
+      + '<p>d) as datas e os horários foram reproduzidos conforme exibidos na tela, e expressões como “Hoje” e “Ontem” referem-se '
+      + 'à data em que a tela foi capturada;</p>'
+      + '<p>e) a descrição das fotografias e das fotos de perfil é objetiva e não implica o reconhecimento das pessoas retratadas;</p>'
+      + '<p>f) a utilização das imagens deve observar a legislação vigente, notadamente a Lei Geral de Proteção de Dados '
+      + '(Lei nº 13.709/2018) e as normas relativas à privacidade e à intimidade;</p>'
+      + '<p>g) a presente ata não convalida eventual ilicitude na obtenção da prova, cuja apreciação compete '
+      + 'exclusivamente ao Poder Judiciário;</p>'
+      + '<p>h) o valor probatório da presente ata será apreciado pelo juízo competente, nos termos da legislação '
+      + 'processual em vigor;</p>'
+      + '<p>i) esta ata não substitui perícia técnica de autenticidade, quando esta se fizer necessária;</p>'
+      + '<p>j) o(a) apresentante declara estar ciente de todas as advertências acima e assume inteira responsabilidade '
+      + 'pelas informações e pelo material apresentados.</p>'
+      + '<p>Assim o disse, do que dou fé. Lida esta ata ao(à) apresentante, foi por ele(a) achada conforme, aceita e '
+      + 'assinada. Eu, [Nome do Tabelião / Substituto], a lavrei, subscrevo e assino em público e raso.</p>'
+      + '<p class="c">SELO DE FISCALIZAÇÃO Nº [_______________]</p>'
+      + '<p class="assin">_____________________________________________<br>Apresentante / Requerente</p>'
+      + '<p class="assin" style="margin-top:24pt">_____________________________________________<br>[Nome do Tabelião / Escrevente Substituto]</p>'
+      + '</body></html>';
+  }
+  function baixarPreMinutaPrints(d){
+    baixarBlob(new Blob(['﻿', montarPreMinutaPrints(d)], { type:'application/msword' }), 'pre-minuta-prints-' + hoje().replace(/\//g, '-') + '.doc');
+  }
+  function mostrarPreviaPrints(){
+    const fr = document.getElementById('prPrevia'), b = document.getElementById('prPrevBtn');
+    if (!fr.hidden){ fr.hidden = true; prLista.hidden = false; b.textContent = 'Ver prévia'; return; }
+    fr.srcdoc = montarPreMinutaPrints(printsDados()); fr.hidden = false; prLista.hidden = true; b.textContent = 'Ver imagens';
+    fr.scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+  function novaPrints(){
+    pr.itens.forEach(it => URL.revokeObjectURL(it.url));
+    pr.itens = []; pr.id = 0;
+    prArea.hidden = true; prEntrada.hidden = false; prLista.innerHTML = '';
+  }
+  document.getElementById('prMinuta').onclick = () => { salvarPrintsNoHistorico(); baixarPreMinutaPrints(printsDados()); };
+  document.getElementById('prPrevBtn').onclick = mostrarPreviaPrints;
+  document.getElementById('prTxt').onclick = () => baixarTxt('prints.txt', textoPrints(printsDados()));
+  document.getElementById('prMais').onclick = () => inputPr.click();
+  document.getElementById('prNova').onclick = () => { if (!pr.lendo && (!pr.itens.length || confirm('Começar de novo? As imagens desta tela serão retiradas.'))) novaPrints(); };
+  document.querySelectorAll('input[name=prOrigem]').forEach(r => r.addEventListener('change', () => {
+    if (!document.getElementById('prPrevia').hidden) document.getElementById('prPrevia').srcdoc = montarPreMinutaPrints(printsDados());
+  }));
+
+  const dropPr = document.getElementById('dropPrints');
+  dropPr.addEventListener('click', () => inputPr.click());
+  dropPr.addEventListener('dragover', e => { e.preventDefault(); dropPr.classList.add('over'); });
+  dropPr.addEventListener('dragleave', () => dropPr.classList.remove('over'));
+  dropPr.addEventListener('drop', e => { e.preventDefault(); dropPr.classList.remove('over'); adicionarPrints(e.dataTransfer.files); });
+  inputPr.addEventListener('change', () => { const f = Array.from(inputPr.files); inputPr.value = ''; adicionarPrints(f); });
+  window.addEventListener('hashchange', () => { if (location.hash === '#prints') carregarStatusPrints(); });
+  if (location.hash === '#prints') carregarStatusPrints();
+
   // ---- Receber arquivos COMPARTILHADOS pelo celular (WhatsApp → Serventia Voz) ----
   (async function(){
     if (!new URLSearchParams(location.search).get('compartilhado')) return;
@@ -2622,6 +3058,8 @@ HTML = r"""<!DOCTYPE html>
       const ehConversa = files.some(f => /\.(zip|txt)$/i.test(f.name) || /zip|text\/plain/i.test(f.type));
       if (ehConversa){ importarConversa(files); return; }
       const midia = files.filter(f => ['audio','video'].includes(catDe(f.name)) || /^(audio|video)\//.test(f.type));
+      const imgs = files.filter(f => /^image\//.test(f.type) || catDe(f.name) === 'imagem');
+      if (!midia.length && imgs.length){ location.hash = '#prints'; adicionarPrints(imgs); return; }
       if (!midia.length) return;
       location.hash = '#transcrever';
       adicionarArquivos(midia);
