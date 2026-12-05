@@ -1,0 +1,9 @@
+{
+  "name": "serventia-voz-worker",
+  "private": true,
+  "type": "module",
+  "description": "Backend do Serventia Voz (Cloudflare Worker). Rode 'npm install' antes do 'wrangler deploy'.",
+  "dependencies": {
+    "@cloudflare/puppeteer": "^2.0.1"
+  }
+}

@@ -3,6 +3,12 @@
   "name": "serventia-voz-worker",
   "main": "worker.js",
   "compatibility_date": "2026-08-01",
+  // nodejs_compat: exigido pelo navegador de captura (@cloudflare/puppeteer)
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Navegador do Cloudflare (Browser Rendering) para a "Ata de página ou vídeo por link".
+  // Plano gratuito: 10 minutos de navegador por dia (cada captura usa uns 10 a 20 segundos).
+  "browser": { "binding": "BROWSER" },
 
   // Banco de dados D1 (crie com: wrangler d1 create serventia-voz-db,
   // depois cole aqui o database_id que o comando retornar)
