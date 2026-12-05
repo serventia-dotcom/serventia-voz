@@ -492,6 +492,25 @@
     .modal-caixa{ padding:18px 14px; }
   }
   @media (prefers-reduced-motion: reduce){ *{ animation:none!important; transition:none!important; } }
+
+  /* ===================== PÁGINA OU VÍDEO POR LINK ===================== */
+  .lk-campo{ display:flex; gap:10px; }
+  .lk-campo input{ flex:1; font-size:16px; }
+  .cap-img{ border:1px solid var(--line); border-radius:10px; overflow:auto; max-height:72vh; background:#fff; box-shadow:var(--sh); }
+  .cap-img img{ width:100%; display:block; }
+  .cap-legenda{ font-size:12.5px; color:var(--faint); margin-top:8px; }
+  .lk-texto{ white-space:pre-wrap; font-size:14.5px; line-height:1.6; border:1px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--panel); max-height:72vh; overflow:auto; overflow-wrap:anywhere; }
+  .lk-reg{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 10px; font-size:12.5px; }
+  .lk-reg dt{ color:var(--faint); }
+  .lk-reg dd{ color:var(--ink); overflow-wrap:anywhere; }
+  .lk-hash{ font:500 10.5px 'JetBrains Mono',ui-monospace,monospace; color:var(--faint); word-break:break-all; margin-bottom:8px; }
+  .lk-hash b{ display:block; font:600 12px var(--sans, inherit); color:var(--mut); margin-bottom:1px; }
+  .lk-video video{ width:100%; max-height:420px; border-radius:10px; background:#000; margin-bottom:10px; }
+  .lk-vstatus{ font-size:13px; color:var(--mut); margin-bottom:8px; }
+  .lk-vstatus b{ color:var(--ink); }
+  .lk-ok{ color:var(--ok, #1f7a4d); font-weight:600; }
+  .rp .bx + .bx{ margin-top:0; }
+  .lk-sec{ display:flex; flex-direction:column; gap:8px; }
 </style>
 </head>
 <body>
@@ -504,6 +523,8 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Transcrever</a>
       <a class="nv" href="#conversa" data-view="conversa">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>WhatsApp</a>
+      <a class="nv" href="#link" data-view="link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Vídeo ou página</a>
       <a class="nv" href="#arquivos" data-view="arquivos">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h6l2 2h8v11H4z"/></svg>Meus arquivos<span class="cnt" id="contaArquivos"></span></a>
       <button class="nv" type="button" onclick="abrirPlanos()">
@@ -547,7 +568,7 @@
           </div>
           <ul class="fila-audios" id="filaAudios"></ul>
           <div class="fila-dica" id="filaDica">Vários áudios viram <b>uma única ata notarial</b>, na ordem acima (use ▲▼ para mudar).</div>
-          <div class="links"><button type="button" class="link-btn" id="mostrarLink">Colar um link do YouTube</button><a class="link-btn" href="#conversa">Transcrever uma conversa inteira do WhatsApp</a></div>
+          <div class="links"><button type="button" class="link-btn" id="mostrarLink">Colar um link do YouTube</button><a class="link-btn" href="#conversa">Transcrever uma conversa inteira do WhatsApp</a><a class="link-btn" href="#link">Ata de vídeo de rede social ou página da internet</a></div>
           <input type="text" id="url" class="campo-link" placeholder="https://www.youtube.com/watch?v=..." hidden>
           <input type="text" id="referencia" style="margin-top:14px" placeholder="Referência do cliente (opcional): CPF, telefone ou nome">
           <div class="opcoes">
@@ -656,6 +677,82 @@
             <p class="nota">As fotos entram com nome e hash; a descrição fica com você. Textos e fotos não saem do seu aparelho.</p>
             <div class="links"><button type="button" class="link-btn" id="convNova">Abrir outra conversa</button></div>
           </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================== PÁGINA OU VÍDEO POR LINK ===================== -->
+    <section class="view" id="v-link" hidden>
+      <div class="page" id="linkEntrada">
+        <div class="cab"><h1>Vídeo de rede social ou página</h1>
+          <p>Cole o link do vídeo ou da postagem (Instagram, TikTok, YouTube, Facebook, X, Kwai) ou de qualquer página. O sistema abre o link, registra a data e a hora, tira a foto da tela inteira, baixa e transcreve o vídeo e calcula o hash de tudo.</p></div>
+        <div class="card envio">
+          <div class="lk-campo"><input type="text" id="linkUrl" inputmode="url" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="https://www.instagram.com/reel/...  ·  https://www.tiktok.com/@.../video/...  ·  https://youtu.be/..."></div>
+          <input type="text" id="linkRef" style="margin-top:12px" placeholder="Referência do cliente (opcional): CPF, telefone ou nome">
+          <button class="btn" id="linkBtn">Capturar página</button>
+          <ol class="passos-linha"><li>Cole o link</li><li>Confira a foto da postagem</li><li>Transcreva o vídeo</li><li>Baixe a pré-minuta e o pacote</li></ol>
+          <div class="conv-info" id="linkInfo" style="text-align:center">Cada captura usa 1 minuto do saldo. A transcrição do vídeo é cobrada pela duração, como nos áudios.</div>
+        </div>
+        <div class="garantias">
+          <div class="gar"><span class="gar-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg></span><div><b>Foto da página inteira</b><span>Do topo ao fim, como aparece no navegador, com data e hora do servidor.</span></div></div>
+          <div class="gar"><span class="gar-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><div><b>Hash de cada peça</b><span>Foto, código da página, texto e vídeo, com SHA-256.</span></div></div>
+          <div class="gar"><span class="gar-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><div><b>Pré-minuta e pacote</b><span>Ata em Word e um .zip com tudo para arquivar.</span></div></div>
+        </div>
+        <p class="nota" style="margin-top:18px;color:var(--faint);font-size:13px">Perfis fechados, grupos e stories que só abrem com login não aparecem para o sistema. Se o site não liberar o vídeo, baixe-o no celular (ou grave a tela) e envie o arquivo na tela seguinte: ele entra na mesma ata, com hash.</p>
+      </div>
+
+      <div class="docwrap" id="linkArea" hidden style="margin-top:0;border-top:0">
+        <div class="doc">
+          <h2 class="dtitle" id="linkTitulo">Página</h2>
+          <p class="resumo-linha" style="margin-top:6px"><span id="linkHost"></span> · capturada em <span id="linkQuando"></span> (horário de Brasília)</p>
+          <div class="abas" role="tablist">
+            <button class="aba ativo" type="button" data-lk="captura">Foto da página</button>
+            <button class="aba" type="button" data-lk="texto">Texto da página</button>
+            <button class="aba" type="button" data-lk="video">Vídeo</button>
+            <button class="aba" type="button" data-lk="previa">Pré-minuta da ata</button>
+          </div>
+          <div id="lkCaptura">
+            <div class="note" id="linkAvisoNav" hidden></div>
+            <div class="cap-img" id="linkImgBox"><img id="linkImg" alt="Foto da página capturada"></div>
+            <div class="cap-legenda" id="linkImgLeg"></div>
+          </div>
+          <div id="lkTexto" hidden><div class="lk-texto" id="linkTexto"></div></div>
+          <div id="lkVideo" class="lk-video" hidden>
+            <video id="linkVideoPlayer" controls preload="metadata" hidden></video>
+            <div class="lk-vstatus" id="linkVStatus"></div>
+            <div class="saida" id="linkTransc" hidden></div>
+          </div>
+          <iframe class="previa" id="linkPrevia" title="Prévia da pré-minuta" sandbox="" hidden></iframe>
+        </div>
+        <aside class="rp">
+          <div class="baixar">
+            <button class="bx bx-minuta" id="linkMinuta">Baixar pré-minuta (Word)</button>
+            <button class="bx" id="linkZip">Baixar pacote completo (.zip)</button>
+            <div class="bx-linha">
+              <button class="bx" id="linkBxImg">Foto</button>
+              <button class="bx" id="linkBxTxt">Texto</button>
+              <button class="bx" id="linkBxHtml">Código</button>
+            </div>
+            <label class="op" style="margin-top:4px"><input type="checkbox" id="linkComTexto" checked> Copiar o texto da página para a ata</label>
+          </div>
+          <div class="note-dados" id="linkAvisoDados" hidden>Para a ata sair com cidade, serventia e tabelião preenchidos, <button type="button" class="link-btn" onclick="abrirDados()">preencha os dados da serventia</button>.</div>
+          <div class="lk-sec">
+            <h4>Vídeo</h4>
+            <div class="lk-vstatus" id="linkVResumo"></div>
+            <button class="btn" id="linkVBtn" hidden>Transcrever o vídeo</button>
+            <button class="bx" id="linkVArq" type="button">Enviar o arquivo do vídeo</button>
+            <input type="file" id="linkVInput" hidden accept="video/*,audio/*,.mp4,.mov,.webm,.m4v,.mp3,.m4a,.ogg,.opus">
+            <label class="op"><input type="checkbox" id="linkVTs" checked> Marcar o tempo de cada fala</label>
+          </div>
+          <div>
+            <h4>Integridade (SHA-256)</h4>
+            <div id="linkHashes"></div>
+          </div>
+          <div>
+            <h4>Registro do acesso</h4>
+            <dl class="lk-reg" id="linkReg"></dl>
+          </div>
+          <div class="links"><button type="button" class="link-btn" id="linkNova">Capturar outro link</button></div>
         </aside>
       </div>
     </section>
@@ -1199,14 +1296,15 @@
       linha.querySelector('.mini-word').onclick = () => baixarWord(f.nome, textoComNomes(f.texto, nomesF));
       linha.querySelector('.mini-txt').onclick  = () => baixarTxt(f.nome, textoComNomes(f.texto, nomesF));
       linha.querySelector('.mini-minuta').onclick = () =>
-        (f.conversa ? baixarPreMinutaConversa(f.conversa) : f.partes ? baixarPreMinutaMulti(f.partes) : baixarPreMinuta(f.nome, f.texto, f.hash, f.ata));
+        (f.link ? baixarPreMinutaLink(f.link) : f.conversa ? baixarPreMinutaConversa(f.conversa) : f.partes ? baixarPreMinutaMulti(f.partes) : baixarPreMinuta(f.nome, f.texto, f.hash, f.ata));
       const bAudio = linha.querySelector('.mini-audio');
       if (bAudio) bAudio.onclick = () => audioUuids.forEach((u, i) => setTimeout(() => baixarAudioMelhorado(u), i * 500));
       linha.querySelector('.mini-del').onclick  = async () => {
         if (!confirm('Apagar esta transcrição agora? O(s) áudio(s) também será(ão) removido(s) do servidor.')) return;
         const ids = f.orderId ? [f.orderId]
           : (f.partes ? f.partes.map(p => p.orderId).filter(Boolean)
-             : f.conversa ? f.conversa.itens.map(x => x.orderId).filter(Boolean) : []);
+             : f.conversa ? f.conversa.itens.map(x => x.orderId).filter(Boolean)
+             : f.link && f.link.video && f.link.video.orderId ? [f.link.video.orderId] : []);
         if (ids.length && SERVENTIA_API) {
           for (const oid of ids){
             try {
@@ -1885,6 +1983,7 @@
     const d = lerDados();
     document.getElementById('nomeServentiaMenu').textContent = (d.serventia || '').trim() || 'Transcrição para cartórios';
     const av = document.getElementById('avisoDados'); if (av) av.hidden = temDados();
+    const al = document.getElementById('linkAvisoDados'); if (al) al.hidden = temDados();
   }
   function abrirDados(){
     const d = lerDados(), m = document.getElementById('modalDados');
@@ -1900,6 +1999,7 @@
     fecharDados(); pintarDados();
     if (ataAtual) mostrarPrevia(montarPreMinuta(ataAtual.nome, ataAtual.texto, ataAtual.hash, ataAtual.opc));
     const cp = document.getElementById('convPrevia'); if (cp && !cp.hidden) mostrarPreviaConversa(true);
+    if (typeof linkAtualizarPrevia === 'function') linkAtualizarPrevia();
   };
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('modalDados').classList.contains('aberto')) fecharDados(); });
   pintarDados();
@@ -1924,13 +2024,13 @@
   })();
 
   // ---- Telas (Transcrever / Conversa do WhatsApp / Meus arquivos) ----
-  const TELAS = ['transcrever', 'conversa', 'arquivos'];
+  const TELAS = ['transcrever', 'conversa', 'link', 'arquivos'];
   function mostrarTela(){
     let v = (location.hash || '').replace('#', '');
     if (!TELAS.includes(v)) v = 'transcrever';
     TELAS.forEach(x => { document.getElementById('v-' + x).hidden = (x !== v); });
     document.querySelectorAll('.nv[data-view]').forEach(a => a.classList.toggle('ativo', a.dataset.view === v));
-    document.getElementById('crumb').innerHTML = '<b>' + ({ transcrever:'Transcrever', conversa:'Conversa do WhatsApp', arquivos:'Meus arquivos' })[v] + '</b>';
+    document.getElementById('crumb').innerHTML = '<b>' + ({ transcrever:'Transcrever', conversa:'Conversa do WhatsApp', link:'Vídeo de rede social ou página', arquivos:'Meus arquivos' })[v] + '</b>';
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', mostrarTela);
@@ -2587,6 +2687,410 @@
   dropConv.addEventListener('dragleave', () => dropConv.classList.remove('over'));
   dropConv.addEventListener('drop', e => { e.preventDefault(); dropConv.classList.remove('over'); importarConversa(e.dataTransfer.files); });
   inputConv.addEventListener('change', () => { const f = Array.from(inputConv.files); inputConv.value = ''; importarConversa(f); });
+
+  // =====================================================================
+  //  PÁGINA OU VÍDEO POR LINK — foto da página, texto, código, hash e ata
+  // =====================================================================
+  const L = id => document.getElementById(id);
+  let lk = null;            // captura aberta
+  let lkVideoFile = null;   // arquivo do vídeo (baixado da página ou enviado)
+  let lkVideoUrl = null;
+  const LK_ARQ = { img:'captura-pagina.jpg', html:'codigo-fonte.html', txt:'texto-da-pagina.txt',
+    transc:'transcricao-do-video.txt', reg:'registro-e-hashes.txt', ata:'pre-minuta-ata.doc' };
+
+  function quandoBR(iso){
+    try {
+      const d = new Date(iso); if (isNaN(d)) return iso || '';
+      return d.toLocaleString('pt-BR', { timeZone:'America/Sao_Paulo', day:'2-digit', month:'2-digit', year:'numeric',
+        hour:'2-digit', minute:'2-digit', second:'2-digit' }).replace(',', ' às');
+    } catch(e){ return iso || ''; }
+  }
+  function hostDe(u){ try { return new URL(u).hostname.replace(/^www\./, ''); } catch(e){ return u || ''; } }
+  function tamanhoTxt(b){ if (!b) return ''; return b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+  function b64Blob(b64, tipo){
+    const bin = atob(b64), u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return new Blob([u], { type: tipo });
+  }
+  function lkNome(c){
+    let dia = String(c.capturado_em || '').slice(0, 10);
+    try { dia = new Date(c.capturado_em).toLocaleDateString('sv-SE', { timeZone:'America/Sao_Paulo' }); } catch(e){}
+    return (hostDe(c.url_final) + '-' + dia).replace(/[^\w.-]+/g, '-');
+  }
+  // cópia leve (sem a foto e o código) para guardar no histórico deste aparelho
+  function lkLeve(c){
+    const x = Object.assign({}, c, { html_base64: '', imagem: c.imagem ? Object.assign({}, c.imagem, { base64: '' }) : null });
+    x.video = Object.assign({}, c.video || {});
+    x.texto = String(c.texto || '').slice(0, 40000);
+    return x;
+  }
+
+  // ---- 1) Capturar ----
+  async function capturarLinkAgora(){
+    const url = L('linkUrl').value.trim();
+    if (!/^https?:\/\/[^\s/]+\.[^\s]+/i.test(url)){ alert('Cole o endereço completo da página, começando com https://'); L('linkUrl').focus(); return; }
+    if (!emailEl()){ alert('Digite seu e-mail no menu (ele identifica o seu saldo) e toque de novo em Capturar página.'); L('email').focus(); return; }
+    const b = L('linkBtn'); b.disabled = true;
+    const msgs = ['Abrindo a página…', 'Esperando a página carregar…', 'Tirando a foto da página inteira…', 'Calculando o hash…'];
+    let k = 0; b.textContent = msgs[0];
+    const t = setInterval(() => { k = Math.min(k + 1, msgs.length - 1); b.textContent = msgs[k]; }, 5000);
+    try {
+      const r = await apiFetch('/api/capturar-link', { method:'POST', headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify({ email: emailEl(), url }) });
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 402){ alert(d.error || 'Sem saldo de minutos.'); mostrarPacotes(); return; }
+      if (!r.ok || d.error) throw new Error(d.error || ('erro ' + r.status));
+      if (typeof d.saldo === 'number') pintarSaldo(d.saldo);
+      linkAbrir(d);
+    } catch(e){ alert('Não foi possível capturar a página.\n\n' + e.message); }
+    finally { clearInterval(t); b.disabled = false; b.textContent = 'Capturar página'; }
+  }
+
+  function linkAbrir(d){
+    lk = d; lk.id = Date.now(); lk.referencia = L('linkRef').value.trim(); lk.video = lk.video || {};
+    lk.comTexto = L('linkComTexto').checked;
+    if (lkVideoUrl){ URL.revokeObjectURL(lkVideoUrl); lkVideoUrl = null; }
+    lkVideoFile = null;
+    L('linkEntrada').hidden = true; L('linkArea').hidden = false;
+    L('linkTitulo').textContent = d.titulo || hostDe(d.url_final);
+    L('linkHost').textContent = hostDe(d.url_final) + (d.plataforma ? ' (' + d.plataforma + ')' : '');
+    L('linkQuando').textContent = quandoBR(d.capturado_em);
+
+    const img = L('linkImg');
+    if (d.imagem && d.imagem.base64){
+      img.src = 'data:' + (d.imagem.tipo || 'image/jpeg') + ';base64,' + d.imagem.base64; L('linkImgBox').hidden = false;
+      L('linkImgLeg').textContent = 'Página inteira, ' + d.imagem.largura + ' × ' + d.imagem.altura + ' pixels'
+        + (d.imagem.cortada ? '. A página é muito longa: a foto vai até ' + d.imagem.altura + ' pixels de altura.' : '.');
+    } else { img.removeAttribute('src'); L('linkImgBox').hidden = true; L('linkImgLeg').textContent = ''; }
+
+    const avisos = [];
+    if (!d.imagem) avisos.push('<b>Sem foto da página.</b> O navegador de captura não respondeu' + (d.aviso_navegador ? ' (' + escapar(d.aviso_navegador) + ')' : '') + '. O código e o texto da página foram guardados.');
+    if (d.status_http && d.status_http >= 400) avisos.push('<b>O site respondeu com erro (HTTP ' + d.status_http + ').</b> Confira na foto se a página apareceu de verdade.');
+    if (/\b(log ?in|entrar|fa[çc]a login|sign in|cadastre-se)\b/i.test(d.titulo || '') || (/\b(log ?in|entrar|sign in)\b/i.test((d.texto || '').slice(0, 400)) && (d.texto || '').length < 1500))
+      avisos.push('<b>A página parece pedir login.</b> Conteúdo fechado não aparece para o sistema. Use a ata de prints ou grave a tela no aparelho do requerente.');
+    L('linkAvisoNav').innerHTML = avisos.join('<br>'); L('linkAvisoNav').hidden = !avisos.length;
+
+    L('linkTexto').textContent = d.texto || '(a página não tem texto visível)';
+    pintarRegistroLink(); pintarHashesLink(); pintarVideoLink(); pintarDados();
+    abrirAbaLink('captura');
+    salvarLinkNoHistorico();
+    window.scrollTo(0, 0);
+  }
+
+  function pintarRegistroLink(){
+    const c = lk, cab = c.cabecalhos || {}, linhas = [];
+    const add = (k, v) => { if (v) linhas.push('<dt>' + k + '</dt><dd>' + escapar(String(v)) + '</dd>'); };
+    add('Link informado', c.url_informada);
+    if (c.url_final && c.url_final !== c.url_informada) add('Endereço final', c.url_final);
+    add('Data e hora', quandoBR(c.capturado_em) + ' (relógio do servidor)');
+    add('Resposta', c.status_http ? 'HTTP ' + c.status_http : '');
+    add('Data do site', cab.date ? quandoBR(cab.date) : '');
+    add('Publicado em', c.publicado_em ? quandoBR(c.publicado_em) : '');
+    add('Autor ou site', c.autor);
+    add('Servidor', cab.server);
+    L('linkReg').innerHTML = linhas.join('');
+  }
+
+  // Lista das peças da captura (nome do arquivo, tamanho, hash) — vai para a tela, o .zip e a ata
+  function pecasLink(c){
+    const p = [];
+    if (c.imagem && c.imagem.sha256) p.push({ rot:'Foto da página inteira', arq: LK_ARQ.img, bytes: c.imagem.bytes, hash: c.imagem.sha256 });
+    if (c.html_sha256) p.push({ rot:'Código-fonte recebido do site', arq: LK_ARQ.html, bytes: c.html_bytes, hash: c.html_sha256 });
+    if (c.texto_sha256) p.push({ rot:'Texto exibido na página', arq: LK_ARQ.txt, bytes: new Blob([c.texto || '']).size, hash: c.texto_sha256 });
+    const v = c.video || {};
+    if (v.hash) p.push({ rot:'Vídeo', arq: v.arquivo, bytes: v.bytes, hash: v.hash });
+    return p;
+  }
+  function pintarHashesLink(){
+    L('linkHashes').innerHTML = pecasLink(lk).map(x =>
+      '<div class="lk-hash"><b>' + escapar(x.rot) + '</b>' + escapar(x.hash) + '</div>').join('') || '<div class="lk-hash">—</div>';
+  }
+
+  // ---- 2) Vídeo ----
+  function pintarVideoLink(){
+    const v = lk.video || {}, btn = L('linkVBtn');
+    let txt;
+    if (v.transcricao) txt = '<span class="lk-ok">Vídeo transcrito</span>' + (v.minutos ? ' · ' + v.minutos + ' min usados' : '')
+      + (v.origem === 'link' ? '<br>Transcrito direto pelo link.' : '');
+    else if (lkVideoFile) txt = '<b>Arquivo pronto:</b> ' + escapar(lkVideoFile.name) + ' (' + tamanhoTxt(lkVideoFile.size) + ').';
+    else if (v.transcrever_por_link) txt = '<b>Vídeo encontrado</b> (' + escapar(lk.plataforma || 'link') + '). A transcrição é feita direto pelo link.';
+    else if (v.urls && v.urls.length) txt = '<b>Vídeo encontrado na página.</b> O sistema baixa o arquivo, calcula o hash e transcreve.';
+    else if (v.tem) txt = '<b>A página tem vídeo, mas o site não libera o arquivo.</b> Baixe o vídeo no aparelho (ou grave a tela) e envie o arquivo aqui.';
+    else txt = 'Nenhum vídeo encontrado nesta página.';
+    L('linkVResumo').innerHTML = txt;
+    btn.hidden = !!v.transcricao || !(lkVideoFile || v.transcrever_por_link || (v.urls && v.urls.length));
+    btn.textContent = lkVideoFile ? 'Transcrever o vídeo' : v.transcrever_por_link ? 'Transcrever o vídeo pelo link' : 'Baixar e transcrever o vídeo';
+    L('linkVArq').textContent = lkVideoFile ? 'Trocar o arquivo do vídeo' : (v.tem ? 'Enviar o arquivo do vídeo' : 'Tem um vídeo? Enviar o arquivo');
+
+    const pl = L('linkVideoPlayer');
+    if (lkVideoUrl){ if (pl.src !== lkVideoUrl) pl.src = lkVideoUrl; pl.hidden = false; } else { pl.removeAttribute('src'); pl.hidden = true; }
+    L('linkVStatus').innerHTML = v.hash ? 'Arquivo <b>' + escapar(v.arquivo) + '</b> · ' + tamanhoTxt(v.bytes) + '<br><span class="bloco-hash">SHA-256 ' + escapar(v.hash) + '</span>'
+      : (v.transcricao ? 'Transcrição feita a partir do link ' + escapar(lk.url_informada) + '.' : txt);
+    const tr = L('linkTransc');
+    if (v.transcricao){
+      tr.hidden = false;
+      const html = linhasHtml(v.transcricao, false);
+      tr.innerHTML = html || '<p>' + escapar(v.transcricao) + '</p>';
+      if (lkVideoUrl) ligarLinhas(tr, pl);
+    } else { tr.hidden = true; tr.innerHTML = ''; }
+  }
+
+  async function definirVideoLink(file, origem, fonte){
+    const v = lk.video;
+    lkVideoFile = file;
+    if (lkVideoUrl) URL.revokeObjectURL(lkVideoUrl);
+    lkVideoUrl = URL.createObjectURL(file);
+    v.arquivo = file.name; v.bytes = file.size; v.origem = origem; v.fonte = fonte || '';
+    v.transcricao = null; v.minutos = null;
+    v.hash = await hashArquivo(file);
+    pintarVideoLink(); pintarHashesLink(); linkAtualizarPrevia(); salvarLinkNoHistorico();
+  }
+
+  async function transcreverVideoLink(){
+    const v = lk.video, btn = L('linkVBtn');
+    if (!emailEl()){ alert('Digite seu e-mail no menu e toque de novo.'); L('email').focus(); return; }
+    btn.disabled = true;
+    let baixando = false;
+    try {
+      if (!lkVideoFile && !v.transcrever_por_link && v.urls && v.urls.length){
+        baixando = true; btn.textContent = 'Baixando o vídeo…';
+        const r = await apiFetch('/api/baixar-video', { method:'POST', headers:{ 'Content-Type':'application/json' },
+          body: JSON.stringify({ email: emailEl(), url: v.urls[0], pagina: lk.url_final }) });
+        if (!r.ok){ const d = await r.json().catch(() => ({})); throw new Error(d.error || ('erro ' + r.status)); }
+        const blob = await r.blob();
+        const ext = /webm/.test(blob.type) ? 'webm' : /quicktime/.test(blob.type) ? 'mov' : /audio\/mpeg/.test(blob.type) ? 'mp3' : 'mp4';
+        await definirVideoLink(new File([blob], 'video-' + lkNome(lk) + '.' + ext, { type: blob.type || 'video/mp4' }), 'baixado', v.urls[0]);
+        baixando = false;
+      }
+      btn.disabled = true; btn.hidden = false; btn.textContent = 'Transcrevendo o vídeo…';
+      let r;
+      if (lkVideoFile){
+        const fd = new FormData();
+        fd.append('email', emailEl()); fd.append('arquivo', lkVideoFile); fd.append('timestamps', L('linkVTs').checked);
+        r = await apiFetch('/api/transcrever', { method:'POST', body: fd });
+      } else {
+        r = await apiFetch('/api/transcrever', { method:'POST', headers:{ 'Content-Type':'application/json' },
+          body: JSON.stringify({ email: emailEl(), url: lk.url_informada, timestamps: L('linkVTs').checked }) });
+      }
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 402){ alert(d.error || 'Sem saldo de minutos.'); mostrarPacotes(); return; }
+      if (!r.ok || d.error) throw new Error(d.error || ('erro ' + r.status));
+      v.transcricao = (d.transcricao || '').trim() || '(sem fala identificada)';
+      v.minutos = d.minutos_usados; v.orderId = d.order_id;
+      if (!lkVideoFile) v.origem = 'link';
+      if (typeof d.saldo === 'number') pintarSaldo(d.saldo);
+      salvarLinkNoHistorico(); pintarHashesLink(); linkAtualizarPrevia(); abrirAbaLink('video');
+    } catch(e){
+      alert((baixando ? 'Não foi possível baixar o vídeo.' : 'Não foi possível transcrever o vídeo.') + '\n\n' + e.message
+        + (baixando ? '\n\nBaixe o vídeo no aparelho (ou grave a tela) e use "Enviar o arquivo do vídeo".' : ''));
+    } finally { btn.disabled = false; pintarVideoLink(); }
+  }
+
+  // ---- 3) Abas, prévia, downloads ----
+  function abrirAbaLink(q){
+    document.querySelectorAll('[data-lk]').forEach(b => b.classList.toggle('ativo', b.dataset.lk === q));
+    L('lkCaptura').hidden = q !== 'captura'; L('lkTexto').hidden = q !== 'texto';
+    L('lkVideo').hidden = q !== 'video'; L('linkPrevia').hidden = q !== 'previa';
+    if (q === 'previa') linkAtualizarPrevia();
+  }
+  function linkAtualizarPrevia(){
+    if (!lk) return;
+    lk.comTexto = L('linkComTexto').checked;
+    const fr = L('linkPrevia');
+    if (!fr.hidden) fr.srcdoc = montarPreMinutaLink(lk, true);
+  }
+
+  function textoLink(c){
+    const v = c.video || {};
+    return 'Página capturada: ' + (c.titulo || '') + '\nLink informado: ' + c.url_informada
+      + (c.url_final !== c.url_informada ? '\nEndereço final: ' + c.url_final : '')
+      + '\nData e hora da captura: ' + quandoBR(c.capturado_em) + ' (horário de Brasília)'
+      + '\nResposta do servidor: HTTP ' + (c.status_http || '—') + '\n\n'
+      + 'TEXTO DA PÁGINA\n' + (c.texto || '') + '\n'
+      + (v.transcricao ? '\nTRANSCRIÇÃO DO VÍDEO\n' + v.transcricao + '\n' : '');
+  }
+  function registroLink(c){
+    const cab = c.cabecalhos || {};
+    const linhas = [
+      'REGISTRO DE CAPTURA DE PÁGINA DA INTERNET — Serventia Voz', '',
+      'Link informado ........: ' + c.url_informada,
+      'Endereço final ........: ' + c.url_final,
+      'Data e hora da captura : ' + quandoBR(c.capturado_em) + ' (horário de Brasília) = ' + c.capturado_em + ' (UTC), relógio do servidor',
+      'Resposta do servidor ..: HTTP ' + (c.status_http || '—'),
+      'Data enviada pelo site : ' + (cab.date || '—'),
+      'Título da página ......: ' + (c.titulo || '—'),
+    ];
+    if (c.publicado_em) linhas.push('Publicado em ..........: ' + c.publicado_em);
+    if (c.autor) linhas.push('Autor / site ..........: ' + c.autor);
+    if (c.video && c.video.fonte) linhas.push('Origem do vídeo .......: ' + c.video.fonte);
+    linhas.push('', 'ARQUIVOS E RESUMOS CRIPTOGRÁFICOS (SHA-256)');
+    pecasLink(c).forEach(x => linhas.push('', x.rot + ': ' + x.arq + (x.bytes ? ' (' + x.bytes + ' bytes)' : ''), '  SHA-256: ' + x.hash));
+    linhas.push('', 'Para conferir um arquivo no Windows (PowerShell):  Get-FileHash "nome-do-arquivo" -Algorithm SHA256', '');
+    return linhas.join('\r\n');
+  }
+
+  function baixarPreMinutaLink(c){
+    baixarBlob(new Blob(['﻿', montarPreMinutaLink(c, false)], { type:'application/msword' }), 'pre-minuta-pagina-' + lkNome(c) + '.doc');
+  }
+  async function baixarPacoteLink(){
+    if (!window.JSZip){ alert('O gerador de .zip não carregou. Confira a internet e tente de novo.'); return; }
+    const b = L('linkZip'); const rot = b.textContent; b.disabled = true; b.textContent = 'Montando o pacote…';
+    try {
+      const z = new JSZip(), c = lk;
+      if (c.imagem && c.imagem.base64) z.file(LK_ARQ.img, b64Blob(c.imagem.base64, 'image/jpeg'));
+      if (c.html_base64) z.file(LK_ARQ.html, b64Blob(c.html_base64, 'text/html'));
+      if (c.texto) z.file(LK_ARQ.txt, new Blob([c.texto], { type:'text/plain' }));
+      if (lkVideoFile) z.file(lkVideoFile.name, lkVideoFile);
+      if (c.video && c.video.transcricao) z.file(LK_ARQ.transc, new Blob([c.video.transcricao], { type:'text/plain' }));
+      z.file(LK_ARQ.reg, registroLink(c));
+      z.file(LK_ARQ.ata, new Blob(['﻿', montarPreMinutaLink(c, false)], { type:'application/msword' }));
+      baixarBlob(await z.generateAsync({ type:'blob' }), 'ata-pagina-' + lkNome(c) + '.zip');
+    } catch(e){ alert('Não foi possível montar o pacote: ' + e.message); }
+    finally { b.disabled = false; b.textContent = rot; }
+  }
+
+  function salvarLinkNoHistorico(){
+    if (!lk) return;
+    const c = lkLeve(lk);
+    const reg = { nome: 'Página — ' + (lk.titulo || hostDe(lk.url_final)), data: hoje(), texto: textoLink(c),
+      minutos: (lk.minutos_usados || 1) + (lk.video.minutos || 0), orderId: null, referencia: lk.referencia,
+      hash: c.imagem ? c.imagem.sha256 : c.html_sha256, link: c, idLink: lk.id };
+    const idx = arquivos.findIndex(a => a.idLink === lk.id);
+    if (idx >= 0) arquivos.splice(idx, 1);
+    arquivos.unshift(reg);
+    salvarHistorico(); renderLista();
+  }
+
+  function novaCapturaLink(){
+    lk = null; lkVideoFile = null; if (lkVideoUrl){ URL.revokeObjectURL(lkVideoUrl); lkVideoUrl = null; }
+    L('linkArea').hidden = true; L('linkEntrada').hidden = false;
+    L('linkUrl').value = ''; L('linkRef').value = ''; L('linkImg').removeAttribute('src'); L('linkPrevia').srcdoc = '';
+    L('linkUrl').focus();
+  }
+
+  // ---- 4) Pré-minuta da Ata Notarial de página da internet ----
+  function montarPreMinutaLink(c, comFoto){ return comServentia(montarPreMinutaLinkBase(c, comFoto)); }
+  function montarPreMinutaLinkBase(c, comFoto){
+    const v = c.video || {}, e = escapar;
+    const pecas = pecasLink(c);
+    const redir = c.url_final && c.url_final !== c.url_informada;
+    const quando = quandoBR(c.capturado_em).split(' às ');
+    const tabela = pecas.map(x => '<tr><td>' + e(x.rot) + '<br><i>' + e(x.arq || '') + '</i></td><td>' + e(x.hash) + '</td></tr>').join('');
+    const anexos = [];
+    if (c.imagem && c.imagem.sha256) anexos.push('a imagem integral da página, tal como exibida na tela (arquivo <b>' + LK_ARQ.img + '</b>)');
+    if (c.html_sha256) anexos.push('o código-fonte da página, tal como recebido do servidor (arquivo <b>' + LK_ARQ.html + '</b>)');
+    if (c.texto_sha256) anexos.push('o texto exibido na página (arquivo <b>' + LK_ARQ.txt + '</b>)');
+    if (v.hash) anexos.push('o arquivo de vídeo <b>' + e(v.arquivo) + '</b>');
+    let qual = '';
+    if (c.titulo) qual += ', intitulada “<b>' + e(c.titulo) + '</b>”';
+    if (c.plataforma) qual += ', hospedada na plataforma ' + e(c.plataforma);
+    const dadosPub = [];
+    if (c.autor) dadosPub.push('a autoria ou origem indicada como “' + e(c.autor) + '”');
+    if (c.publicado_em) dadosPub.push('a data de publicação de ' + e(quandoBR(c.publicado_em)));
+    const texto = (c.texto || '').trim();
+
+    let videoP = '';
+    if (v.transcricao){
+      const origem = v.origem === 'link'
+        ? 'cujo conteúdo sonoro foi transcrito diretamente a partir do endereço acima'
+        : v.origem === 'enviado'
+          ? 'cujo arquivo, de nome <b>' + e(v.arquivo) + '</b>, me foi apresentado pelo(a) requerente como sendo o vídeo exibido na página'
+          : 'cujo arquivo, de nome <b>' + e(v.arquivo) + '</b>, foi obtido a partir da própria página' + (v.fonte ? ' (endereço do arquivo: ' + e(v.fonte) + ')' : '');
+      videoP = '<p>A página continha vídeo, ' + origem + '. O conteúdo sonoro do vídeo é o seguinte:</p>'
+        + '<div class="trans">' + e(v.transcricao).split('\n').map(l => '<p>' + l + '</p>').join('') + '</div>';
+    } else if (v.tem){
+      videoP = '<p>A página continha vídeo, cujo conteúdo assim descrevo: [descrever o vídeo e, se for o caso, transcrever o seu conteúdo sonoro].</p>';
+    }
+
+    return '<html xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>'
+      + '@page{size:21cm 29.7cm;margin:2.5cm 2cm 2cm 3cm}'
+      + 'body{font-family:"Times New Roman",serif;font-size:12pt;line-height:1.5;color:#000;background:#fff;padding:12px}'
+      + 'h1{font-size:12pt;text-align:center;font-weight:bold;margin:0 0 14pt 0}'
+      + 'p{margin:0 0 10pt 0;text-align:justify;text-indent:1.25cm}'
+      + '.c{text-align:center;text-indent:0;font-weight:bold;margin:14pt 0}'
+      + '.trans{border:1px solid #999;padding:10pt 12pt;margin:0 0 12pt 0}'
+      + '.trans p{text-indent:0;text-align:left;margin:0 0 6pt 0}'
+      + '.url{font-family:"Courier New",monospace;font-size:10.5pt;word-break:break-all}'
+      + 'table.h{border-collapse:collapse;width:100%;margin:0 0 12pt 0;font-size:10pt}'
+      + 'table.h td{border:1px solid #999;padding:3pt 5pt;word-break:break-all;vertical-align:top}'
+      + 'table.h td+td{font-family:"Courier New",monospace;font-size:9.5pt}'
+      + '.foto{border:1px solid #999;margin:6pt 0 12pt}.foto img{width:100%;display:block}'
+      + '.assin{text-align:center;text-indent:0;margin-top:36pt}'
+      + '</style></head><body>'
+      + '<h1>ATA NOTARIAL</h1>'
+      + '<p>SAIBAM quantos esta ata notarial virem que, aos [____] dias do mês de [__________] do ano de [______] '
+      + '([_____________]), nesta cidade de [Cidade], Estado de [Estado], no [Nome da Serventia / Ofício de Notas], '
+      + 'perante mim, [Nome do Tabelião / Substituto], [Tabelião de Notas / Escrevente Substituto], compareceu como '
+      + 'REQUERENTE: [nome completo], [nacionalidade], [estado civil], [profissão], portador(a) da Cédula de Identidade '
+      + 'nº [________], inscrito(a) no CPF sob o nº [___.___.___-__], residente e domiciliado(a) em [endereço completo]; '
+      + 'reconhecido(a) por mim como o(a) próprio(a), do que dou fé.</p>'
+      + '<p>E, por ele(a) REQUERENTE, me foi solicitada a lavratura da presente ATA NOTARIAL, para o fim de constatar e fazer '
+      + 'constar, de forma autêntica, o conteúdo disponível na internet no endereço eletrônico <span class="url">' + e(c.url_informada) + '</span>. '
+      + 'Atendendo ao pedido, no dia ' + e(quando[0] || '') + ', às ' + e(quando[1] || '') + ' (horário de Brasília), acessei o referido '
+      + 'endereço por meio de navegador de internet, com o auxílio de ferramenta de captura, '
+      + (redir ? 'tendo sido direcionado(a) ao endereço <span class="url">' + e(c.url_final) + '</span>, ' : '')
+      + (c.status_http ? 'obtendo do servidor a resposta de código HTTP ' + e(String(c.status_http)) + ', ' : '')
+      + 'e constatei a existência de página' + qual + '.'
+      + (dadosPub.length ? ' A página informava ' + dadosPub.join(' e ') + '.' : '')
+      + ' Nos termos dos artigos 215 e 217 do Código Civil, do artigo 384 e seu parágrafo único do Código de Processo Civil '
+      + 'e do artigo 7º, inciso III, da Lei nº 8.935/1994, passo a relatar, com fidelidade, o que constatei.</p>'
+      + (anexos.length ? '<p>Da página foram extraídos ' + (anexos.length > 1 ? anexos.slice(0, -1).join('; ') + '; e ' + anexos[anexos.length - 1] : anexos[0]) + ', os quais ficam arquivados nesta serventia, '
+        + 'integrando a presente ata' + (c.imagem && c.imagem.sha256 ? ', figurando a imagem da página como Anexo I' : '') + '.</p>' : '')
+      + (comFoto && c.imagem && c.imagem.base64 ? '<p class="c">ANEXO I — IMAGEM DA PÁGINA</p><div class="foto"><img src="data:image/jpeg;base64,' + c.imagem.base64 + '"></div>' : '')
+      + (c.comTexto !== false && texto
+        ? '<p>O texto exibido na página, reproduzido na ordem em que aparece, é o seguinte:</p><div class="trans">'
+          + e(texto).split(/\n+/).map(l => '<p>' + l + '</p>').join('') + '</div>'
+        : '<p>A página exibia o seguinte conteúdo, que assim descrevo: [descrever o conteúdo relevante da página].</p>')
+      + videoP
+      + '<p>Para fins de identificação e de aferição da integridade do material obtido, faço constar que sobre cada arquivo '
+      + 'foi calculado o respectivo resumo criptográfico (função hash SHA-256), a seguir transcrito, o qual permite verificar, '
+      + 'a qualquer tempo, se o arquivo examinado é idêntico ao obtido no momento da constatação:</p>'
+      + '<table class="h"><tr><td><b>Arquivo</b></td><td><b>Hash SHA-256</b></td></tr>' + tabela + '</table>'
+      + '<p>NADA MAIS constava da referida página no momento do acesso. O relato acima corresponde fielmente ao que foi '
+      + 'exibido, ressalvando-se, quanto ao vídeo, eventuais trechos inaudíveis ou de difícil compreensão, que, quando '
+      + 'existentes, foram assim assinalados.</p>'
+      + '<p class="c">ADVERTÊNCIA AO APRESENTANTE</p>'
+      + '<p>Fica o(a) apresentante ciente e advertido(a) de que:</p>'
+      + '<p>a) a presente ata notarial limita-se a documentar o conteúdo exibido no endereço eletrônico no dia e na hora do '
+      + 'acesso, podendo esse conteúdo ser alterado ou removido a qualquer tempo por seus responsáveis;</p>'
+      + '<p>b) o tabelião não atesta a autoria do conteúdo, a identidade dos titulares de perfis ou contas, nem a veracidade, '
+      + 'a licitude ou o mérito do que foi publicado;</p>'
+      + '<p>c) conteúdos de acesso restrito, que dependam de login, que tenham sido apagados ou que variem conforme o usuário, '
+      + 'o aparelho ou a localização podem não ter sido exibidos no acesso realizado;</p>'
+      + '<p>d) a transcrição do conteúdo sonoro reproduz o que foi possível compreender, podendo haver trechos inaudíveis, '
+      + 'sobrepostos ou de difícil identificação;</p>'
+      + '<p>e) a utilização do conteúdo deve observar a legislação vigente, notadamente a Lei Geral de Proteção de Dados '
+      + '(Lei nº 13.709/2018) e as normas relativas à privacidade, à intimidade e aos direitos autorais;</p>'
+      + '<p>f) a presente ata não convalida eventual ilicitude, cuja apreciação compete exclusivamente ao Poder Judiciário, '
+      + 'nem substitui perícia técnica, quando esta se fizer necessária;</p>'
+      + '<p>g) o valor probatório da presente ata será apreciado pelo juízo competente, nos termos da legislação processual em vigor;</p>'
+      + '<p>h) o(a) apresentante declara estar ciente de todas as advertências acima e assume inteira responsabilidade '
+      + 'pelas informações prestadas.</p>'
+      + '<p>Assim o disse, do que dou fé. Lida esta ata ao(à) apresentante, foi por ele(a) achada conforme, aceita e '
+      + 'assinada. Eu, [Nome do Tabelião / Substituto], a lavrei, subscrevo e assino em público e raso.</p>'
+      + '<p class="c">SELO DE FISCALIZAÇÃO Nº [_______________]</p>'
+      + '<p class="assin">_____________________________________________<br>Apresentante / Requerente</p>'
+      + '<p class="assin" style="margin-top:24pt">_____________________________________________<br>[Nome do Tabelião / Escrevente Substituto]</p>'
+      + '</body></html>';
+  }
+
+  // ---- ligações ----
+  L('linkBtn').addEventListener('click', capturarLinkAgora);
+  L('linkUrl').addEventListener('keydown', e => { if (e.key === 'Enter') capturarLinkAgora(); });
+  document.querySelectorAll('[data-lk]').forEach(b => b.addEventListener('click', () => abrirAbaLink(b.dataset.lk)));
+  L('linkVBtn').addEventListener('click', transcreverVideoLink);
+  L('linkVArq').addEventListener('click', () => L('linkVInput').click());
+  L('linkVInput').addEventListener('change', async () => {
+    const f = L('linkVInput').files[0]; L('linkVInput').value = '';
+    if (f && lk){ await definirVideoLink(f, 'enviado'); abrirAbaLink('video'); }
+  });
+  L('linkComTexto').addEventListener('change', () => { if (lk){ lk.comTexto = L('linkComTexto').checked; linkAtualizarPrevia(); salvarLinkNoHistorico(); } });
+  L('linkMinuta').addEventListener('click', () => lk && baixarPreMinutaLink(lk));
+  L('linkZip').addEventListener('click', () => lk && baixarPacoteLink());
+  L('linkBxImg').addEventListener('click', () => lk && lk.imagem && lk.imagem.base64 && baixarBlob(b64Blob(lk.imagem.base64, 'image/jpeg'), 'captura-' + lkNome(lk) + '.jpg'));
+  L('linkBxTxt').addEventListener('click', () => lk && baixarBlob(new Blob([lk.texto || ''], { type:'text/plain;charset=utf-8' }), 'texto-' + lkNome(lk) + '.txt'));
+  L('linkBxHtml').addEventListener('click', () => lk && lk.html_base64 && baixarBlob(b64Blob(lk.html_base64, 'text/html'), 'codigo-' + lkNome(lk) + '.html'));
+  L('linkNova').addEventListener('click', novaCapturaLink);
 
   // ---- Receber arquivos COMPARTILHADOS pelo celular (WhatsApp → Serventia Voz) ----
   (async function(){

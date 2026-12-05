@@ -21,9 +21,17 @@
  *   ADMIN_TOKEN            -> (opcional) senha para o endpoint de simulação de
  *                             aprovação (/api/simular-pagamento), usado só em teste.
  *
+ *   BROWSER (binding)      -> navegador do Cloudflare (Browser Rendering) usado
+ *                             na "Ata de página ou vídeo por link". Sem ele a
+ *                             captura sai sem a foto da página (só o código/texto).
+ *
  * Banco (D1): binding `DB` (ver schema.sql)
  * ----------------------------------------------------------------------------
  */
+import { capturarLink, baixarVideo, validarUrl } from "./captura-link.js";
+
+// Captura de página por link: quanto desconta do saldo (o navegador da nuvem tem custo)
+const MIN_POR_CAPTURA = 1;
 
 // Identidade da marca usada nos e-mails (ajuste quando o domínio estiver no ar).
 // remetente PRECISA usar um domínio verificado no Resend (SPF/DKIM).
@@ -861,6 +869,37 @@ export default {
             ...CORS,
           },
         });
+      }
+
+      // Ata de página / vídeo por link: captura a página (foto, texto, código, hash)
+      if (rota === "/api/capturar-link" && request.method === "POST") {
+        const b = await request.json().catch(() => ({}));
+        const aut = await emailAutorizado(request, env, b.email);
+        if (aut.erro) return aut.erro;
+        const email = aut.email;
+        if (!email) return json({ error: "informe o email" }, 400);
+        const alvo = validarUrl(b.url);
+        if (!alvo) return json({ error: "Link inválido. Cole o endereço completo, começando com https://" }, 400);
+        if ((await saldoDe(env, email)) < MIN_POR_CAPTURA)
+          return json({ error: "Sem saldo de minutos. Compre um pacote para continuar." }, 402);
+        const cap = await capturarLink(env, alvo);
+        await debitar(env, email, MIN_POR_CAPTURA);
+        return json({ ...cap, minutos_usados: MIN_POR_CAPTURA, saldo: await saldoDe(env, email) });
+      }
+
+      // Baixa o arquivo de vídeo achado na página (o servidor faz a ponte; o hash é feito no navegador)
+      if (rota === "/api/baixar-video" && request.method === "POST") {
+        const b = await request.json().catch(() => ({}));
+        const aut = await emailAutorizado(request, env, b.email);
+        if (aut.erro) return aut.erro;
+        if (!aut.email) return json({ error: "informe o email" }, 400);
+        const alvo = validarUrl(b.url);
+        if (!alvo) return json({ error: "link de vídeo inválido" }, 400);
+        const ref = validarUrl(b.pagina);
+        const v = await baixarVideo(alvo, ref ? ref.href : null);
+        const h = { "Content-Type": v.tipo, ...CORS, "Access-Control-Expose-Headers": "Content-Length, Content-Type" };
+        if (v.tamanho) h["Content-Length"] = String(v.tamanho);
+        return new Response(v.body, { status: 200, headers: h });
       }
 
       // Apagar um arquivo agora (usuário) — remove do Transkriptor e do registro
