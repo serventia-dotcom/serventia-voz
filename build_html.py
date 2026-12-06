@@ -369,6 +369,16 @@ HTML = r"""<!DOCTYPE html>
   @media(max-width:560px){ .dados-grid{ grid-template-columns:minmax(0,1fr); } }
 
   /* login por código */
+  .tutorial-caixa{ max-width:960px; margin-top:4vh; padding:18px; }
+  .tutorial-caixa h2{ font-family:var(--serif); font-size:27px; font-weight:600; margin:0 40px 4px 0; }
+  .tutorial-caixa p{ color:var(--mut); margin:0 0 12px; font-size:14px; }
+  .tutorial-caixa video{ display:block; width:100%; aspect-ratio:16/9; background:#2b0a14; border-radius:10px; }
+  .btn-tutorial{ display:inline-flex; align-items:center; gap:9px; margin-top:16px; padding:9px 16px 9px 10px; border-radius:999px;
+    border:1px solid var(--line); background:var(--panel); color:var(--ac); font:600 14px Inter,system-ui,sans-serif; cursor:pointer; }
+  .btn-tutorial:hover{ border-color:var(--ouro); }
+  .btn-tutorial .play{ width:26px; height:26px; border-radius:50%; background:var(--ac); color:var(--acink); display:grid; place-items:center; }
+  .btn-tutorial .play svg{ width:12px; height:12px; margin-left:2px; }
+  .btn-tutorial small{ color:var(--faint); font-weight:500; }
   .login-caixa{ max-width:400px; margin-top:8vh; text-align:center; }
   .login-ic{ width:44px; height:44px; border-radius:12px; display:grid; place-items:center; background:var(--acbg); color:var(--ac); margin:4px auto 12px; }
   .login-ic svg{ width:22px; height:22px; }
@@ -537,6 +547,8 @@ HTML = r"""<!DOCTYPE html>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>Planos e saldo</button>
       <button class="nv nv-dados" type="button" onclick="abrirDados()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6M3 21h18"/></svg>Dados da serventia</button>
+      <button class="nv" type="button" onclick="abrirTutorial()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg>Como usar (vídeo)</button>
     </nav>
     <div class="conta">
       <label for="email">Seu e-mail</label>
@@ -563,7 +575,8 @@ HTML = r"""<!DOCTYPE html>
       <div class="page">
         <div class="cab hero"><span class="selo-topo"><i></i>Transcrição com cadeia de custódia</span>
           <h1>Voz vira texto.<br>Texto vira <em>ata.</em></h1>
-          <p>Áudio, vídeo, link do YouTube ou a conversa inteira do WhatsApp. Você recebe o texto com o tempo de cada fala, o hash de integridade e a pré-minuta da ata notarial.</p></div>
+          <p>Áudio, vídeo, link do YouTube ou a conversa inteira do WhatsApp. Você recebe o texto com o tempo de cada fala, o hash de integridade e a pré-minuta da ata notarial.</p>
+          <button type="button" class="btn-tutorial" onclick="abrirTutorial()"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg></span>Veja como funciona <small>· vídeo de 2 min</small></button></div>
         <div class="card envio">
           <div class="drop" id="drop">
             <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></div>
@@ -889,6 +902,19 @@ HTML = r"""<!DOCTYPE html>
     <datalist id="cargos"><option value="Tabelião de Notas"><option value="Tabeliã de Notas"><option value="Tabelião Substituto"><option value="Tabeliã Substituta"><option value="Escrevente Autorizado"><option value="Escrevente Autorizada"></datalist>
     <p class="nota">A data e os dados do requerente continuam em branco na pré-minuta, para você completar em cada ata.</p>
     <div class="dados-acoes"><button type="button" class="bx" data-fechar-dados>Cancelar</button><button type="button" class="bx bx-minuta" id="dSalvar">Salvar</button></div>
+  </div>
+</div>
+
+<div class="modal-planos" id="modalTutorial" aria-hidden="true">
+  <div class="modal-fundo" data-fechar-tutorial></div>
+  <div class="modal-caixa tutorial-caixa" role="dialog" aria-modal="true" aria-labelledby="tutorialTit">
+    <button class="modal-x" type="button" data-fechar-tutorial aria-label="Fechar">✕</button>
+    <h2 id="tutorialTit">Como transcrever um áudio</h2>
+    <p>Em 2 minutos: entrar com o código do e-mail, enviar o áudio, conferir a transcrição e baixar a pré-minuta da ata.</p>
+    <video id="tutorialVideo" controls playsinline preload="none" poster="tutorial-capa.jpg">
+      <source src="tutorial-transcricao.mp4" type="video/mp4">
+      <track kind="subtitles" src="tutorial-transcricao.vtt" srclang="pt-BR" label="Português">
+    </video>
   </div>
 </div>
 
@@ -2009,6 +2035,21 @@ HTML = r"""<!DOCTYPE html>
   };
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('modalDados').classList.contains('aberto')) fecharDados(); });
   pintarDados();
+
+  // ---- Vídeo tutorial ("Como usar") ----
+  function abrirTutorial(){
+    const m = document.getElementById('modalTutorial'), v = document.getElementById('tutorialVideo');
+    m.classList.add('aberto'); m.setAttribute('aria-hidden', 'false');
+    try { v.play().catch(() => {}); } catch(e){}
+  }
+  function fecharTutorial(){
+    const m = document.getElementById('modalTutorial');
+    m.classList.remove('aberto'); m.setAttribute('aria-hidden', 'true');
+    try { document.getElementById('tutorialVideo').pause(); } catch(e){}
+  }
+  document.querySelectorAll('[data-fechar-tutorial]').forEach(b => b.onclick = fecharTutorial);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('modalTutorial').classList.contains('aberto')) fecharTutorial(); });
+  if (/[?&]tutorial\b/.test(location.search)) setTimeout(abrirTutorial, 300);
 
   // ---- Arrastar arquivos para qualquer lugar da página ----
   (function(){
