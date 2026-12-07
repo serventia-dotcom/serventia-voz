@@ -96,6 +96,11 @@ HTML = r"""<!DOCTYPE html>
   .crumb{ color:var(--mut); font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .crumb b{ color:var(--ink); font-weight:500; }
   .top-acoes{ margin-left:auto; display:flex; gap:8px; align-items:center; }
+  .ib-tut{ height:32px; padding:0 12px 0 10px; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--ac);
+    display:inline-flex; align-items:center; gap:6px; font:600 13px Inter,system-ui,sans-serif; cursor:pointer; }
+  .ib-tut svg{ width:12px; height:12px; }
+  .ib-tut:hover{ border-color:var(--ouro); }
+  :root[data-tema="escuro"] .ib-tut{ color:var(--ouro-cl); }
   .ib{ width:32px; height:32px; border:1px solid var(--line); border-radius:8px; background:var(--panel); display:grid; place-items:center; color:var(--mut); }
   .ib:hover{ color:var(--ink); }
   .ib svg{ width:16px; height:16px; }
@@ -565,6 +570,7 @@ HTML = r"""<!DOCTYPE html>
       <a class="marca-m" href="#transcrever"><img class="ic-claro" src="data:image/png;base64,__AVATAR_ROXO__" alt=""><img class="ic-escuro" src="data:image/png;base64,__AVATAR_ROSA__" alt="">Serventia Voz</a>
       <div class="crumb" id="crumb"></div>
       <div class="top-acoes">
+        <button class="ib-tut" type="button" onclick="abrirTutorial()" aria-label="Ver o vídeo tutorial"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg>Tutorial</button>
         <button class="ib" type="button" id="temaBtnTopo" aria-label="Trocar tema claro ou escuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
       </div>
     </div>
